@@ -23,7 +23,6 @@ export function ProductCard({
   discountPercent,
   originalPrice,
 }: ProductCardProps) {
-  // Logika mock diskon (bisa dihapus jika dari DB sudah ada)
   const mockDiscount = discountPercent ?? (product.id % 2 === 0 ? 25 : 20);
   const mockOriginalPrice = originalPrice ?? product.price * 1.3;
 

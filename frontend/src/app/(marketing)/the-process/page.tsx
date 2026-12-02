@@ -2,97 +2,8 @@ import Image from "next/image";
 import { ArrowRight, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PROCESS_STATS, PROCESS_STEPS, SPECTRUM_DATA } from "@/constants/process-sections";
 
-const PROCESS_STATS = [
-  { value: "1,800+", label: "MASL ELEVATION" },
-  { value: "86+", label: "SCA CUPPING SCORE" },
-  { value: "0%", label: "DEFECT TOLERANCE" },
-  { value: "24 Hrs", label: "ROAST TO SHIP", highlight: true },
-];
-
-const PROCESS_STEPS = [
-  {
-    step: "01",
-    category: "ORIGIN & SELECTION",
-    title: "High-Altitude Sourcing",
-    description:
-      "Sourced exclusively from single-origin volcanic smallholders above 1,800m. Cold maturation yields dense beans bursting with natural sugars and crisp florals.",
-    tags: ["1,800+ MASL", "Direct Fair Trade"],
-    imageUrl: "/image/the-process/process-coffee-1.webp",
-    overlayLabel: "ORIGIN & SELECTION",
-    overlayValue: "Terrazu & Guji Highlands",
-  },
-  {
-    step: "02",
-    category: "THERMAL CRAFTSMANSHIP",
-    title: "Tailored Roast Profiling",
-    description:
-      "Small 12kg cast-iron batches tracked in real time. We precisely control convective heat through the Maillard reaction to highlight origin acidity without char or smoke.",
-    tags: ["Small-Batch 12kg", "Agtron Monitored"],
-    imageUrl: "/image/the-process/process-coffee-2.jpg",
-    overlayLabel: "CRAFTSMANSHIP",
-    overlayValue: "Adaptive Roast Curves",
-  },
-  {
-    step: "03",
-    category: "PEAK DELIVERY",
-    title: "Fresh Dispatch Guarantee",
-    description:
-      "Zero shelf storage. Every bag is roasted to order, nitrogen-flushed to freeze oxidation, and shipped within 24 hours stamped with roast date and cupping notes.",
-    tags: ["24h Roast-to-Ship", "Nitrogen Sealed"],
-    imageUrl: "/image/the-process/process-coffee-3.jpg",
-    overlayLabel: "FRESHNESS STAMPED",
-    overlayValue: "Dispatched in 24h",
-  },
-];
-
-const SPECTRUM_DATA = [
-  {
-    id: "light",
-    roastName: "Light Roast",
-    agtron: "AGTRON 65-75",
-    dots: 1,
-    tags: "Terroir & Floral Acidity",
-    description:
-      "Halted right after the first crack to preserve the fragile aromatic chlorogenic acids. Boasts intense jasmine florals, bergamot sweetness, and crisp stone fruit vibrancy.",
-    details: [
-      { label: "Acidity", value: "Vibrant & High" },
-      { label: "Best Brewed With", value: "V60 / Chemex / Aeropress" },
-      { label: "Flagship Example", value: "Ethiopia Guji Micro-Lot" },
-    ],
-    imageUrl: "/image/the-process/spectrum-light.jpg", // Sesuaikan path gambarmu
-  },
-  {
-    id: "medium",
-    roastName: "Medium Roast",
-    agtron: "AGTRON 50-60",
-    dots: 2,
-    tags: "Caramelization & Truffle Body",
-    description:
-      "Developed through an extended Maillard period. Balancing juicy fruit sugars with warm milk chocolate, toasted macadamia, and velvety salted-caramel mouthfeel.",
-    details: [
-      { label: "Acidity", value: "Smooth & Rounded" },
-      { label: "Best Brewed With", value: "Drip / Espresso / Kalita" },
-      { label: "Flagship Example", value: "Honduras El Puente" },
-    ],
-    imageUrl: "/image/the-process/spectrum-medium.jpg",
-  },
-  {
-    id: "dark",
-    roastName: "Dark Roast",
-    agtron: "AGTRON 35-45",
-    dots: 3,
-    tags: "Smoky Molasses & Heavy Body",
-    description:
-      "Carefully guided to second crack without ever entering bitter carbon territory. Deep notes of 85% Belgian dark cacao, roasted hazelnut, toasted cedar, and rich crema.",
-    details: [
-      { label: "Acidity", value: "Mellow & Low" },
-      { label: "Best Brewed With", value: "French Press / Moka Pot / Milk" },
-      { label: "Flagship Example", value: "Coffeo Heritage Blend" },
-    ],
-    imageUrl: "/image/the-process/spectrum-dark.jpg",
-  },
-];
 
 export default function TheProcessPage() {
   return (
@@ -337,13 +248,13 @@ export default function TheProcessPage() {
         </div>
 
         {/* 5. CTA Section (Taste the Freshness) */}
-         <div className="mt-24 flex flex-col items-center gap-10 rounded-[2.5rem] bg-[#F5F0EB] p-8 sm:p-12 md:flex-row md:gap-16 lg:p-16 dark:bg-neutral-900/40">
+         <div className="mt-24 flex flex-col items-center justify-center gap-10 rounded-[2.5rem] bg-[#F5F0EB] p-8 sm:p-12 md:flex-row md:gap-16 lg:p-16 dark:bg-neutral-900/40">
           
           {/* Gambar di Kiri (Bulat) */}
           <div className="relative shrink-0">
             <div className="relative h-64 w-64 overflow-hidden rounded-full border-4 border-white shadow-xl sm:h-72 sm:w-72 dark:border-neutral-800">
               <Image
-                src="/image/Coffee-cup.webp" // Ganti dengan path gambar cangkir kopimu
+                src="/image/Coffee-cup.webp"
                 alt="Freshly roasted coffee cup"
                 fill
                 className="object-cover"
@@ -355,7 +266,7 @@ export default function TheProcessPage() {
           {/* Teks & Tombol di Kanan */}
           <div className="flex flex-col items-start text-center md:text-left">
             {/* Label Kecil */}
-            <div className="mb-4 inline-flex items-center rounded-full bg-[#FADCD5] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#D16A55]">
+            <div className="mb-4 inline-flex items-center rounded-full bg-[#FADCD5] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-primary">
               Fresh Batches Roasting Daily
             </div>
             
