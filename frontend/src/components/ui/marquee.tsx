@@ -14,7 +14,7 @@ const Marquee = () => {
     { text: "✦", isSeparator: true },
   ];
 
-  const renderContent = (
+  const renderContent = () => (
     <div className="flex items-center space-x-8 px-4">
       {marqueeData.map((item, index) => (
         <span
@@ -35,19 +35,16 @@ const Marquee = () => {
 
   return (
     <section className="w-full bg-primary py-4 overflow-hidden shadow-sm select-none">
-      {/* Kecepatan 35s - 40s ideal agar tidak membuat pengunjung pusing */}
-      <div 
-        className="flex w-max animate-marquee" 
-        style={{ animationDuration: '35s' }}
+      <div
+        className="flex w-max animate-marquee"
+        style={{ animationDuration: "35s" }}
       >
-        {/* Render 4 kelompok untuk memastikan loop berjalan tanpa celah di layar Ultrawide */}
+        {/* Track 1 */}
         <div className="flex shrink-0 items-center">
-          {renderContent}
-          {renderContent}
+          {renderContent()}
         </div>
         <div className="flex shrink-0 items-center" aria-hidden="true">
-          {renderContent}
-          {renderContent}
+          {renderContent()}
         </div>
       </div>
     </section>
