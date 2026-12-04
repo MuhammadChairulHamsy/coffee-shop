@@ -105,7 +105,7 @@ const AboutPage = () => {
           <div className="relative mt-12 flex w-full justify-center lg:mt-0 lg:w-[45%]">
             <div className="relative z-10 w-[90%] max-w-full sm:w-[70%] lg:w-[60%]">
               <Image
-                src="/image/Image-Profile-About-Coffee.png"
+                src="/image/profile-about-coffesy.jpg"
                 alt="Image Profile About Coffee"
                 width={420}
                 height={550}

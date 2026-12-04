@@ -133,13 +133,13 @@ export default function PackingSection() {
             <div className="flex h-full flex-col justify-between rounded-[2rem] bg-secondary/50 p-3 dark:bg-neutral-900/40 sm:p-6">
               <div className="relative aspect-4/3 w-full overflow-hidden rounded-[1.5rem]">
                 <Image
-                  src="/image/packing/packing-anatomy.jpg"
+                  src="/image/packing/packing-anatomy1.jpg"
                   alt="Layered Cross-Section of Coffee Packaging"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
-                <div className="absolute left-4 top-4 rounded-full bg-[#1A1A1A] px-4 py-1.5 text-xs font-semibold text-white shadow-md">
+                <div className="absolute left-4 top-2 rounded-full bg-[#1A1A1A] px-4 py-1.5 text-xs font-semibold text-white shadow-md">
                   Layered Cross-Section
                 </div>
               </div>
