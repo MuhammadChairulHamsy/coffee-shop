@@ -29,7 +29,7 @@ const FLASH_BATCHES = [
     price: 12,
     originalPrice: 16,
     discount: "25%",
-    imageUrl: "/image/products/spice-island.jpg",
+    imageUrl: "/image/spice-island.jpg",
   },
   {
     id: 2,
@@ -40,7 +40,7 @@ const FLASH_BATCHES = [
     price: 12,
     originalPrice: 16,
     discount: "25%",
-    imageUrl: "/image/products/hair-bender.jpg",
+    imageUrl: "/image/hair-bender.jpg",
   },
   {
     id: 3,
@@ -51,7 +51,7 @@ const FLASH_BATCHES = [
     price: 16,
     originalPrice: 20,
     discount: "20%",
-    imageUrl: "/image/products/cold-brew.jpg",
+    imageUrl: "/image/cold-brew.jpg",
   },
   {
     id: 4,
@@ -62,7 +62,7 @@ const FLASH_BATCHES = [
     price: 80,
     originalPrice: 100,
     discount: "20%",
-    imageUrl: "/image/products/honduras.jpg",
+    imageUrl: "/image/honduras.jpg",
   },
 ]
 
@@ -132,10 +132,10 @@ export default function SpecialOffersPage() {
             {FLASH_BATCHES.map((product) => (
               <div
                 key={product.id}
-                className="group flex flex-col rounded-3xl border border-border/40 bg-card p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
+                className="group flex flex-col rounded-3xl border border-border/40  bg-card-background p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
               >
                 {/* Image Container */}
-                <div className="relative mb-5 aspect-4/3 w-full overflow-hidden rounded-2xl bg-[#F5F0EB]">
+                <div className="relative mb-5 aspect-4/3 w-full overflow-hidden rounded-2xl bg-secondary/50">
                   {/* Diskon Badge */}
                   <div className="absolute right-3 top-3 z-10 rounded-full bg-[#FADCD5] px-2.5 py-1 text-[10px] font-bold text-[#D16A55] shadow-sm">
                     -{product.discount}
@@ -281,7 +281,7 @@ export default function SpecialOffersPage() {
           <div className="relative hidden w-1/4 shrink-0 md:block">
             <div className="relative aspect-square w-full -rotate-6 overflow-hidden rounded-2xl shadow-lg">
               <Image
-                src="/image/special-offers/latte-art.jpg"
+                src="/image/coffee-cup.webp"
                 alt="Latte Art"
                 fill
                 className="object-cover"
@@ -322,7 +322,7 @@ export default function SpecialOffersPage() {
           <div className="relative hidden w-1/4 shrink-0 md:block">
             <div className="relative aspect-4/3 w-full rotate-3 overflow-hidden rounded-2xl shadow-lg">
               <Image
-                src="/image/special-offers/beans.jpg"
+                src="/image/seed-coffee.webp"
                 alt="Coffee Beans"
                 fill
                 className="object-cover"
