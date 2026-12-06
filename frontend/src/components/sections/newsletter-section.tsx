@@ -16,12 +16,12 @@ const NewsletterSection = () => {
   };
 
   return (
-    <section className="container mx-auto mt-12 lg:mt-32 px-4 mb-20">
-      <div className="relative overflow-hidden rounded-3xl bg-[#f5e9e2] dark:bg-zinc-900 p-8 sm:p-12 md:p-16 flex flex-col items-center text-center">
+    <section className="container mx-auto mt-12 lg:mt-32 px-4">
+      <div className="relative overflow-hidden rounded-3xl bg-[#FBECE6] dark:bg-zinc-900 mx-10 p-6 sm:p-12 md:p-16 flex flex-col items-center text-center">
         {/* Decorative Coffee Cup - Left */}
         <div className="hidden lg:block absolute -left-16 top-1/2 -translate-y-1/2 ">
           <Image
-            src="/image/Coffee-cup.webp"
+            src="/image/coffee-cup.webp"
             alt="Coffee Cup"
             width={400}
             height={400}
@@ -66,7 +66,7 @@ const NewsletterSection = () => {
         {/* Decorative Coffee Beans - Right */}
         <div className="hidden lg:block absolute -right-16 -bottom-8">
           <Image
-            src="/image/Seed-coffee-test.webp"
+            src="/image/seed-coffee.webp"
             alt="Coffee Beans"
             width={230}
             loading="eager"

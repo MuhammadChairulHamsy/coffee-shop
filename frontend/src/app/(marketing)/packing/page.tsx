@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowDown, Coffee, Leaf, Wind, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ANATOMY_LAYERS, FORMAT_OPTIONS, PASSPORT_STATS } from "@/constants/packing-sections";
+import { ANATOMY_LAYERS, FORMAT_OPTIONS, PASSPORT_STATS } from "@/constants/packing-data";
 
 export default function PackingSection() {
   return (
@@ -50,7 +50,7 @@ export default function PackingSection() {
             <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-border/60 bg-card shadow-2xl">
               <div className="relative aspect-video w-full sm:aspect-square">
                 <Image
-                  src="/image/packing/packing.jpg"
+                  src="/image/packing/packing-coffesy.jpg"
                   alt="Sustainable coffee packaging"
                   fill
                   priority
@@ -144,20 +144,20 @@ export default function PackingSection() {
                 </div>
               </div>
 
-              <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm dark:bg-neutral-800 sm:rounded-3xl sm:p-6">
+              <div className="mt-6 rounded-2xl bg-secondary/50 p-5 shadow-md dark:bg-neutral-800 sm:rounded-3xl sm:p-6">
                 <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-2">
                     <div className="grid grid-cols-2 gap-0.5 opacity-80">
-                      <div className="h-1.5 w-1.5 bg-[#C06750]"></div>
-                      <div className="h-1.5 w-1.5 bg-[#C06750]"></div>
-                      <div className="h-1.5 w-1.5 bg-[#C06750]"></div>
-                      <div className="h-1.5 w-1.5 bg-[#C06750]"></div>
+                      <div className="h-1.5 w-1.5 bg-primary"></div>
+                      <div className="h-1.5 w-1.5 bg-primary"></div>
+                      <div className="h-1.5 w-1.5 bg-primary"></div>
+                      <div className="h-1.5 w-1.5 bg-primary"></div>
                     </div>
                     <h4 className="font-inter text-sm font-bold text-foreground">
                       Sensory Roast Passport Stamp
                     </h4>
                   </div>
-                  <span className="text-[10px] font-medium text-[#C06750] sm:text-xs">
+                  <span className="text-[10px] font-medium text-primary sm:text-xs">
                     Printed Live On-Bag
                   </span>
                 </div>

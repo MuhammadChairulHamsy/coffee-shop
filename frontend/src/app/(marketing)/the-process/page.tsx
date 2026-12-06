@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowRight, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { PROCESS_STATS, PROCESS_STEPS, SPECTRUM_DATA } from "@/constants/process-sections";
+import { PROCESS_STATS, PROCESS_STEPS, SPECTRUM_DATA } from "@/constants/process-data";
 
 
 export default function TheProcessPage() {
@@ -254,7 +254,7 @@ export default function TheProcessPage() {
           <div className="relative shrink-0">
             <div className="relative h-64 w-64 overflow-hidden rounded-full border-4 border-white shadow-xl sm:h-72 sm:w-72 dark:border-neutral-800">
               <Image
-                src="/image/Coffee-cup.webp"
+                src="/image/coffee-cup.webp"
                 alt="Freshly roasted coffee cup"
                 fill
                 className="object-cover"
