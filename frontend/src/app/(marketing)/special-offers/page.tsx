@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Timer, Info, ArrowRight, Heart, Truck, CheckCircle2, RefreshCw, Calendar, Mail } from "lucide-react";
+import { Timer, ArrowRight, Heart, Truck, CheckCircle2, RefreshCw, Calendar, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -102,6 +102,7 @@ export default function SpecialOffersPage() {
             {FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
+                suppressHydrationWarning
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
                   "cursor-pointer rounded-full px-5 py-2.5 text-xs font-semibold transition-colors sm:text-sm",

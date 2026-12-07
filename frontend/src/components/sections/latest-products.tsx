@@ -1,28 +1,11 @@
-"use client"
+"use client";
 
 import { useLatestProducts } from "@/hooks/use-products";
 import LatestProductsClient from "./latest-products-client";
+import { ProductSkeleton } from "@/components/skeletons/product-skeleton";
 
 const LatestProducts = () => {
   const { latestProducts, status } = useLatestProducts();
-
-  if (status.isLoading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-muted-foreground animate-pulse">
-          Memuat produk terbaru...
-        </p>
-      </div>
-    );
-  }
-
-  if (status.isError) {
-    return (
-      <div className="text-center py-20 text-red-500">
-        <p>Gagal memuat produk.</p>
-      </div>
-    );
-  }
 
   return (
     <section className="container mx-auto mt-12 lg:mt-32 px-4 mb-20">
@@ -36,8 +19,20 @@ const LatestProducts = () => {
         </p>
       </div>
 
-      {/* Lempar data sebagai "products" */}
-      <LatestProductsClient products={latestProducts || []} />
+      {/* ✅ Tampilkan Skeleton saat Client Fetching */}
+      {status.isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 justify-items-center">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <ProductSkeleton key={i} />
+          ))}
+        </div>
+      ) : status.isError ? (
+        <div className="text-center py-20 text-red-500">
+          <p>Gagal memuat produk.</p>
+        </div>
+      ) : (
+        <LatestProductsClient products={latestProducts || []} />
+      )}
     </section>
   );
 };

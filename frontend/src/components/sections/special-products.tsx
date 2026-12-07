@@ -2,27 +2,11 @@
 
 import { useSpecialProducts } from "@/hooks/use-products";
 import SpecialProductsFilter from "./special-products-client";
+import { ProductSkeleton } from "@/components/skeletons/product-skeleton";
 
-const SpecialProducts =  () => {
-  const { specialProducts, status} = useSpecialProducts();
+const SpecialProducts = () => {
+  const { specialProducts, status } = useSpecialProducts();
 
-  if (status.isLoading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <p className="text-muted-foreground animate-pulse">
-          Memuat produk spesial...
-        </p>
-      </div>
-    );
-  }
-
-  if (status.isError) {
-    return (
-      <div className="text-center py-20 text-red-500">
-        <p>Gagal memuat produk:</p>
-      </div>
-    );
-  }
   return (
     <section className="container mx-auto mt-12 lg:mt-32 px-4 mb-20">
       <div className="text-center max-w-2xl mx-auto space-y-4 mb-12">
@@ -34,8 +18,20 @@ const SpecialProducts =  () => {
         </p>
       </div>
 
-      {/* Filter + Grid — Client Component */}
-      <SpecialProductsFilter products={specialProducts || []} />
+      {/* ✅ Tampilkan Skeleton saat Client Fetching */}
+      {status.isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 justify-items-center">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <ProductSkeleton key={i} />
+          ))}
+        </div>
+      ) : status.isError ? (
+        <div className="text-center py-20 text-red-500">
+          <p>Gagal memuat produk.</p>
+        </div>
+      ) : (
+        <SpecialProductsFilter products={specialProducts || []} />
+      )}
     </section>
   );
 };

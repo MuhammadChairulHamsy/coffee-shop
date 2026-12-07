@@ -53,7 +53,6 @@ export function useProducts(params?: ListProductsQuery) {
   };
 }
 
-
 export function useLatestProducts() {
   const query = useQuery({
     queryKey: productKeys.latest(),
