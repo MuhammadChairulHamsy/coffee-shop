@@ -70,7 +70,7 @@ export default function SpecialOffersPage() {
   const [activeTab, setActiveTab] = React.useState("all");
 
   return (
-    <section className="mb-24 mt-10 overflow-hidden lg:mt-24">
+    <section className="mt-10 overflow-hidden lg:mt-16">
       <div className="container mx-auto px-4 md:px-5">
         
         {/* ================= 1. HEADER SECTION ================= */}

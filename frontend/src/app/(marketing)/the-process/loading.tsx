@@ -1,5 +1,4 @@
-import { ProcessSkeleton } from "../components/skeletons/process-skeleton";
-
+import { ProcessSkeleton } from "@/app/(marketing)/components/skeletons/process-skeleton";
 
 export default function Loading() {
   return <ProcessSkeleton />;
