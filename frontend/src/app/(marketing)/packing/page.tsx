@@ -1,13 +1,46 @@
 import Image from "next/image";
 import { ArrowDown, Coffee, Leaf, Wind, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ANATOMY_LAYERS, FORMAT_OPTIONS, PASSPORT_STATS } from "@/constants/packing-data";
+import {
+  ANATOMY_LAYERS,
+  FORMAT_OPTIONS,
+  PASSPORT_STATS,
+} from "@/constants/packing-data";
+import Link from "next/link";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 
 export default function PackingSection() {
   return (
     <section className="mt-10 overflow-hidden lg:mt-24">
       <div className="container mx-auto px-4 md:px-5">
-        
+        {/* ✅ Breadcrumb Section */}
+        <div className="mb-6 flex justify-start">
+          <Breadcrumb>
+            <BreadcrumbList className="text-xs sm:text-sm">
+              <BreadcrumbItem>
+                <BreadcrumbLink className="text-muted-foreground hover:text-foreground">
+                  <Link href="/" suppressHydrationWarning>Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="text-muted-foreground/50">
+                /
+              </BreadcrumbSeparator>
+              <BreadcrumbItem>
+                <BreadcrumbPage className="font-medium text-foreground">
+                  Sustainable Packing
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+
         {/* ================= 1. HERO SECTION ================= */}
         <div className="flex flex-col items-center justify-between gap-16 lg:flex-row lg:gap-12">
           {/* Kolom Kiri: Teks & CTA */}
@@ -191,7 +224,9 @@ export default function PackingSection() {
               </h2>
             </div>
             <p className="max-w-sm text-sm text-muted-foreground text-justify">
-              From compact single-origin testing pouches to zero-waste 1kg family roastery fills, every format carries our 100% compostable certificate.
+              From compact single-origin testing pouches to zero-waste 1kg
+              family roastery fills, every format carries our 100% compostable
+              certificate.
             </p>
           </div>
 
@@ -248,7 +283,6 @@ export default function PackingSection() {
             ))}
           </div>
         </div>
-
       </div>
     </section>
   );
