@@ -12,7 +12,7 @@ import {
   Quote,
   Star,
 } from "lucide-react";
-import { AboutSkeleton } from "@/app/(marketing)/about/about-skeleton";
+import { AboutSkeleton } from "@/app/(marketing)/components/skeletons/about-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +21,15 @@ import {
   STANDARDS_CARDS,
   ROASTING_MASTERS,
 } from "@/constants/about-data";
+import Link from "next/link";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 
 const AboutPage = () => {
   const [loading, setLoading] = useState(true);
@@ -37,11 +46,32 @@ const AboutPage = () => {
   if (loading) return <AboutSkeleton />;
 
   return (
-    <section className="mb-24 mt-10 lg:mt-24">
+    <section className="mt-10 lg:mt-16">
       <div className="container mx-auto px-4 md:px-5">
         {/* ================= 1. HERO SECTION ================= */}
-        <div className="flex flex-col items-center justify-between gap-16 lg:flex-row lg:gap-8">
-          <div className="flex w-full flex-col justify-start gap-6 lg:w-[55%] lg:pr-8 xl:w-[60%]">
+        <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-8">
+          {/* Kolom Kiri: Teks */}
+          <div className="flex w-full flex-col justify-start gap-5 lg:w-[55%] lg:pr-8 xl:w-[60%]">
+            <Breadcrumb>
+              <BreadcrumbList className="w-fit rounded-full bg-[#F4F1EC] px-4 py-2 dark:bg-neutral-800">
+                <BreadcrumbItem>
+                  <BreadcrumbLink className="text-xs font-medium text-muted-foreground hover:text-foreground">
+                    <Link href="/" suppressHydrationWarning>
+                      Home
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="text-muted-foreground/50">
+                  /
+                </BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="text-xs font-semibold text-foreground">
+                    About Coffeo
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+
             <div className="flex max-w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               OUR STORY - A JOURNEY OF FLAVORS

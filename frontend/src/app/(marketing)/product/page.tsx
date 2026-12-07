@@ -33,7 +33,7 @@ const ProductPage = () => {
   }
 
   return (
-    <section className="container mx-auto mt-10 lg:mt-16-">
+    <section className="container mx-auto mt-10 lg:mt-16">
       {/* ✅ Breadcrumb Section */}
       <div className="mb-8 mx-2">
         <Breadcrumb>

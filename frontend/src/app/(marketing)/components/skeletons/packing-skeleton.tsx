@@ -63,7 +63,7 @@ export const PackingSkeleton = () => {
           {/* Kanan: Gambar & Passport */}
           <div className="lg:col-span-6">
             <div className="flex h-full flex-col gap-6 rounded-[2rem] bg-secondary/20 p-3 sm:p-6">
-              <Skeleton className="aspect-[4/3] w-full rounded-[1.5rem]" />
+              <Skeleton className="aspect-4/3 w-full rounded-[1.5rem]" />
               <Skeleton className="h-40 w-full rounded-2xl sm:rounded-3xl" />
             </div>
           </div>
