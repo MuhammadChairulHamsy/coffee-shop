@@ -1,4 +1,4 @@
-export function ProductSkeleton() {
+export function HomeProductSkeleton() {
   return (
     <div className="w-full max-w-[320px] rounded-3xl border border-border/40 bg-background p-5">
       {/* Gambar Skeleton */}

@@ -1,4 +1,4 @@
-import { ProductSkeleton } from "@/app/(marketing)/product/product-skeleton";
+import { ProductSkeleton } from "@/app/(marketing)/components/skeletons/product-skeleton";
 
 export default function Loading() {
   return <ProductSkeleton />;

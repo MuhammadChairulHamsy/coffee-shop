@@ -2,7 +2,7 @@
 
 import { useLatestProducts } from "@/hooks/use-products";
 import LatestProductsClient from "./latest-products-client";
-import { ProductSkeleton } from "@/components/skeletons/product-skeleton";
+import { HomeProductSkeleton } from "@/components/skeletons/home-product-skeleton";
 
 const LatestProducts = () => {
   const { latestProducts, status } = useLatestProducts();
@@ -23,7 +23,7 @@ const LatestProducts = () => {
       {status.isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 justify-items-center">
           {Array.from({ length: 4 }).map((_, i) => (
-            <ProductSkeleton key={i} />
+            <HomeProductSkeleton key={i} />
           ))}
         </div>
       ) : status.isError ? (
