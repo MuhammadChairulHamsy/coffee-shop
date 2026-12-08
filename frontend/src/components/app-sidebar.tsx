@@ -50,7 +50,8 @@ function MenuItem({ item }: MenuItemProps) {
   );
 }
 
-export function AppSidebar({user,
+export function AppSidebar({
+  user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & { user: AuthUser }) {
   const navigationData = {
@@ -65,6 +66,8 @@ export function AppSidebar({user,
         url: "/dashboard/products",
         icon: Coffee,
       },
+    ],
+    marketing: [
       {
         title: "Product Categories",
         url: "/dashboard/categories",
@@ -75,8 +78,6 @@ export function AppSidebar({user,
         url: "/dashboard/orders",
         icon: ShoppingBag,
       },
-    ],
-    marketing: [
       {
         title: "Special Offers",
         url: "/dashboard/special-offers",
