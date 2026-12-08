@@ -49,90 +49,121 @@ const AboutPage = () => {
     <section className="mt-10 lg:mt-16">
       <div className="container mx-auto px-4 md:px-5">
         {/* ================= 1. HERO SECTION ================= */}
-        <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-8">
-          {/* Kolom Kiri: Teks */}
-          <div className="flex w-full flex-col justify-start gap-5 lg:w-[55%] lg:pr-8 xl:w-[60%]">
+        <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-16">
+          {/* Kolom Kiri: Teks & CTA */}
+          <div className="flex w-full flex-col justify-start gap-6 lg:w-[55%]">
+            {/* Breadcrumb */}
             <Breadcrumb>
-              <BreadcrumbList className="w-fit rounded-full bg-[#F4F1EC] px-4 py-2 dark:bg-neutral-800">
+              <BreadcrumbList className="w-fit rounded-full bg-card-foreground px-4 py-1.5 dark:bg-neutral-800">
                 <BreadcrumbItem>
                   <BreadcrumbLink
                     render={<Link href="/" />}
-                    className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
                   >
                     Home
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator className="text-muted-foreground/50">
+                <BreadcrumbSeparator className="text-muted-foreground/50 text-[11px]">
                   /
                 </BreadcrumbSeparator>
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="text-xs font-semibold text-foreground">
-                    About Coffeo
+                  <BreadcrumbPage className="text-[11px] font-semibold text-foreground">
+                    About Coffee
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
 
-            <div className="flex max-w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              OUR STORY - A JOURNEY OF FLAVORS
+            {/* Label Kecil */}
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[#A87C6B]">
+              OUR PHILOSOPHY & MISSION
             </div>
 
-            <h1 className="wrap-break-word font-playfair text-3xl font-medium text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.15] xl:text-6xl">
-              From selected beans, a <br className="hidden lg:block" />
-              <span className="italic text-primary">
-                dedication to flavor
-              </span>{" "}
-              is born.
+            {/* Heading */}
+            <h1 className="wrap-break-word font-inter text-4xl font-extrabold text-foreground sm:text-5xl lg:text-[56px] lg:leading-[1.1]">
+              Born From A Passion for <br className="hidden lg:block" />
+              <span className="italic text-[#A86244]">Pure Roasted</span>{" "}
+              Perfection.
             </h1>
 
-            <p className="mb-2 text-justify text-sm leading-relaxed text-foreground/70 md:text-base">
-              Syycode., we view coffee not merely as a morning brew, but as a
-              botanical canvas that captures the climate, volcanic soil, and the
-              hard work of hillside farmers. Each roast is a heartfelt tribute
-              to the long journey from ripe cherry to your cup.
+            {/* Paragraph */}
+            <p className="max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base">
+              Straight to your doorstep. We don't roast our beans until we have
+              your order. Every batch is calibrated, micro-roasted with
+              artisanal precision, and shipped the very same day.
             </p>
 
-            <div className="grid w-full grid-cols-2 gap-6 rounded-3xl bg-secondary/50 shadow-md p-6 md:grid-cols-4">
+            {/* Tombol CTA */}
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Button className="group cursor-pointer rounded-full bg-foreground px-6 py-5 text-sm font-semibold text-white hover:bg-[#3d1c11]">
+                Explore our roasts
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Button>
+              <Button
+                variant="outline"
+                className="cursor-pointer rounded-full border-none bg-card-foreground px-6 py-5 text-sm font-semibold text-foreground hover:bg-[#ebe6df] dark:bg-neutral-800"
+              >
+                <Coffee className="mr-2 h-4 w-4" />
+                Read our story
+              </Button>
+            </div>
+
+            {/* Grid Statistik (3 Kolom Terpisah) */}
+            <div className="mt-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
               {ABOUT_STATS.map((stat) => (
-                <div key={stat.label} className="flex flex-col gap-1">
-                  <span className="font-playfair text-2xl font-bold text-muted-foreground">
-                    {stat.value}
-                  </span>
+                <div
+                  key={stat.label}
+                  className="flex flex-col rounded-[1.5rem] border border-border/50 bg-card-foreground p-5 shadow-sm dark:bg-neutral-900"
+                >
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     {stat.label}
+                  </span>
+                  <span className="mt-1 font-inter text-2xl font-bold text-foreground">
+                    {stat.value}
+                  </span>
+                  <span className="mt-1 text-[11px] text-muted-foreground">
+                    {stat.description || "Committed to quality"}
                   </span>
                 </div>
               ))}
             </div>
           </div>
 
+          {/* Kolom Kanan: Gambar Utama */}
           <div className="relative mt-12 flex w-full justify-center lg:mt-0 lg:w-[45%]">
-            <div className="relative z-10 w-[90%] max-w-full sm:w-[70%] lg:w-[60%]">
+            {/* Wadah Gambar */}
+            <div className="relative w-full max-w-96">
               <Image
                 src="/image/about/profile-about-coffesy.jpg"
-                alt="Image Profile About Coffee"
-                width={420}
-                height={550}
+                alt="Coffee Roasting Process"
+                width={600}
+                height={700}
                 priority
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 420px"
-                style={{ width: "auto", height: "auto" }}
-                className="h-auto w-full rounded-md object-cover shadow-lg"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="h-auto w-full rounded-[2rem] object-cover shadow-2xl"
               />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-sm bg-white/95 p-4 shadow-sm backdrop-blur-sm">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
-                  MICRO-BATCH ROASTERY
-                </span>
-                <span className="rounded-sm bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                  EST. 2026
+
+              {/* Badge SCA Melayang di Kanan Atas */}
+              <div className="absolute -right-4 -top-4 z-20 flex flex-col items-center justify-center rounded-full bg-card-foreground p-4 shadow-xl dark:bg-neutral-800 sm:-right-6 sm:-top-6 sm:p-5">
+                <Coffee className="mb-1 h-5 w-5 text-primary" />
+                <span className="text-[9px] font-bold uppercase text-muted-foreground">
+                  SCA 88+
                 </span>
               </div>
-              <div className="absolute -bottom-8 -left-4 z-20 flex w-72 items-center gap-3 rounded border border-white bg-[#F6ECE7] p-4 shadow-xl md:-left-16 md:w-[320px]">
-                <BadgeCheck className="size-10 shrink-0 text-primary" />
-                <p className="text-xs leading-snug text-primary">
-                  <strong>Cupping Room Certified.</strong> Weekly SCA cupping
-                  standardization for every batch of green beans.
-                </p>
+
+              {/* Badge Melayang di Bawah (Same-Day Roasted) */}
+              <div className="absolute -bottom-6 left-6 right-6 z-20 flex items-center gap-4 rounded-full bg-card-foreground/95 p-4 shadow-xl backdrop-blur-md dark:bg-neutral-800/95 sm:left-10 sm:right-10 sm:p-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FADCD5]">
+                  <Coffee className="h-5 w-5 text-primary]" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-inter text-sm font-bold text-foreground">
+                    Same-Day Roasted
+                  </span>
+                  <span className="text-[10px] text-muted-foreground line-clamp-1">
+                    Guaranteed within 12 hours from cooling tray to...
+                  </span>
+                </div>
               </div>
             </div>
           </div>

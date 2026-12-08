@@ -67,7 +67,7 @@ const ProductPage = () => {
           </p>
         </div>
         <h1 className="text-foreground font-inter text-2xl lg:text-5xl xl:text-6xl lg:leading-[1.15] font-bold wrap-break-word">
-          Specialty Roasted Beans & <br /> Curated Brewing Gear
+          Specialty Roasted Beans & <br /> <span className="text-primary">Curated</span> Brewing Gear
         </h1>
         <p className="text-sm font-medium text-muted-foreground lg:text-base">
           Sourced directly from high-elevation smallholders, roasted to order
