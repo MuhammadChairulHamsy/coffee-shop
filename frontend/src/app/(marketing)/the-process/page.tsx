@@ -118,14 +118,12 @@ export default function TheProcessPage() {
 
           <div className="flex flex-col gap-6 sm:gap-8">
             {PROCESS_STEPS.map((item, index) => {
-              // index 0 (Kanan), index 1 (Kiri), index 2 (Kanan)
               const isImageRight = index % 2 === 0;
 
               return (
-                // ✅ overflow-hidden Dihapus dari container ini
                 <div
                   key={item.step}
-                  className="rounded-3xl bg-[#F5F0EB] p-6 sm:p-10 dark:bg-neutral-900/40"
+                  className="rounded-3xl border border-border/40 bg-card-background shadow-md p-6 sm:p-10 dark:bg-neutral-900/40"
                 >
                   <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
                     {/* Kolom Teks */}
@@ -232,13 +230,13 @@ export default function TheProcessPage() {
               </button>
             </div>
           </div>
-
+          
           {/* Cards Grid */}
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
             {SPECTRUM_DATA.map((roast) => (
               <div
                 key={roast.id}
-                className="flex flex-col rounded-[2rem] border border-border/40 bg-card-background p-6 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
+                className="flex flex-col rounded-[2rem] border border-border/40 bg-background p-6 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
               >
                 {/* Top Bar: Agtron & Dots */}
                 <div className="mb-8 flex items-center justify-between">

@@ -38,12 +38,12 @@ export default function SpecialOffersPage() {
         {/* ================= 1. HEADER SECTION ================= */}
         <div className="flex flex-col items-center text-center">
           {/* Countdown Badge */}
-          <div className="mb-6 flex items-center gap-2 rounded-full bg-[#F5ECE9] px-4 py-1.5 text-xs font-medium text-[#6B4C44] sm:text-sm">
+          <div className="mb-6 flex items-center gap-2 rounded-full bg-ring px-4 py-1.5 text-xs font-medium text-background sm:text-sm">
             <Timer className="h-4 w-4" />
             <span className="font-bold uppercase tracking-wider">
               FLASH ROAST DEALS ENDING IN:
             </span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono font-bold text-background">
               14h 12m 38s
             </span>
           </div>
@@ -99,7 +99,7 @@ export default function SpecialOffersPage() {
             {filteredBatches.map((product) => (
               <div
                 key={product.id}
-                className="group flex flex-col rounded-3xl border border-border/40  bg-card-background p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
+                className="group flex flex-col rounded-3xl border border-border/40  bg-background p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
               >
                 {/* Image Container */}
                 <div className="relative mb-5 aspect-4/3 w-full overflow-hidden rounded-2xl bg-secondary/50">
@@ -168,7 +168,7 @@ export default function SpecialOffersPage() {
         </div>
 
         {/* ================= 3. EXCLUSIVE COFFEE CLUB (SUBSCRIPTION) ================= */}
-        <div className="mt-24 flex flex-col items-center justify-between gap-10 rounded-[2.5rem] bg-[#F4F0EB] p-8 md:flex-row md:gap-12 lg:p-12 dark:bg-neutral-900/40">
+        <div className="mt-24 flex flex-col items-center justify-between gap-10 rounded-3xl border border-border/40 bg-background shadow-md p-6 md:flex-row md:gap-12 lg:p-12 dark:bg-neutral-900/40">
           {/* Konten Kiri */}
           <div className="flex w-full flex-col items-start lg:w-1/2">
             <span className="mb-3 text-xs font-bold uppercase tracking-widest text-[#A87C6B]">

@@ -235,7 +235,7 @@ export default function PackingSection() {
             {FORMAT_OPTIONS.map((format) => (
               <div
                 key={format.id}
-                className="group flex flex-col rounded-[2rem] border border-border/40 bg-card-background p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
+                className="group flex flex-col rounded-[2rem] border border-border/40 bg-background p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
               >
                 <div className="relative mb-6 aspect-square w-full overflow-hidden rounded-[1.5rem] bg- bg-secondary/50">
                   <div

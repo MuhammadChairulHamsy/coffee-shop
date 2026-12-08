@@ -342,7 +342,7 @@ const AboutPage = () => {
           {ROASTING_MASTERS.map((master) => (
             <div
               key={master.id}
-              className="group overflow-hidden rounded-[2rem] border border-border/40 bg-white shadow-sm transition-all hover:shadow-md dark:bg-neutral-900/40"
+              className="group overflow-hidden rounded-3xl border border-border/40 bg-background shadow-md transition-all hover:shadow-md dark:bg-neutral-900/40"
             >
               <div className="relative aspect-4/3 w-full overflow-hidden">
                 <Image
@@ -384,8 +384,8 @@ const AboutPage = () => {
 
       {/* ================= 6. TESTIMONIAL ================= */}
       <div className="mt-32 flex justify-center container mx-auto px-4 md:px-5">
-        <div className="relative flex w-full max-w-4xl flex-col items-center gap-6 overflow-hidden rounded-[2rem] bg-[#FAF8F5] p-8 md:flex-row md:p-10 dark:bg-neutral-900/40">
-          <Quote className="absolute right-8 top-8 h-16 w-16 text-[#C06750]/10" />
+        <div className="relative flex w-full max-w-4xl flex-col items-center gap-6 overflow-hidden rounded-3xl border border-border/40 bg-background shadow-md p-6 md:flex-row md:p-10 dark:bg-neutral-900/40">
+          <Quote className="absolute right-8 top-8 h-16 w-16 text-primary/10" />
           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-white shadow-sm md:h-28 md:w-28">
             <Image
               src="/image/about/avatar-testi.jpg"
