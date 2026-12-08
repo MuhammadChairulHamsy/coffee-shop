@@ -1,18 +1,9 @@
-import React from "react";
+import { defaultData } from "@/constants/marquee-data";
+import { MarqueeItem } from "@/types/marquee";
 
-const Marquee = () => {
-  const marqueeData = [
-    { text: "COFFESY", isBrand: true },
-    { text: "✦", isSeparator: true },
-    { text: "100% ETHICALLY SOURCED BEANS", isBrand: false },
-    { text: "✦", isSeparator: true },
-    { text: "CRAFTED WITH PASSION", isBrand: false },
-    { text: "✦", isSeparator: true },
-    { text: "SCA CERTIFIED CUPPING", isBrand: false },
-    { text: "✦", isSeparator: true },
-    { text: "ARTISAN MICRO-BATCH ROAST", isBrand: false },
-    { text: "✦", isSeparator: true },
-  ];
+const Marquee = ({ customData }: { customData?: MarqueeItem[] }) => {
+  // Gunakan customData jika ada, jika tidak pakai defaultData
+  const marqueeData = customData || defaultData;
 
   const renderContent = () => (
     <div className="flex items-center space-x-8 px-4">
@@ -23,8 +14,8 @@ const Marquee = () => {
             item.isBrand
               ? "font-extrabold text-primary-foreground font-playfair italic underline decoration-wavy decoration-1 underline-offset-4"
               : item.isSeparator
-              ? "text-primary-foreground/40 font-light text-xs"
-              : "font-semibold text-primary-foreground/90 font-inter"
+                ? "text-primary-foreground/40 font-light text-xs"
+                : "font-semibold text-primary-foreground/90 font-inter"
           }`}
         >
           {item.text}
@@ -40,9 +31,8 @@ const Marquee = () => {
         style={{ animationDuration: "35s" }}
       >
         {/* Track 1 */}
-        <div className="flex shrink-0 items-center">
-          {renderContent()}
-        </div>
+        <div className="flex shrink-0 items-center">{renderContent()}</div>
+        {/* Track 2 (Duplicate untuk looping seamless) */}
         <div className="flex shrink-0 items-center" aria-hidden="true">
           {renderContent()}
         </div>

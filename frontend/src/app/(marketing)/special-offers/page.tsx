@@ -1,86 +1,51 @@
 "use client";
 
 import * as React from "react";
-import { Timer, ArrowRight, Heart, Truck, CheckCircle2, RefreshCw, Calendar, Mail } from "lucide-react";
+import {
+  Timer,
+  ArrowRight,
+  Heart,
+  Truck,
+  CheckCircle2,
+  RefreshCw,
+  Calendar,
+  Mail,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+import { FILTER_TABS, FLASH_BATCHES } from "@/constants/special-offers-data";
+import { SPECIAL_OFFERS_MARQUEE } from "@/constants/marquee-data";
 
-/* =========================================================
-   DATA DUMMY
-   ========================================================= */
-
-const FILTER_TABS = [
-  { id: "all", label: "All Offers" },
-  { id: "beans", label: "Coffee Beans" },
-  { id: "accessories", label: "Accessories" },
-  { id: "gear", label: "Brewing Gear" },
-  { id: "bundles", label: "Bundle Packs" },
-  { id: "instant", label: "Instant & Cold Brew" },
-];
-
-const FLASH_BATCHES = [
-  {
-    id: 1,
-    name: "Spice Island Blend",
-    type: "BLEND",
-    roast: "WASHED",
-    notes: "Cinnamon, Vanilla bean, Toasted Pecan",
-    price: 12,
-    originalPrice: 16,
-    discount: "25%",
-    imageUrl: "/image/spice-island.jpg",
-  },
-  {
-    id: 2,
-    name: "Hair Bender Reserve",
-    type: "ESPRESSO ROAST",
-    roast: "MEDIUM DARK",
-    notes: "Dark cherry, Fudge, Meyer lemon",
-    price: 12,
-    originalPrice: 16,
-    discount: "25%",
-    imageUrl: "/image/hair-bender.jpg",
-  },
-  {
-    id: 3,
-    name: "Cold Brew Blend",
-    type: "COLD BREW",
-    roast: "COARSE GROUND",
-    notes: "Cacao nibs, Molasses, Silky body",
-    price: 16,
-    originalPrice: 20,
-    discount: "20%",
-    imageUrl: "/image/cold-brew.jpg",
-  },
-  {
-    id: 4,
-    name: "Honduras El Puente",
-    type: "SINGLE ORIGIN",
-    roast: "NATURAL GEISHA",
-    notes: "Jasmine, Bergamot, White Peach",
-    price: 80,
-    originalPrice: 100,
-    discount: "20%",
-    imageUrl: "/image/honduras.jpg",
-  },
-]
+const Marquee = dynamic(() => import("@/components/ui/marquee"), {
+  loading: () => <Skeleton className="h-14 w-full rounded-none" />,
+});
 
 export default function SpecialOffersPage() {
   const [activeTab, setActiveTab] = React.useState("all");
 
+  const filteredBatches = React.useMemo(() => {
+    if (activeTab === "all") return FLASH_BATCHES;
+    return FLASH_BATCHES.filter((item) => item.category === activeTab);
+  }, [activeTab]);
+
   return (
-    <section className="mt-10 overflow-hidden lg:mt-16">
-      <div className="container mx-auto px-4 md:px-5">
-        
+    <section className="mt-0">
+      <Marquee customData={SPECIAL_OFFERS_MARQUEE} />
+      <div className="container mx-auto mt-10 px-4 md:px-5 lg:mt-16">
         {/* ================= 1. HEADER SECTION ================= */}
         <div className="flex flex-col items-center text-center">
-          
           {/* Countdown Badge */}
           <div className="mb-6 flex items-center gap-2 rounded-full bg-[#F5ECE9] px-4 py-1.5 text-xs font-medium text-[#6B4C44] sm:text-sm">
             <Timer className="h-4 w-4" />
-            <span className="font-bold uppercase tracking-wider">FLASH ROAST DEALS ENDING IN:</span>
-            <span className="font-mono font-bold text-foreground">14h 12m 38s</span>
+            <span className="font-bold uppercase tracking-wider">
+              FLASH ROAST DEALS ENDING IN:
+            </span>
+            <span className="font-mono font-bold text-foreground">
+              14h 12m 38s
+            </span>
           </div>
 
           {/* Heading */}
@@ -93,8 +58,9 @@ export default function SpecialOffersPage() {
           {/* Subtitle */}
           <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">
             Check out our daily & weekend special selections with up to{" "}
-            <span className="font-bold text-[#8B4513]">25% OFF</span>. 
-            Handcrafted micro-batch roasts and precision barista equipment delivered fresh.
+            <span className="font-bold text-[#8B4513]">25% OFF</span>.
+            Handcrafted micro-batch roasts and precision barista equipment
+            delivered fresh.
           </p>
 
           {/* Filter Tabs */}
@@ -108,7 +74,7 @@ export default function SpecialOffersPage() {
                   "cursor-pointer rounded-full px-5 py-2.5 text-xs font-semibold transition-colors sm:text-sm",
                   activeTab === tab.id
                     ? "bg-[#1C130C] text-white shadow-sm"
-                    : "bg-[#F4F1EC] text-muted-foreground hover:bg-[#E8E4DD] hover:text-foreground"
+                    : "bg-[#F4F1EC] text-muted-foreground hover:bg-[#E8E4DD] hover:text-foreground",
                 )}
               >
                 {tab.label}
@@ -117,20 +83,20 @@ export default function SpecialOffersPage() {
           </div>
         </div>
 
-         {/* ================= 2. PRODUCT GRID ================= */}
+        {/* ================= 2. PRODUCT GRID ================= */}
         <div className="mt-16">
           {/* Info Bar di atas Grid */}
           <div className="mb-6 flex items-center justify-between text-xs font-medium text-muted-foreground sm:text-sm">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C06750]" />
-              Showing 4 Curated Flash Batches
+              Showing {filteredBatches.length} Curated Flash Batches
             </div>
             <span>Roast Cycle: Saturday Fresh Roast</span>
           </div>
 
           {/* Grid Cards */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FLASH_BATCHES.map((product) => (
+            {filteredBatches.map((product) => (
               <div
                 key={product.id}
                 className="group flex flex-col rounded-3xl border border-border/40  bg-card-background p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:bg-neutral-900/40"
@@ -141,7 +107,7 @@ export default function SpecialOffersPage() {
                   <div className="absolute right-3 top-3 z-10 rounded-full bg-[#FADCD5] px-2.5 py-1 text-[10px] font-bold text-[#D16A55] shadow-sm">
                     -{product.discount}
                   </div>
-                  
+
                   <Image
                     src={product.imageUrl}
                     alt={product.name}
@@ -196,26 +162,27 @@ export default function SpecialOffersPage() {
                     </div>
                   </div>
                 </div>
-
               </div>
             ))}
           </div>
         </div>
 
-          {/* ================= 3. EXCLUSIVE COFFEE CLUB (SUBSCRIPTION) ================= */}
+        {/* ================= 3. EXCLUSIVE COFFEE CLUB (SUBSCRIPTION) ================= */}
         <div className="mt-24 flex flex-col items-center justify-between gap-10 rounded-[2.5rem] bg-[#F4F0EB] p-8 md:flex-row md:gap-12 lg:p-12 dark:bg-neutral-900/40">
-          
           {/* Konten Kiri */}
           <div className="flex w-full flex-col items-start lg:w-1/2">
             <span className="mb-3 text-xs font-bold uppercase tracking-widest text-[#A87C6B]">
               Exclusive Coffee Club
             </span>
             <h2 className="font-playfair text-3xl font-bold leading-[1.15] text-foreground sm:text-4xl lg:text-5xl">
-              Subscribe & Get <span className="text-[#A87C6B]">20% OFF</span> <br />
+              Subscribe & Get <span className="text-[#A87C6B]">20% OFF</span>{" "}
+              <br />
               Every Single Month
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Never run out of morning fuel. Tailor your favorite roast profile, pouch size, and grinding method. Cancel or pause anytime with 1-click.
+              Never run out of morning fuel. Tailor your favorite roast profile,
+              pouch size, and grinding method. Cancel or pause anytime with
+              1-click.
             </p>
 
             {/* Benefit List */}
@@ -256,7 +223,7 @@ export default function SpecialOffersPage() {
               />
               {/* Overlay Gradient */}
               <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
-              
+
               {/* Text Overlay */}
               <div className="absolute bottom-0 left-0 flex w-full items-end justify-between p-6">
                 <div className="flex flex-col text-white">
@@ -277,7 +244,6 @@ export default function SpecialOffersPage() {
 
         {/* ================= 4. NEWSLETTER CTA ================= */}
         <div className="relative mt-12 flex flex-col items-center justify-between gap-8 overflow-hidden rounded-[2.5rem] bg-[#FBECE6] p-8 sm:p-12 lg:p-16 md:flex-row dark:bg-[#C06750]/10">
-          
           {/* Gambar Kiri (Miring) */}
           <div className="relative hidden w-1/4 shrink-0 md:block">
             <div className="relative aspect-square w-full -rotate-6 overflow-hidden rounded-2xl shadow-lg">
@@ -286,7 +252,7 @@ export default function SpecialOffersPage() {
                 alt="Latte Art"
                 fill
                 className="object-cover"
-                sizes="200px"
+                sizes="(max-width: 768px) 100vw, 25vw"
               />
             </div>
           </div>
@@ -297,9 +263,10 @@ export default function SpecialOffersPage() {
               Join in and get <span className="text-[#C06750]">%25 OFF!</span>
             </h2>
             <p className="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Subscribe to our roaster newsletter and get instant %25 OFF discount code for your first weekend haul.
+              Subscribe to our roaster newsletter and get instant %25 OFF
+              discount code for your first weekend haul.
             </p>
-            
+
             {/* Form */}
             <form className="mt-6 flex w-full max-w-md items-center gap-2 rounded-full border border-border/50 bg-white p-1.5 shadow-sm dark:bg-neutral-800">
               <div className="flex w-full items-center pl-3">
@@ -327,7 +294,7 @@ export default function SpecialOffersPage() {
                 alt="Coffee Beans"
                 fill
                 className="object-cover"
-                sizes="200px"
+                sizes="(max-width: 768px) 100vw, 25vw"
               />
             </div>
           </div>

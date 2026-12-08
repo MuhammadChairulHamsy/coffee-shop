@@ -46,8 +46,13 @@ const AboutPage = () => {
   if (loading) return <AboutSkeleton />;
 
   return (
-    <section className="mt-10 lg:mt-16">
-      <div className="container mx-auto px-4 md:px-5">
+    <section className="mt-0">
+      {/* ================= 2. MARQUEE ================= */}
+      <div className="w-full overflow-hidden">
+        <Marquee />
+      </div>
+
+      <div className="container mt-10 mx-auto px-4 md:px-5 lg:mt-14">
         {/* ================= 1. HERO SECTION ================= */}
         <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-16">
           {/* Kolom Kiri: Teks & CTA */}
@@ -168,11 +173,6 @@ const AboutPage = () => {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* ================= 2. MARQUEE ================= */}
-      <div className="mt-24 w-full overflow-hidden">
-        <Marquee />
       </div>
 
       {/* ================= 3. WHY WE FOUNDED ================= */}

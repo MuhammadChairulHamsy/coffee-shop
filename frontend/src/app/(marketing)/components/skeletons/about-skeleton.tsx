@@ -2,17 +2,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const AboutSkeleton = () => {
   return (
-    <section className="mb-24 mt-10 lg:mt-24">
-      <div className="container mx-auto px-4 md:px-5">
-        
-        {/* 1. Skeleton Breadcrumb */}
+    <section className="mt-0">
+      {/* 1. Skeleton Marquee */}
+      <div className="w-full overflow-hidden">
+        <Skeleton className="h-14 w-full rounded-none" />
+      </div>
+
+      <div className="container mt-10 mx-auto px-4 md:px-5 lg:mt-14">
+        {/* 2. Skeleton Breadcrumb */}
         <div className="mb-6 flex items-center gap-2">
           <Skeleton className="h-8 w-32 rounded-full" />
           <Skeleton className="h-4 w-3" />
           <Skeleton className="h-8 w-28 rounded-full" />
         </div>
 
-        {/* 2. Skeleton Hero Section */}
+        {/* 3. Skeleton Hero Section */}
         <div className="flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-8">
           <div className="flex w-full flex-col justify-start gap-5 lg:w-[55%] lg:pr-8 xl:w-[60%]">
             <Skeleton className="h-7 w-64 rounded-full" />
@@ -37,15 +41,10 @@ export const AboutSkeleton = () => {
 
           <div className="relative mt-12 flex w-full justify-center lg:mt-0 lg:w-[45%]">
             <div className="relative z-10 w-[90%] max-w-full sm:w-[70%] lg:w-[60%]">
-              <Skeleton className="aspect-[4/5] w-full rounded-md shadow-md" />
+              <Skeleton className="aspect-4/5 w-full rounded-md shadow-md" />
             </div>
           </div>
         </div>
-      </div>
-
-      {/* 3. Skeleton Marquee */}
-      <div className="mt-24 w-full overflow-hidden">
-        <Skeleton className="h-14 w-full rounded-none" />
       </div>
 
       {/* 4. Skeleton Why We Founded */}
@@ -68,7 +67,10 @@ export const AboutSkeleton = () => {
         </div>
         <div className="flex flex-col gap-4 lg:col-span-6">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="flex items-start gap-4 rounded-3xl bg-secondary/20 p-5">
+            <div
+              key={i}
+              className="flex items-start gap-4 rounded-3xl bg-secondary/20 p-5"
+            >
               <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
               <div className="flex flex-col w-full space-y-2">
                 <Skeleton className="h-5 w-1/2" />
@@ -87,11 +89,14 @@ export const AboutSkeleton = () => {
           <Skeleton className="h-10 w-full max-w-lg lg:h-12" />
           <Skeleton className="mt-4 h-4 w-full max-w-2xl" />
         </div>
-        
+
         {/* Standards Cards */}
         <div className="container mx-auto px-4 md:px-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="flex flex-col items-center rounded-[2rem] bg-secondary/20 p-8">
+            <div
+              key={i}
+              className="flex flex-col items-center rounded-[2rem] bg-secondary/20 p-8"
+            >
               <Skeleton className="mb-6 h-12 w-12 rounded-full" />
               <Skeleton className="mb-3 h-5 w-3/4" />
               <Skeleton className="h-4 w-full" />
@@ -124,11 +129,14 @@ export const AboutSkeleton = () => {
           </div>
           <Skeleton className="h-5 w-40" />
         </div>
-        
+
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-[2rem] border border-border/40 bg-secondary/20 dark:bg-neutral-900/40">
-              <Skeleton className="aspect-[4/3] w-full" />
+            <div
+              key={i}
+              className="overflow-hidden rounded-[2rem] border border-border/40 bg-secondary/20 dark:bg-neutral-900/40"
+            >
+              <Skeleton className="aspect-4/3 w-full" />
               <div className="p-6 space-y-3">
                 <Skeleton className="h-6 w-3/4" />
                 <Skeleton className="h-4 w-1/2" />
@@ -150,7 +158,9 @@ export const AboutSkeleton = () => {
           <Skeleton className="h-24 w-24 shrink-0 rounded-full md:h-28 md:w-28" />
           <div className="flex flex-col w-full space-y-4">
             <div className="flex gap-1">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-4 w-4 rounded-full" />)}
+              {[...Array(5)].map((_, i) => (
+                <Skeleton key={i} className="h-4 w-4 rounded-full" />
+              ))}
             </div>
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />

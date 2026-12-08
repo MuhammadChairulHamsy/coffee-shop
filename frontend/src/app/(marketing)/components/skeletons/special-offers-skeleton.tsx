@@ -2,14 +2,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const SpecialOffersSkeleton = () => {
   return (
-    <section className="mt-10 overflow-hidden lg:mt-16">
-      <div className="container mx-auto px-4 md:px-5">
-        
+    <section className="mt-0">
+      <div className="w-full overflow-hidden">
+        <Skeleton className="h-14 w-full rounded-none" />
+      </div>
+      <div className="container mx-auto mt-10 px-4 md:px-5 lg:mt-16">
         {/* 1. Skeleton Header Section */}
         <div className="flex flex-col items-center text-center">
           {/* Countdown Badge */}
           <Skeleton className="mb-6 h-8 w-80 max-w-full rounded-full" />
-          
+
           {/* Heading */}
           <div className="w-full space-y-3 flex flex-col items-center">
             <Skeleton className="h-12 w-3/4 max-w-lg sm:h-16 lg:h-24" />
@@ -46,13 +48,13 @@ export const SpecialOffersSkeleton = () => {
               >
                 {/* Image Container */}
                 <Skeleton className="mb-5 aspect-4/3 w-full rounded-2xl" />
-                
+
                 {/* Info Section */}
                 <div className="flex flex-1 flex-col">
                   <Skeleton className="mb-2 h-3 w-1/2" />
                   <Skeleton className="mb-1 h-6 w-3/4" />
                   <Skeleton className="mb-4 h-4 w-full" />
-                  
+
                   {/* Harga & Aksi */}
                   <div className="mt-auto flex items-center justify-between pt-2">
                     <div className="flex items-baseline gap-2">
@@ -99,7 +101,7 @@ export const SpecialOffersSkeleton = () => {
         <div className="relative mt-12 flex flex-col items-center justify-between gap-8 rounded-[2.5rem] bg-[#FBECE6] p-8 sm:p-12 lg:p-16 md:flex-row dark:bg-[#C06750]/10">
           {/* Gambar Kiri */}
           <Skeleton className="hidden md:block h-40 w-1/4 rounded-2xl shrink-0" />
-          
+
           {/* Teks & Form Tengah */}
           <div className="flex w-full flex-col items-center text-center space-y-4">
             <Skeleton className="h-10 w-3/4 max-w-md lg:h-12" />
@@ -110,7 +112,6 @@ export const SpecialOffersSkeleton = () => {
           {/* Gambar Kanan */}
           <Skeleton className="hidden md:block h-40 w-1/4 rounded-2xl shrink-0" />
         </div>
-
       </div>
     </section>
   );
