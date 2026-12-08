@@ -25,10 +25,11 @@ export default function TheProcessPage() {
           <Breadcrumb>
             <BreadcrumbList className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm">
               <BreadcrumbItem>
-                <BreadcrumbLink className="text-muted-foreground hover:text-foreground transition-colors">
-                  <Link href="/" suppressHydrationWarning>
-                    Home
-                  </Link>
+                <BreadcrumbLink
+                  render={<Link href="/" />}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Home
                 </BreadcrumbLink>
               </BreadcrumbItem>
 
@@ -37,10 +38,11 @@ export default function TheProcessPage() {
               </BreadcrumbSeparator>
 
               <BreadcrumbItem>
-                <BreadcrumbLink className="text-muted-foreground hover:text-foreground transition-colors">
-                  <Link href="/the-process" suppressHydrationWarning>
-                    The Process
-                  </Link>
+                <BreadcrumbLink
+                  render={<Link href="/the-process" />}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  The Process
                 </BreadcrumbLink>
               </BreadcrumbItem>
 
@@ -64,8 +66,8 @@ export default function TheProcessPage() {
         {/* 1. Header Section */}
         <div className="flex flex-col items-center justify-center gap-6 lg:gap-8">
           <h1 className="text-center font-inter text-3xl font-bold leading-[1.15] text-foreground sm:text-4xl lg:text-5xl xl:text-6xl">
-            From <span className="text-primary">High-Altitude</span> Crop to Your{" "}
-            <br className="hidden md:block" />
+            From <span className="text-primary">High-Altitude</span> Crop to
+            Your <br className="hidden md:block" />
             Morning Cup.
           </h1>
           <p className="text-center text-base text-muted-foreground md:text-lg">

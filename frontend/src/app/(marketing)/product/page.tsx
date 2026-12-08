@@ -16,7 +16,6 @@ import {
 import Link from "next/link";
 import { ProductSkeleton } from "../components/skeletons/product-skeleton";
 
-
 const ProductPage = () => {
   const { products, status } = useProducts();
   const { activeFilter, filteredProducts, handleLikeClick, setActiveFilter } =
@@ -39,20 +38,14 @@ const ProductPage = () => {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink>
-                <Link href="/" suppressHydrationWarning>
-                  Home
-                </Link>
-              </BreadcrumbLink>
+              <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
             </BreadcrumbItem>
 
             <BreadcrumbSeparator />
 
             <BreadcrumbItem>
-              <BreadcrumbLink>
-                <Link href="/product" suppressHydrationWarning>
-                  Product
-                </Link>
+              <BreadcrumbLink render={<Link href="/product" />}>
+                Product
               </BreadcrumbLink>
             </BreadcrumbItem>
 

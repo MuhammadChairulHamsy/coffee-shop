@@ -26,25 +26,26 @@ export default function PackingSection() {
         <div className="flex flex-col items-center justify-between gap-16 lg:flex-row lg:gap-12">
           {/* Kolom Kiri: Teks & CTA */}
           <div className="flex w-full flex-col items-start gap-6 lg:w-1/2">
-              <Breadcrumb>
-                <BreadcrumbList className="text-xs sm:text-sm">
-                  <BreadcrumbItem>
-                    <BreadcrumbLink className="text-muted-foreground hover:text-foreground">
-                      <Link href="/" suppressHydrationWarning>
-                        Home
-                      </Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator className="text-muted-foreground/50">
-                    /
-                  </BreadcrumbSeparator>
-                  <BreadcrumbItem>
-                    <BreadcrumbPage className="font-medium text-foreground">
-                      Sustainable Packing
-                    </BreadcrumbPage>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
+            <Breadcrumb>
+              <BreadcrumbList className="text-xs sm:text-sm">
+                <BreadcrumbItem>
+                  <BreadcrumbLink
+                    render={<Link href="/" />}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Home
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="text-muted-foreground/50">
+                  /
+                </BreadcrumbSeparator>
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-medium text-foreground">
+                    Sustainable Packing
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
             <div className="flex max-w-fit items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-primary"></span>
               Circular Stewardship

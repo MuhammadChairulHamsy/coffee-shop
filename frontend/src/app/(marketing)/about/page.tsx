@@ -55,10 +55,11 @@ const AboutPage = () => {
             <Breadcrumb>
               <BreadcrumbList className="w-fit rounded-full bg-[#F4F1EC] px-4 py-2 dark:bg-neutral-800">
                 <BreadcrumbItem>
-                  <BreadcrumbLink className="text-xs font-medium text-muted-foreground hover:text-foreground">
-                    <Link href="/" suppressHydrationWarning>
-                      Home
-                    </Link>
+                  <BreadcrumbLink
+                    render={<Link href="/" />}
+                    className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    Home
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="text-muted-foreground/50">
@@ -179,6 +180,7 @@ const AboutPage = () => {
                   src="/image/about/founder.jpg"
                   alt="Julian & Clara Moreno"
                   fill
+                  sizes="48px"
                   className="object-cover"
                 />
               </div>
@@ -316,6 +318,8 @@ const AboutPage = () => {
                   src={master.image}
                   alt={master.name}
                   fill
+                  loading="eager"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-foreground shadow-sm backdrop-blur-md">
@@ -356,6 +360,7 @@ const AboutPage = () => {
               src="/image/about/avatar-testi.jpg"
               alt="Brooklyn Simmons"
               fill
+              sizes="(max-width: 768px) 96px, 112px"
               className="object-cover"
             />
           </div>
@@ -397,6 +402,7 @@ const AboutPage = () => {
               src="/image/coffee-cup.webp"
               alt="Latte Art"
               fill
+              sizes="192px"
               className="object-cover"
             />
           </div>
@@ -432,6 +438,7 @@ const AboutPage = () => {
               src="/image/seed-coffee.webp"
               alt="Coffee Beans"
               fill
+              sizes="160px"
               className="object-cover"
             />
           </div>
