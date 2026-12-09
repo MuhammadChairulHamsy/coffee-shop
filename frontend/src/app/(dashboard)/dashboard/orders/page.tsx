@@ -99,7 +99,7 @@ export default function OrdersPage() {
             >
               {tab.label}
               <span className={cn(
-                "flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px]",
+                "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px]",
                 activeTab === tab.id ? "bg-black text-white" : "bg-neutral-800 text-neutral-300"
               )}>
                 {tab.count}
@@ -110,7 +110,7 @@ export default function OrdersPage() {
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative flex-1 min-w-52">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               type="text"
@@ -148,7 +148,7 @@ export default function OrdersPage() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {filteredOrders.map((order) => (
-                <tr key={order.id} className="group hover:bg-white/[0.02]">
+                <tr key={order.id} className="group hover:bg-white/2">
                   
                   {/* Order ID & Date */}
                   <td className="px-5 py-4 align-top">

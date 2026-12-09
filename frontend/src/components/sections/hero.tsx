@@ -84,7 +84,7 @@ const Hero = () => {
             {/* Foreground Coffee Image */}
             <div className="relative z-10 w-[90%] h-[90%] transition-transform duration-500 ease-out group-hover:-translate-y-4 group-hover:scale-105">
               <Image
-                src="/image/Hero-coffee.webp"
+                src="/image/hero-coffee.webp"
                 alt="Hero Coffee Product"
                 fill
                 priority
