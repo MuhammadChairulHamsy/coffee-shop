@@ -144,25 +144,25 @@ export default function ReviewsPage() {
                     className="size-3.5 rounded border-neutral-700 bg-neutral-900"
                   />
                 </TableHead>
-                <TableHead className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[22%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Pelanggan
                 </TableHead>
-                <TableHead className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[22%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Produk Kopi
                 </TableHead>
-                <TableHead className="px-4 py-4 text-center text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[10%] px-4 py-4 text-center text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Rating
                 </TableHead>
-                <TableHead className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[20%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Ulasan
                 </TableHead>
-                <TableHead className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[12%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Tanggal
                 </TableHead>
-                <TableHead className="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[10%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Status
                 </TableHead>
-                <TableHead className="px-4 py-4 text-right text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                <TableHead className="w-[4%] px-4 py-4 text-right text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   Aksi
                 </TableHead>
               </TableRow>

@@ -2,16 +2,6 @@ import { ApiError } from "@/lib/api-error";
 import type { CategoryStats } from "@/schemas/category.schema";
 export type { CategoryStats };
 
-// export type CategoryStats = {
-//   id: number;
-//   name: string;
-//   description: string | null;
-//   productCount: number;
-//   totalValue: number;
-//   lastUpdated: string;
-//   status: "active" | "empty";
-// };
-
 export type CategoryTableProps = {
   categories: CategoryStats[];
   isLoading?: boolean;

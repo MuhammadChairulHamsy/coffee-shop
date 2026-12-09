@@ -12,7 +12,6 @@ export function ReviewRow({ review }: { review: Review }) {
   return (
     <TableRow className="border-neutral-800 hover:bg-neutral-900/50">
       
-      {/* ✅ 1. TAMBAHKAN KOLOM CHECKBOX INI */}
       <TableCell className="w-12 px-4 py-3">
         <input 
           type="checkbox" 
@@ -20,57 +19,57 @@ export function ReviewRow({ review }: { review: Review }) {
         />
       </TableCell>
 
-      {/* 2. Pelanggan */}
-      <TableCell className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Avatar className="size-9 border border-neutral-800 bg-neutral-900">
+      {/* Pelanggan */}
+      <TableCell className="px-4 py-3 align-top">
+        <div className="flex items-start gap-3">
+          <Avatar className="mt-0.5 size-8 border border-neutral-800 bg-neutral-900 shrink-0">
             <AvatarFallback className="bg-neutral-800 text-xs font-bold text-neutral-300">
               {review.initials}
             </AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-200">{review.customer}</span>
-            <span className="text-[11px] text-neutral-500">{review.location}</span>
+          <div className="flex flex-col min-w-0">
+            <span className="text-sm font-semibold text-neutral-200 truncate">{review.customer}</span>
+            <span className="text-[11px] text-neutral-500 truncate">{review.location}</span>
           </div>
         </div>
       </TableCell>
 
-      {/* 3. Produk */}
-      <TableCell className="px-4 py-3">
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-neutral-200">{review.product}</span>
-          <span className="text-[11px] text-neutral-500">{review.detail}</span>
+      {/* Produk */}
+      <TableCell className="px-4 py-3 align-top">
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm font-medium text-neutral-200 whitespace-normal leading-tight">{review.product}</span>
+          <span className="text-[11px] text-neutral-500 truncate mt-0.5">{review.detail}</span>
         </div>
       </TableCell>
 
-      {/* 4. Rating */}
-      <TableCell className="px-4 py-3 text-center">
+      {/* Rating */}
+      <TableCell className="px-4 py-3 text-center align-top">
         <span className="flex items-center justify-center gap-1 text-sm font-bold text-amber-500">
           {review.rating.toFixed(1)} <Star className="size-3.5 fill-amber-500" />
         </span>
       </TableCell>
 
-      {/* 5. Ulasan */}
-      <TableCell className="max-w-xs px-4 py-3">
-        <p className="line-clamp-2 text-xs leading-relaxed text-neutral-400">
+      {/* Ulasan */}
+      <TableCell className="px-4 py-3 align-top">
+        <p className="line-clamp-2 text-xs leading-relaxed text-neutral-400 whitespace-normal">
           {review.comment}
         </p>
       </TableCell>
 
-      {/* 6. Tanggal */}
-      <TableCell className="px-4 py-3 text-xs text-neutral-400">
+      {/* Tanggal */}
+      <TableCell className="px-4 py-3 text-xs text-neutral-400 align-top">
         {review.date}
       </TableCell>
 
-      {/* 7. Status */}
-      <TableCell className="px-4 py-3">
-        <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold", review.statusColor)}>
+      {/* Status */}
+      <TableCell className="px-4 py-3 align-top">
+        <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap", review.statusColor)}>
           {review.status}
         </span>
       </TableCell>
 
-      {/* 8. Aksi */}
-      <TableCell className="px-4 py-3 text-right">
+      {/* Aksi */}
+      <TableCell className="px-4 py-3 text-right align-top">
         <Button
           variant="outline"
           size="sm"
