@@ -1,4 +1,4 @@
-// constants/orders-data.ts
+import { Order } from "@/types";
 
 export const ORDER_STATS = [
   {
@@ -33,7 +33,7 @@ export const ORDER_TABS = [
   { id: "cancel", label: "Dibatalkan", count: 6 },
 ];
 
-export const MOCK_ORDERS = [
+export const MOCK_ORDERS: Order[] = [
   {
     id: "ICFS-8942",
     date: "21 Oct 2024",
@@ -44,10 +44,10 @@ export const MOCK_ORDERS = [
     statusType: "success",
     amount: "Rp 208.000",
     method: "Gosend Samoday",
+    location: "Jakarta Selatan",
     items: [
       { name: "2x Ethiopia Guji Highland", notes: "Whole Bean / 250g" },
     ],
-    location: "Jakarta Selatan",
   },
   {
     id: "ICFS-8941",
@@ -59,10 +59,10 @@ export const MOCK_ORDERS = [
     statusType: "success",
     amount: "Rp 348.000",
     method: "SiCepat Reguler",
+    location: "Bandung",
     items: [
       { name: "1x Gayo Wine Process", notes: "Espresso / 250g" },
       { name: "1x Sweet Memory", notes: "Filter / 250g" },
     ],
-    location: "Bandung",
   },
 ];
