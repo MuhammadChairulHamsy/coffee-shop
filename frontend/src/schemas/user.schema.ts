@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+
+export const userRoleEnum = z.enum(["admin", "staff", "user"]);
+export const userStatusEnum = z.enum(["active", "pending", "inactive"]);
+
+export type UserRole = z.infer<typeof userRoleEnum>;
+export type UserStatus = z.infer<typeof userStatusEnum>;
+
 export const userSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -30,4 +37,5 @@ export type ListUsersQuery = {
   limit?: number;
   search?: string;
   role?: string;
+  status?: string;
 };

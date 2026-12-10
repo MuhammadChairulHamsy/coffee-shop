@@ -11,7 +11,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Search,
   Download,
   Plus,
   Users,
@@ -20,10 +19,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DUMMY_USERS } from "@/constants/users-data";
 import { UserRow } from "../components/users/user-row";
 import { useUsers } from "@/hooks/use-users";
 import { useDebounce } from "@/hooks/use-debounce";
+import { SearchBar } from "../components/search-bar";
+import { FilterSelect } from "../components/filter-select";
+import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
+import type { UserRole, UserStatus } from "@/schemas/user.schema";
 
 /* ---------- KOMPONEN STAT CARD ---------- */
 function StatCard({
@@ -54,6 +56,9 @@ function StatCard({
 /* ---------- HALAMAN UTAMA ---------- */
 export default function UsersPage() {
   const [search, setSearch] = React.useState("");
+  const [role, setRole] = React.useState<UserRole | "all">("all");
+  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">("all");
+
   const [page, setPage] = React.useState(1);
   const debouncedSearch = useDebounce(search, 300);
 
@@ -61,11 +66,20 @@ export default function UsersPage() {
     page,
     limit: 10,
     search: debouncedSearch || undefined,
+    role: role === "all" ? undefined : role,
+    status: statusFilter === "all" ? undefined : statusFilter,
   });
 
   React.useEffect(() => {
     setPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, role, statusFilter]);
+
+  const handleReset = () => {
+    setSearch("");
+    setRole("all");
+    setStatusFilter("all");
+    setPage(1);
+  };
 
   return (
     <div className="space-y-6 pb-10">
@@ -126,33 +140,33 @@ export default function UsersPage() {
 
       {/* Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
-          <input
-            type="text"
+        {/* SearchBar */}
+        <div className="relative w-full max-w-md flex-1">
+          <SearchBar
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
             placeholder="Cari nama lengkap atau email pengguna..."
-            className="h-10 w-full rounded-lg border border-neutral-800 bg-[#0A0A0A] pl-9 pr-4 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-600"
           />
         </div>
+
+        {/* Filter Select & Reset */}
         <div className="flex flex-wrap items-center gap-2">
-          <select className="h-10 rounded-lg border border-neutral-800 bg-[#0A0A0A] px-3 text-xs text-neutral-300 focus:outline-none">
-            <option>Semua Role</option>
-            <option>Super Admin</option>
-            <option>Roaster</option>
-            <option>Barista</option>
-            <option>Customer</option>
-          </select>
-          <select className="h-10 rounded-lg border border-neutral-800 bg-[#0A0A0A] px-3 text-xs text-neutral-300 focus:outline-none">
-            <option>Semua Status</option>
-            <option>Aktif</option>
-            <option>Pending</option>
-            <option>Nonaktif</option>
-          </select>
+          <FilterSelect
+            value={role}
+            onValueChange={setRole}
+            options={ROLE_OPTIONS}
+            indicator="chevron"
+          />
+          <FilterSelect
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+            options={STATUS_OPTIONS}
+            indicator="chevron"
+          />
           <Button
             variant="ghost"
-            className="h-10 cursor-pointer px-3 text-xs text-neutral-400 hover:text-neutral-200"
+            onClick={handleReset}
+            className="h-11 cursor-pointer px-3 text-xs text-neutral-400 hover:text-neutral-200"
           >
             <RefreshCw className="mr-2 size-3.5" /> Reset
           </Button>
