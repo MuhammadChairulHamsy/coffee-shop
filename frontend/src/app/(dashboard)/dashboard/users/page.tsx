@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,
@@ -21,10 +22,17 @@ import {
 import { cn } from "@/lib/utils";
 import { DUMMY_USERS } from "@/constants/users-data";
 import { UserRow } from "../components/users/user-row";
-
+import { useUsers } from "@/hooks/use-users";
+import { useDebounce } from "@/hooks/use-debounce";
 
 /* ---------- KOMPONEN STAT CARD ---------- */
-function StatCard({ title, value, sub, icon, subColor = "text-emerald-500" }: any) {
+function StatCard({
+  title,
+  value,
+  sub,
+  icon,
+  subColor = "text-emerald-500",
+}: any) {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-sm">
       <div className="flex items-center justify-between">
@@ -45,6 +53,20 @@ function StatCard({ title, value, sub, icon, subColor = "text-emerald-500" }: an
 
 /* ---------- HALAMAN UTAMA ---------- */
 export default function UsersPage() {
+  const [search, setSearch] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  const debouncedSearch = useDebounce(search, 300);
+
+  const { users, meta, status, refetch } = useUsers({
+    page,
+    limit: 10,
+    search: debouncedSearch || undefined,
+  });
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
@@ -54,7 +76,8 @@ export default function UsersPage() {
             Kelola Pengguna
           </h1>
           <p className="text-sm text-neutral-400">
-            Kelola akses tim rostery, barista, admin, dan akun pelanggan terdaftar.
+            Kelola akses tim rostery, barista, admin, dan akun pelanggan
+            terdaftar.
           </p>
         </div>
         <div className="flex flex-row gap-2">
@@ -107,6 +130,8 @@ export default function UsersPage() {
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
           <input
             type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama lengkap atau email pengguna..."
             className="h-10 w-full rounded-lg border border-neutral-800 bg-[#0A0A0A] pl-9 pr-4 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-600"
           />
@@ -163,21 +188,41 @@ export default function UsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {DUMMY_USERS.map((user) => (
-              <UserRow key={user.id} user={user} />
-            ))}
+            {status.isLoading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  className="h-32 text-center text-neutral-500"
+                >
+                  Memuat data pengguna...
+                </TableCell>
+              </TableRow>
+            ) : users.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  className="h-32 text-center text-neutral-500"
+                >
+                  Tidak ada pengguna yang ditemukan.
+                </TableCell>
+              </TableRow>
+            ) : (
+              users.map((user) => <UserRow key={user.id} user={user} />)
+            )}
           </TableBody>
         </Table>
 
         {/* Pagination Footer */}
         <div className="flex items-center justify-between border-t border-neutral-800 p-4">
           <span className="text-xs text-neutral-500">
-            Menampilkan 1-7 dari 1.248 pengguna
+            Menampilkan {users.length} dari {meta?.total ?? 0} pengguna
           </span>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
               className="h-8 px-3 text-xs text-neutral-500 hover:text-neutral-300"
             >
               Sebelumnya
@@ -187,29 +232,17 @@ export default function UsersPage() {
               size="icon"
               className="size-8 bg-white text-black hover:bg-neutral-200"
             >
-              1
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 text-neutral-400"
-            >
-              2
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 text-neutral-400"
-            >
-              3
+              {page}
             </Button>
             <span className="px-2 text-neutral-600">...</span>
             <Button
               variant="ghost"
               size="sm"
+              disabled={page >= (meta?.totalPages ?? 1)}
+              onClick={() => setPage(page + 1)}
               className="h-8 px-3 text-xs text-neutral-300 hover:text-white"
             >
-              Berikutnya
+              Selanjutnya
             </Button>
           </div>
         </div>

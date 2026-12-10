@@ -1,17 +1,26 @@
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage  } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, UserX } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { User } from "@/constants/users-data";
+import type { User } from "@/schemas/user.schema";
+import { formatDate } from "@/utils/format";
 
 export function UserRow({ user }: { user: User }) {
+  const initials = user.name ? user.name.substring(0, 2).toUpperCase() : "U";
   // Logika warna status
   const statusColor = {
-    Aktif: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
-    Pending: "text-amber-500 bg-amber-500/10 border-amber-500/20",
-    Nonaktif: "text-neutral-400 bg-neutral-500/10 border-neutral-500/20",
-  }[user.status];
+  active: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+  pending: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+  inactive: "text-neutral-400 bg-neutral-500/10 border-neutral-500/20",
+}[user.status.toLowerCase()] || "text-neutral-400 bg-neutral-500/10";
+
+// Label teks
+const statusLabel = {
+  active: "Aktif",
+  pending: "Pending",
+  inactive: "Nonaktif",
+}[user.status.toLowerCase()] || user.status;
 
   return (
     <TableRow className="border-neutral-800 hover:bg-neutral-900/50">
@@ -27,8 +36,9 @@ export function UserRow({ user }: { user: User }) {
       <TableCell className="px-4 py-3 align-middle">
         <div className="flex items-center gap-3">
           <Avatar className="size-8 shrink-0 border border-neutral-800 bg-neutral-900">
+            <AvatarImage src={user.image ?? undefined} /> 
             <AvatarFallback className="bg-neutral-800 text-[10px] font-bold text-neutral-300">
-              {user.initials}
+              {initials}
             </AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-col">
@@ -54,17 +64,17 @@ export function UserRow({ user }: { user: User }) {
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold",
-            statusColor
+            statusColor,
           )}
         >
           <span className="size-1.5 rounded-full bg-current" />
-          {user.status}
+          {statusLabel}
         </span>
       </TableCell>
 
       {/* Terakhir Aktif */}
       <TableCell className="px-4 py-3 text-xs text-neutral-400 align-middle">
-        {user.lastActive}
+         {formatDate(user.createdAt)}
       </TableCell>
 
       {/* Aksi */}

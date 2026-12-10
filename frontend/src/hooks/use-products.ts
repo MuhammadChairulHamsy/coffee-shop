@@ -12,7 +12,7 @@ import type {
   CreateProductPayload,
   UpdateProductPayload,
 } from "@/schemas/product.schema";
-import { productService } from "@/services/product-service";
+import { productService } from "@/services/product.service";
 import { toApiError } from "@/lib/api-error";
 import { ListCategoriesQuery } from "@/types/category";
 

@@ -11,8 +11,9 @@ import { pinoHttp } from "pino-http";
 import { logger } from "./lib/logger.js";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
-import { env } from "./lib/env.js"; 
+import { env } from "./lib/env.js";
 import { categoryRouter } from "./routes/category.route.js";
+import { userRouter } from "./routes/user.route.js";
 
 const app: Express = express();
 
@@ -38,6 +39,7 @@ app.get("/", (_req, res) => {
   });
 });
 
+app.use("/api/users", userRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
 

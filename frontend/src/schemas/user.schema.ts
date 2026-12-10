@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+export const userSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string().email(),
+  image: z.string().nullable(),
+  role: z.string(),
+  emailVerified: z.boolean(),
+  status: z.string(),
+  createdAt: z.string(),
+});
+
+export type User = z.infer<typeof userSchema>;
+
+export const paginatedUsersSchema = z.object({
+  data: z.array(userSchema),
+  meta: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
+export type PaginatedUsers = z.infer<typeof paginatedUsersSchema>;
+
+export type ListUsersQuery = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: string;
+};

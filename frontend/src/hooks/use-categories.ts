@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { categoryService } from "@/services/category-service";
+import { categoryService } from "@/services/category.service";
 import { toApiError } from "@/lib/api-error";
 import type { ListCategoriesQuery } from "@/types/category";
 import type { CategoryFormValues } from "@/schemas/category.schema";
