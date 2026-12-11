@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma.js";
 import type { Prisma } from "@/generated/prisma/index.js";
-import { NotFoundError } from "@/lib/errors.js";
+import { NotFoundError, ConflictError  } from "@/lib/errors.js";
 import type {
   ListCategoriesQuery,
   CreateCategoryBody,
@@ -79,6 +79,14 @@ export const getCategoryById = async (id: number) => {
 };
 
 export const createCategory = async (body: CreateCategoryBody) => {
+  // Cek duplikasi nama
+  const existing = await prisma.category.findUnique({
+    where: { name: body.name },
+  });
+  if (existing) {
+    throw new ConflictError("Kategori dengan nama ini sudah ada");
+  }
+
   return prisma.category.create({
     data: {
       name: body.name,
@@ -86,9 +94,20 @@ export const createCategory = async (body: CreateCategoryBody) => {
     },
   });
 };
-
 export const updateCategory = async (id: number, body: UpdateCategoryBody) => {
   await getCategoryById(id);
+
+   if (body.name) {
+    const existing = await prisma.category.findFirst({
+      where: {
+        name: body.name,
+        NOT: { id }, 
+      },
+    });
+    if (existing) {
+      throw new ConflictError("Kategori dengan nama ini sudah ada");
+    }
+  }
 
   return prisma.category.update({
     where: { id },

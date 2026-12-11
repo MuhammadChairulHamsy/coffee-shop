@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma.js";
+import { ConflictError, NotFoundError } from "@/lib/errors.js"; 
 import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "@/schemas/user.schema.js";
 
 export const getAllUsers = async (params: ListUsersQuery) => {
@@ -53,7 +54,8 @@ export const createUser = async (body: CreateUserBody) => {
   });
 
   if (existingUser) {
-    throw new Error("Email sudah terdaftar"); 
+    // ✅ Gunakan ConflictError (409) alih-alih Error biasa
+    throw new ConflictError("Email sudah terdaftar"); 
   }
 
   return prisma.user.create({
@@ -71,7 +73,8 @@ export const updateUser = async (id: string, body: UpdateUserBody) => {
   // Cek apakah user ada
   const existingUser = await prisma.user.findUnique({ where: { id } });
   if (!existingUser) {
-    throw new Error("Pengguna tidak ditemukan");
+    // ✅ Gunakan NotFoundError (404)
+    throw new NotFoundError("Pengguna tidak ditemukan");
   }
 
   return prisma.user.update({
@@ -91,7 +94,7 @@ export const getUserStats = async () => {
       // 1. Total Semua Pengguna
       prisma.user.count(),
       
-      // 2. Total Staff Internal (Admin, Staff, Roaster, Barista)
+      // 2. Total Staff Internal
       prisma.user.count({
         where: { role: { in: ["admin", "staff", "user"] } },
       }),
