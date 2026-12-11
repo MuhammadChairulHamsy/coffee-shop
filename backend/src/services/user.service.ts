@@ -54,7 +54,6 @@ export const createUser = async (body: CreateUserBody) => {
   });
 
   if (existingUser) {
-    // ✅ Gunakan ConflictError (409) alih-alih Error biasa
     throw new ConflictError("Email sudah terdaftar"); 
   }
 
@@ -73,7 +72,6 @@ export const updateUser = async (id: string, body: UpdateUserBody) => {
   // Cek apakah user ada
   const existingUser = await prisma.user.findUnique({ where: { id } });
   if (!existingUser) {
-    // ✅ Gunakan NotFoundError (404)
     throw new NotFoundError("Pengguna tidak ditemukan");
   }
 
@@ -86,6 +84,15 @@ export const updateUser = async (id: string, body: UpdateUserBody) => {
       ...(body.emailVerified !== undefined && { emailVerified: body.emailVerified }),
     },
   });
+};
+
+export const deleteUser = async (id: string) => {
+  const existingUser = await prisma.user.findUnique({ where: { id } });
+  if (!existingUser) {
+    throw new NotFoundError("Pengguna tidak ditemukan");
+  }
+
+  return prisma.user.delete({ where: { id } });
 };
 
 export const getUserStats = async () => {

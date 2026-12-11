@@ -9,9 +9,10 @@ import { formatDate } from "@/utils/format";
 type UserRowProps = {
   user: User;
   onEdit: (user: User) => void;
+  onDelete: (user: User) => void;
 };
 
-export function UserRow({ user, onEdit }: UserRowProps) {
+export function UserRow({ user, onEdit, onDelete }: UserRowProps) {
   const initials = user.name ? user.name.substring(0, 2).toUpperCase() : "U";
   // Logika warna status
   const statusColor =
@@ -99,6 +100,7 @@ export function UserRow({ user, onEdit }: UserRowProps) {
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => onDelete(user)}
             className="size-7 cursor-pointer text-neutral-400 hover:bg-neutral-800 hover:text-rose-400"
             title="Hapus Pengguna"
           >

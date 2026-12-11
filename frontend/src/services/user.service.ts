@@ -25,6 +25,10 @@ export const userService = {
     return data.data;
   },
 
+   delete: async (id: string): Promise<void> => {
+    await apiClient.delete(`/users/${id}`);
+  },
+
   getStats: async (): Promise<UserStats> => {
     const { data } = await apiClient.get("/users/stats");
     return userStatsSchema.parse(data.data);

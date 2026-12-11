@@ -78,3 +78,15 @@ export function useUpdateUser() {
     },
   });
 }
+
+export function useDeleteUser() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => userService.delete(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: userKeys.all });
+      qc.invalidateQueries({ queryKey: userStatsKey });
+    },
+  });
+}

@@ -27,12 +27,16 @@ import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
 import { UserStatCard } from "../components/users/user-stat-card";
 import { UserFormDialog } from "../components/users/user-form-dialog";
+import { UserDeleteDialog } from "../components/users/user-delete-dialog";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
+
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+  const [deletingUser, setDeletingUser] = React.useState<User | null>(null);
 
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
@@ -70,6 +74,11 @@ export default function UsersPage() {
   const handleEdit = (user: User) => {
     setEditingUser(user);
     setIsFormOpen(true);
+  };
+
+  const handleDelete = (user: User) => {
+    setDeletingUser(user);
+    setIsDeleteOpen(true);
   };
 
   return (
@@ -220,7 +229,12 @@ export default function UsersPage() {
               </TableRow>
             ) : (
               users.map((user) => (
-                <UserRow key={user.id} user={user} onEdit={handleEdit} />
+                <UserRow
+                  key={user.id}
+                  user={user}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
               ))
             )}
           </TableBody>
@@ -266,6 +280,12 @@ export default function UsersPage() {
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         user={editingUser}
+      />
+
+      <UserDeleteDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        user={deletingUser}
       />
     </div>
   );
