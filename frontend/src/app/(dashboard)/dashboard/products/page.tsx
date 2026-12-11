@@ -16,7 +16,11 @@ import {
   PROFILE_OPTIONS,
   SORT_OPTIONS,
 } from "@/constants/product-filters";
-import type { Product, ProductSort, RoastProfile } from "@/schemas/product.schema";
+import type {
+  Product,
+  ProductSort,
+  RoastProfile,
+} from "@/schemas/product.schema";
 import { ViewMode } from "@/types/ui";
 import { DataPagination } from "@/components/data-pagination";
 
@@ -162,17 +166,10 @@ export default function ProductsPage() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onRetry={refetch}
+        page={page}
+        totalPages={meta?.totalPages ?? 1}
+        onPageChange={setPage}
       />
-
-      {/* Pagination */}
-      {meta && (
-        <DataPagination
-          currentPage={page}
-          totalPages={meta.totalPages}
-          onPageChange={setPage}
-          className="mt-8"
-        />
-      )}
 
       {/* Dialogs */}
       <ProductFormDialog

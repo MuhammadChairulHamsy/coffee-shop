@@ -14,6 +14,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CategoryErrorState } from "./category-error-state";
 import { CategoryEmptyState } from "./category-empty-state";
 import { CategoryTableSkeleton } from "./category-table-skeleton";
+import { DataPagination } from "@/components/data-pagination";
+
+type ExtendedCategoryTableProps = CategoryTableProps & {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+};
 
 export default function CategoryTable({
   categories,
@@ -26,7 +33,10 @@ export default function CategoryTable({
   onEdit,
   onDelete,
   onRetry,
-}: CategoryTableProps) {
+  page,
+  totalPages,
+  onPageChange,
+}: ExtendedCategoryTableProps) {
   const allSelected =
     categories.length > 0 && selectedIds.length === categories.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
@@ -57,7 +67,7 @@ export default function CategoryTable({
           </TableHeader>
 
           <TableBody>
-             {isLoading && <CategoryTableSkeleton />}
+            {isLoading && <CategoryTableSkeleton />}
             {!isLoading && isError && error && (
               <CategoryErrorState error={error} onRetry={onRetry} />
             )}
@@ -68,7 +78,7 @@ export default function CategoryTable({
               !isError &&
               categories.map((category) => (
                 <CategoryRow
-                  key={category.name}
+                  key={category.id}
                   category={category}
                   isSelected={selectedIds.includes(category.id)}
                   onSelectOne={onSelectOne}
@@ -79,6 +89,19 @@ export default function CategoryTable({
           </TableBody>
         </Table>
       </div>
+      {!isLoading && !isError && categories.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-neutral-800 p-4 sm:flex-row">
+          <span className="text-xs text-neutral-500">
+            Halaman {page} dari {totalPages}
+          </span>
+          <DataPagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+            className="mx-0 w-auto"
+          />
+        </div>
+      )}
     </div>
   );
 }

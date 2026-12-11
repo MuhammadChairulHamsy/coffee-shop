@@ -15,7 +15,6 @@ import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ViewToggle } from "../components/view-toggle";
 import { ViewMode } from "@/types/ui";
-import { DataPagination } from "@/components/data-pagination";
 
 export default function CategoriesPage() {
   const [search, setSearch] = React.useState("");
@@ -150,18 +149,10 @@ export default function CategoriesPage() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onRetry={refetch}
-
+        page={page}
+        totalPages={meta?.totalPages ?? 1}
+        onPageChange={setPage}
       />
-       {/* Pagination */}
-       {meta && (
-        <DataPagination
-          currentPage={page}
-          totalPages={meta.totalPages}
-          onPageChange={setPage}
-          className="mt-8"
-        />
-      )}
-
 
       {/* Dialogs */}
       <CategoryFormDialog

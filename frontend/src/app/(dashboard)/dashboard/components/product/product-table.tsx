@@ -14,7 +14,13 @@ import { ProductEmptyState } from "./product-empty-state";
 import { ProductErrorState } from "./product-error-state";
 import type { ProductTableProps } from "@/types/product";
 import { COLUMNS_TABLE_PRODUCT } from "@/constants/product";
+import { DataPagination } from "@/components/data-pagination";
 
+type ExtendedCategoryTableProps = ProductTableProps & {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+};
 
 export default function ProductTable({
   products,
@@ -27,7 +33,10 @@ export default function ProductTable({
   onEdit,
   onDelete,
   onRetry,
-}: ProductTableProps) {
+  page,
+  totalPages,
+  onPageChange,
+}: ExtendedCategoryTableProps) {
   const allSelected =
     products.length > 0 && selectedIds.length === products.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
@@ -80,6 +89,19 @@ export default function ProductTable({
           </TableBody>
         </Table>
       </div>
+      {!isLoading && !isError && products.length > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-neutral-800 p-4 sm:flex-row">
+          <span className="text-xs text-neutral-500">
+            Halaman {page} dari {totalPages}
+          </span>
+          <DataPagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+            className="mx-0 w-auto"
+          />
+        </div>
+      )}
     </div>
   );
 }
