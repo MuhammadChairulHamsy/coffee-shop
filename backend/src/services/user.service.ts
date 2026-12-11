@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma.js";
-import type { ListUsersQuery } from "@/schemas/user.schema.js";
+import type { CreateUserBody, ListUsersQuery } from "@/schemas/user.schema.js";
 
 export const getAllUsers = async (params: ListUsersQuery) => {
   const { page, limit, search, role } = params;
@@ -46,6 +46,26 @@ export const getAllUsers = async (params: ListUsersQuery) => {
   };
 };
 
+export const createUser = async (body: CreateUserBody) => {
+  // Cek apakah email sudah terdaftar
+  const existingUser = await prisma.user.findUnique({
+    where: { email: body.email },
+  });
+
+  if (existingUser) {
+    throw new Error("Email sudah terdaftar"); // Nanti ditangkap oleh error handler
+  }
+
+  return prisma.user.create({
+    data: {
+      name: body.name,
+      email: body.email,
+      role: body.role,
+      status: body.status,
+      emailVerified: body.emailVerified,
+    },
+  });
+};
 
 export const getUserStats = async () => {
   const [totalUsers, internalStaff, activeUsers, pendingVerification] =

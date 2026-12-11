@@ -8,3 +8,13 @@ export const listUsersQuerySchema = z.object({
   status: z.string().optional(),
 });
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
+
+export const createUserBodySchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter"),
+  email: z.string().trim().email("Format email tidak valid"),
+  role: z.enum(["admin", "staff", "user"]).default("user"),
+  status: z.enum(["active", "pending", "inactive"]).default("active"),
+  emailVerified: z.boolean().default(false),
+});
+
+export type CreateUserBody = z.infer<typeof createUserBodySchema>;

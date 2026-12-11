@@ -26,13 +26,18 @@ import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { UserRole, UserStatus } from "@/schemas/user.schema";
 import { UserStatCard } from "../components/users/user-stat-card";
+import { UserFormDialog } from "../components/users/user-form-dialog";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
-  
+
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
+
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
-  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">(
+    "all",
+  );
 
   const [page, setPage] = React.useState(1);
   const debouncedSearch = useDebounce(search, 300);
@@ -76,7 +81,10 @@ export default function UsersPage() {
           >
             <Download className="mr-2 size-4" /> Export Data
           </Button>
-          <Button className="cursor-pointer bg-white text-black hover:bg-neutral-200">
+          <Button
+            onClick={() => setIsFormOpen(true)}
+            className="cursor-pointer bg-white text-black hover:bg-neutral-200"
+          >
             <Plus className="mr-2 size-4" /> Tambah Pengguna
           </Button>
         </div>
@@ -240,6 +248,8 @@ export default function UsersPage() {
           </div>
         </div>
       </div>
+
+      <UserFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
     </div>
   );
 }
