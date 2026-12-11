@@ -5,8 +5,9 @@ import {
   type UserStats,
   type ListUsersQuery,
   type PaginatedUsers,
+  type CreateUserPayload,
+  type UpdateUserPayload,
 } from "@/schemas/user.schema";
-import type { CreateUserPayload } from "@/types/user";
 
 export const userService = {
   getAll: async (params?: ListUsersQuery): Promise<PaginatedUsers> => {
@@ -14,8 +15,13 @@ export const userService = {
     return paginatedUsersSchema.parse(data);
   },
 
-    create: async (payload: CreateUserPayload) => {
+  create: async (payload: CreateUserPayload) => {
     const { data } = await apiClient.post("/users", payload);
+    return data.data;
+  },
+
+  update: async (id: string, payload: UpdateUserPayload) => {
+    const { data } = await apiClient.patch(`/users/${id}`, payload);
     return data.data;
   },
 

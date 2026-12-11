@@ -6,7 +6,12 @@ import { cn } from "@/lib/utils";
 import type { User } from "@/schemas/user.schema";
 import { formatDate } from "@/utils/format";
 
-export function UserRow({ user }: { user: User }) {
+type UserRowProps = {
+  user: User;
+  onEdit: (user: User) => void;
+};
+
+export function UserRow({ user, onEdit }: UserRowProps) {
   const initials = user.name ? user.name.substring(0, 2).toUpperCase() : "U";
   // Logika warna status
   const statusColor =
@@ -85,6 +90,7 @@ export function UserRow({ user }: { user: User }) {
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => onEdit(user)}
             className="size-7 cursor-pointer text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200"
             title="Edit Pengguna"
           >

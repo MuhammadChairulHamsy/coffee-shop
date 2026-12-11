@@ -20,6 +20,17 @@ export const userSchema = z.object({
 
 export type User = z.infer<typeof userSchema>;
 
+export const createUserBodySchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter"),
+  email: z.string().trim().email("Format email tidak valid"),
+  role: userRoleEnum,
+  status: userStatusEnum,
+  emailVerified: z.boolean().default(false),
+});
+
+export type CreateUserPayload = z.infer<typeof createUserBodySchema>;
+export type UpdateUserPayload = Partial<CreateUserPayload>;
+
 export const paginatedUsersSchema = z.object({
   data: z.array(userSchema),
   meta: z.object({
@@ -48,3 +59,4 @@ export const userStatsSchema = z.object({
 });
 
 export type UserStats = z.infer<typeof userStatsSchema>;
+

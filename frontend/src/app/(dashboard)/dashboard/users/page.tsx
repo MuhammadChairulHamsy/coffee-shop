@@ -24,7 +24,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
-import type { UserRole, UserStatus } from "@/schemas/user.schema";
+import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
 import { UserStatCard } from "../components/users/user-stat-card";
 import { UserFormDialog } from "../components/users/user-form-dialog";
 
@@ -32,6 +32,7 @@ export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [editingUser, setEditingUser] = React.useState<User | null>(null);
 
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
@@ -61,6 +62,16 @@ export default function UsersPage() {
     setPage(1);
   };
 
+  const handleCreate = () => {
+    setEditingUser(null);
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (user: User) => {
+    setEditingUser(user);
+    setIsFormOpen(true);
+  };
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
@@ -82,7 +93,7 @@ export default function UsersPage() {
             <Download className="mr-2 size-4" /> Export Data
           </Button>
           <Button
-            onClick={() => setIsFormOpen(true)}
+            onClick={handleCreate}
             className="cursor-pointer bg-white text-black hover:bg-neutral-200"
           >
             <Plus className="mr-2 size-4" /> Tambah Pengguna
@@ -208,7 +219,9 @@ export default function UsersPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              users.map((user) => <UserRow key={user.id} user={user} />)
+              users.map((user) => (
+                <UserRow key={user.id} user={user} onEdit={handleEdit} />
+              ))
             )}
           </TableBody>
         </Table>
@@ -249,7 +262,11 @@ export default function UsersPage() {
         </div>
       </div>
 
-      <UserFormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <UserFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        user={editingUser}
+      />
     </div>
   );
 }

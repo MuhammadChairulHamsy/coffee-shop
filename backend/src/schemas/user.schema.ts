@@ -18,3 +18,11 @@ export const createUserBodySchema = z.object({
 });
 
 export type CreateUserBody = z.infer<typeof createUserBodySchema>;
+
+
+export const updateUserBodySchema = createUserBodySchema.partial();
+export type UpdateUserBody = z.infer<typeof updateUserBodySchema>;
+
+export const userIdParamSchema = z.object({
+  id: z.string().uuid("ID Pengguna tidak valid"),
+});

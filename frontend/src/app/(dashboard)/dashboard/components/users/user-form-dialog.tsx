@@ -23,10 +23,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCreateUser } from "@/hooks/use-users";
+import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
 import { toApiError } from "@/lib/api-error";
+import type { User } from "@/schemas/user.schema"; // ✅ Import User
 
 /* ---------- SCHEMA FORM ---------- */
+// Email dibuat readonly/disabled saat edit, jadi kita buat opsional di schema form
 const formSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter"),
   email: z.string().trim().email("Format email tidak valid"),
@@ -39,10 +41,13 @@ type FormValues = z.infer<typeof formSchema>;
 type UserFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  user?: User | null; 
 };
 
-export function UserFormDialog({ open, onOpenChange }: UserFormDialogProps) {
+export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps) {
+  const isEdit = Boolean(user);
   const createMutation = useCreateUser();
+  const updateMutation = useUpdateUser();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -54,36 +59,59 @@ export function UserFormDialog({ open, onOpenChange }: UserFormDialogProps) {
     },
   });
 
-  // Reset form saat dialog ditutup
+  // ✅ Isi form otomatis jika mode edit
   React.useEffect(() => {
-    if (!open) form.reset();
-  }, [open, form]);
+    if (open) {
+      form.reset({
+        name: user?.name ?? "",
+        email: user?.email ?? "",
+        role: (user?.role as any) ?? "user",
+        status: (user?.status as any) ?? "active",
+      });
+    }
+  }, [open, user, form]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await createMutation.mutateAsync({
-        ...values,
-        emailVerified: values.status === "active", // Auto verified jika status aktif
-      });
-      toast.success("Pengguna berhasil ditambahkan");
+      if (isEdit && user) {
+        await updateMutation.mutateAsync({
+          id: user.id,
+          payload: {
+            name: values.name,
+            role: values.role,
+            status: values.status,
+            emailVerified: values.status === "active",
+          },
+        });
+        toast.success("Data pengguna berhasil diperbarui");
+      } else {
+        await createMutation.mutateAsync({
+          ...values,
+          emailVerified: values.status === "active",
+        });
+        toast.success("Pengguna berhasil ditambahkan");
+      }
       onOpenChange(false);
     } catch (error) {
       toast.error(toApiError(error).message);
     }
   });
 
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Tambah Pengguna Baru</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Pengguna" : "Tambah Pengguna Baru"}</DialogTitle>
           <DialogDescription>
-            Masukkan detail pengguna. Pengguna dapat login menggunakan email ini.
+            {isEdit
+              ? "Perbarui informasi pengguna di bawah ini."
+              : "Masukkan detail pengguna. Pengguna dapat login menggunakan email ini."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4 py-4">
-          {/* Nama */}
           <div className="space-y-1.5">
             <Label>Nama Lengkap</Label>
             <Input placeholder="Budi Santoso" {...form.register("name")} />
@@ -92,16 +120,20 @@ export function UserFormDialog({ open, onOpenChange }: UserFormDialogProps) {
             )}
           </div>
 
-          {/* Email */}
           <div className="space-y-1.5">
             <Label>Alamat Email</Label>
-            <Input type="email" placeholder="budi@example.com" {...form.register("email")} />
+            <Input
+              type="email"
+              placeholder="budi@example.com"
+              {...form.register("email")}
+              disabled={isEdit} // ✅ Email tidak bisa diedit
+              className={isEdit ? "bg-neutral-900 opacity-50" : ""}
+            />
             {form.formState.errors.email && (
               <p className="text-xs text-rose-500">{form.formState.errors.email.message}</p>
             )}
           </div>
 
-          {/* Role & Status */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Role</Label>
@@ -139,11 +171,11 @@ export function UserFormDialog({ open, onOpenChange }: UserFormDialogProps) {
         </form>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={createMutation.isPending}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
             Batal
           </Button>
-          <Button onClick={onSubmit} disabled={createMutation.isPending}>
-            {createMutation.isPending ? "Menyimpan..." : "Simpan Pengguna"}
+          <Button onClick={onSubmit} disabled={isPending}>
+            {isPending ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Pengguna"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,14 +1,22 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { userService } from "@/services/user.service";
-import type { ListUsersQuery } from "@/schemas/user.schema";
-import { CreateUserPayload } from "@/types/user";
-import type { UserStats } from "@/schemas/user.schema";
+import type {
+  ListUsersQuery,
+  CreateUserPayload,
+  UpdateUserPayload,
+} from "@/schemas/user.schema";
 
 export const userKeys = {
   all: ["users"] as const,
-  list: (params?: ListUsersQuery) => [...userKeys.all, "list", params ?? {}] as const,
+  list: (params?: ListUsersQuery) =>
+    [...userKeys.all, "list", params ?? {}] as const,
 };
 
 export const userStatsKey = ["users", "stats"] as const;
@@ -51,6 +59,19 @@ export function useCreateUser() {
 
   return useMutation({
     mutationFn: (payload: CreateUserPayload) => userService.create(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: userKeys.all });
+      qc.invalidateQueries({ queryKey: userStatsKey });
+    },
+  });
+}
+
+export function useUpdateUser() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateUserPayload }) =>
+      userService.update(id, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: userKeys.all });
       qc.invalidateQueries({ queryKey: userStatsKey });
