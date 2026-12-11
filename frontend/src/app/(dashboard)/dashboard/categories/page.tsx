@@ -150,8 +150,8 @@ export default function CategoriesPage() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onRetry={refetch}
-      />
 
+      />
        {/* Pagination */}
        {meta && (
         <DataPagination
@@ -161,6 +161,7 @@ export default function CategoriesPage() {
           className="mt-8"
         />
       )}
+
 
       {/* Dialogs */}
       <CategoryFormDialog

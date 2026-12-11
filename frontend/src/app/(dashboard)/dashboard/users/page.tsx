@@ -28,6 +28,7 @@ import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
 import { UserStatCard } from "../components/users/user-stat-card";
 import { UserFormDialog } from "../components/users/user-form-dialog";
 import { UserDeleteDialog } from "../components/users/user-delete-dialog";
+import { DataPagination } from "@/components/data-pagination";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
@@ -245,34 +246,12 @@ export default function UsersPage() {
           <span className="text-xs text-neutral-500">
             Menampilkan {users.length} dari {meta?.total ?? 0} pengguna
           </span>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-              className="h-8 px-3 text-xs text-neutral-500 hover:text-neutral-300"
-            >
-              Sebelumnya
-            </Button>
-            <Button
-              variant="default"
-              size="icon"
-              className="size-8 bg-white text-black hover:bg-neutral-200"
-            >
-              {page}
-            </Button>
-            <span className="px-2 text-neutral-600">...</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page >= (meta?.totalPages ?? 1)}
-              onClick={() => setPage(page + 1)}
-              className="h-8 px-3 text-xs text-neutral-300 hover:text-white"
-            >
-              Selanjutnya
-            </Button>
-          </div>
+          <DataPagination
+            currentPage={page}
+            totalPages={meta?.totalPages ?? 1}
+            onPageChange={setPage}
+            className="mx-0 w-auto"
+          />
         </div>
       </div>
 
