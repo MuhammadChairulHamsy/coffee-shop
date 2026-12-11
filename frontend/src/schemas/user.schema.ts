@@ -39,3 +39,12 @@ export type ListUsersQuery = {
   role?: string;
   status?: string;
 };
+
+export const userStatsSchema = z.object({
+  totalUsers: z.number(),
+  internalStaff: z.number(),
+  activeUsers: z.number(),
+  pendingVerification: z.number(),
+});
+
+export type UserStats = z.infer<typeof userStatsSchema>;

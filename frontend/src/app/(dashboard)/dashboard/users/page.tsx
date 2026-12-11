@@ -18,43 +18,18 @@ import {
   Clock,
   RefreshCw,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { UserRow } from "../components/users/user-row";
-import { useUsers } from "@/hooks/use-users";
+import { useUsers, useUserStats } from "@/hooks/use-users";
 import { useDebounce } from "@/hooks/use-debounce";
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { UserRole, UserStatus } from "@/schemas/user.schema";
+import { UserStatCard } from "../components/users/user-stat-card";
 
-/* ---------- KOMPONEN STAT CARD ---------- */
-function StatCard({
-  title,
-  value,
-  sub,
-  icon,
-  subColor = "text-emerald-500",
-}: any) {
-  return (
-    <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-          {title}
-        </span>
-        <div className="rounded-full bg-neutral-900 p-2 text-neutral-400">
-          {icon}
-        </div>
-      </div>
-      <div className="mt-4">
-        <h3 className="text-2xl font-bold text-white">{value}</h3>
-        <p className={cn("mt-1 text-[11px] font-medium", subColor)}>{sub}</p>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- HALAMAN UTAMA ---------- */
 export default function UsersPage() {
+  const { stats, isLoading: isLoadingStats } = useUserStats();
+  
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
   const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">("all");
@@ -109,32 +84,36 @@ export default function UsersPage() {
 
       {/* Stat Cards Top */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
+        <UserStatCard
           title="Total Pengguna"
-          value="1,248"
-          sub="+12% dari bulan lalu"
+          value={stats?.totalUsers.toLocaleString("id-ID") ?? "-"}
+          sub="Seluruh akun terdaftar"
           icon={<Users className="size-4" />}
+          isLoading={isLoadingStats}
         />
-        <StatCard
+        <UserStatCard
           title="Tim Internal / Staff"
-          value="18"
-          sub="Roaster, Barista & Admin"
+          value={stats?.internalStaff.toLocaleString("id-ID") ?? "-"}
+          sub="Admin, Staff, Roaster"
           icon={<ShieldCheck className="size-4" />}
           subColor="text-neutral-500"
+          isLoading={isLoadingStats}
         />
-        <StatCard
+        <UserStatCard
           title="Pelanggan Aktif"
-          value="1,210"
-          sub="96.9% tingkat aktivasi"
+          value={stats?.activeUsers.toLocaleString("id-ID") ?? "-"}
+          sub="Status akun aktif"
           icon={<Users className="size-4" />}
           subColor="text-emerald-500"
+          isLoading={isLoadingStats}
         />
-        <StatCard
+        <UserStatCard
           title="Menunggu Verifikasi"
-          value="20"
+          value={stats?.pendingVerification.toLocaleString("id-ID") ?? "-"}
           sub="Perlu tinjauan admin"
           icon={<Clock className="size-4" />}
           subColor="text-rose-500"
+          isLoading={isLoadingStats}
         />
       </div>
 

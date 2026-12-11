@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Download, PlusIcon } from "lucide-react";
-import { CategoryStatCards } from "../components/categories/category-stat-cards";
+import { CategoryStatCards } from "../components/categories/category-stat-card";
 import CategoryTable from "@/app/(dashboard)/dashboard/components/categories/category-table";
 import { useCategories } from "@/hooks/use-categories";
 import { useDebounce } from "@/hooks/use-debounce";

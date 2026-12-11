@@ -11,3 +11,12 @@ export const getUsers = async (req: Request, res: Response, next: NextFunction) 
     next(error);
   }
 };
+
+export const getUserStats = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const stats = await userService.getUserStats();
+    res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    next(error);
+  }
+};

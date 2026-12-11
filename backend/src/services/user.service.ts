@@ -45,3 +45,34 @@ export const getAllUsers = async (params: ListUsersQuery) => {
     },
   };
 };
+
+
+export const getUserStats = async () => {
+  const [totalUsers, internalStaff, activeUsers, pendingVerification] =
+    await prisma.$transaction([
+      // 1. Total Semua Pengguna
+      prisma.user.count(),
+      
+      // 2. Total Staff Internal (Admin, Staff, Roaster, Barista)
+      prisma.user.count({
+        where: { role: { in: ["admin", "staff", "user"] } },
+      }),
+      
+      // 3. Pelanggan Aktif (Status active)
+      prisma.user.count({
+        where: { status: "active" },
+      }),
+      
+      // 4. Menunggu Verifikasi (Status pending)
+      prisma.user.count({
+        where: { status: "pending" },
+      }),
+    ]);
+
+  return {
+    totalUsers,
+    internalStaff,
+    activeUsers,
+    pendingVerification,
+  };
+};

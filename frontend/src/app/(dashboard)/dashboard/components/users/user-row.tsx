@@ -1,5 +1,5 @@
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage  } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, UserX } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,18 +9,20 @@ import { formatDate } from "@/utils/format";
 export function UserRow({ user }: { user: User }) {
   const initials = user.name ? user.name.substring(0, 2).toUpperCase() : "U";
   // Logika warna status
-  const statusColor = {
-  active: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
-  pending: "text-amber-500 bg-amber-500/10 border-amber-500/20",
-  inactive: "text-neutral-400 bg-neutral-500/10 border-neutral-500/20",
-}[user.status.toLowerCase()] || "text-neutral-400 bg-neutral-500/10";
+  const statusColor =
+    {
+      active: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
+      pending: "text-amber-500 bg-amber-500/10 border-amber-500/20",
+      inactive: "text-neutral-400 bg-neutral-500/10 border-neutral-500/20",
+    }[user.status.toLowerCase()] || "text-neutral-400 bg-neutral-500/10";
 
-// Label teks
-const statusLabel = {
-  active: "Aktif",
-  pending: "Pending",
-  inactive: "Nonaktif",
-}[user.status.toLowerCase()] || user.status;
+  // Label teks
+  const statusLabel =
+    {
+      active: "Aktif",
+      pending: "Pending",
+      inactive: "Nonaktif",
+    }[user.status.toLowerCase()] || user.status;
 
   return (
     <TableRow className="border-neutral-800 hover:bg-neutral-900/50">
@@ -36,7 +38,7 @@ const statusLabel = {
       <TableCell className="px-4 py-3 align-middle">
         <div className="flex items-center gap-3">
           <Avatar className="size-8 shrink-0 border border-neutral-800 bg-neutral-900">
-            <AvatarImage src={user.image ?? undefined} /> 
+            <AvatarImage src={user.image ?? undefined} />
             <AvatarFallback className="bg-neutral-800 text-[10px] font-bold text-neutral-300">
               {initials}
             </AvatarFallback>
@@ -74,7 +76,7 @@ const statusLabel = {
 
       {/* Terakhir Aktif */}
       <TableCell className="px-4 py-3 text-xs text-neutral-400 align-middle">
-         {formatDate(user.createdAt)}
+        {formatDate(user.createdAt)}
       </TableCell>
 
       {/* Aksi */}
