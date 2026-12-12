@@ -17,107 +17,36 @@ import {
   SORT_OPTIONS,
 } from "@/constants/product-filters";
 import type {
-  Product,
   ProductSort,
   RoastProfile,
 } from "@/schemas/product.schema";
-import { ViewMode } from "@/types/ui";
 import { ProductGrid } from "../components/product/product-grid";
-import { productService } from "@/services/product.service";
-import { downloadBlob, getTodayDateString } from "@/utils/download";
-import { toast } from "sonner";
+import { useProductUI } from "@/hooks/use-product-ui";
 
 export default function ProductsPage() {
-  /* ---------- Filter State ---------- */
-  const [search, setSearch] = React.useState("");
-  const [profile, setProfile] = React.useState<RoastProfile>("semua-sangrai");
-  const [sort, setSort] = React.useState<ProductSort>("terbaru");
-  const [view, setView] = React.useState<ViewMode>("grid");
-  const [page, setPage] = React.useState(1);
+  const ui = useProductUI();
+  
+  const debouncedSearch = useDebounce(ui.search, 300);
 
-  const [isExporting, setIsExporting] = React.useState(false);
-
-  /* ---------- Selection State ---------- */
-  const [pickedIds, setPickedIds] = React.useState<number[]>([]);
-
-  /* ---------- Dialog State ---------- */
-  const [formOpen, setFormOpen] = React.useState(false);
-  const [editingProduct, setEditingProduct] = React.useState<Product | null>(
-    null,
-  );
-  const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [deletingProduct, setDeletingProduct] = React.useState<Product | null>(
-    null,
-  );
-
-  const debouncedSearch = useDebounce(search, 300);
-
-  /* ---------- Data Fetching ---------- */
+  // ✅ 2. Fetch data API
   const { products, meta, status, error, refetch } = useProducts({
-    page,
+    page: ui.page,
     limit: PAGE_SIZE,
     search: debouncedSearch || undefined,
-    sort,
-    profile,
+    sort: ui.sort,
+    profile: ui.profile,
   });
 
-  /* ---------- Derived Selection ---------- */
+  // ✅ 3. Derived selection (tetap di sini karena butuh 'products' dari API)
   const selectedIds = React.useMemo(
-    () => pickedIds.filter((id) => products.some((p) => p.id === id)),
-    [pickedIds, products],
+    () => ui.pickedIds.filter((id) => products.some((p) => p.id === id)),
+    [ui.pickedIds, products]
   );
 
-  /* ---------- Reset page saat filter berubah ---------- */
+  // ✅ 4. Reset page saat filter berubah
   React.useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, sort, profile]);
-
-  /* ---------- Handlers ---------- */
-  const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
-    setPickedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id),
-    );
-  }, []);
-
-  const handleSelectAll = React.useCallback(
-    (checked: boolean) => {
-      setPickedIds(checked ? products.map((p) => p.id) : []);
-    },
-    [products],
-  );
-
-  const handleCreate = React.useCallback(() => {
-    setEditingProduct(null);
-    setFormOpen(true);
-  }, []);
-
-  const handleEdit = React.useCallback((product: Product) => {
-    setEditingProduct(product);
-    setFormOpen(true);
-  }, []);
-
-  const handleDelete = React.useCallback((product: Product) => {
-    setDeletingProduct(product);
-    setDeleteOpen(true);
-  }, []);
-
-  const handleExport = async () => {
-    try {
-      setIsExporting(true);
-
-      const blob = await productService.exportProducts();
-      const filename = `Data_Produk_Coffeo_${getTodayDateString()}.csv`;
-
-      downloadBlob(blob, filename);
-      toast.success("Data produk berhasil diekspor");
-    } catch (error) {
-      console.error("Gagal export:", error);
-      toast.error("Gagal mengunduh data produk");
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
+    ui.setPage(1);
+  }, [debouncedSearch, ui.sort, ui.profile, ui.setPage]);
   /* ---------- Render ---------- */
   return (
     <div className="space-y-6">
@@ -134,18 +63,18 @@ export default function ProductsPage() {
         <div className="flex flex-row gap-2 lg:flex-col">
           <Button
             variant="outline"
-            onClick={handleExport}
-            disabled={isExporting}
+            onClick={ui.handleExport}
+            disabled={ui.isExporting}
             className="cursor-pointer"
           >
-            {isExporting ? (
+            {ui.isExporting ? (
               <Loader2 className="mr-2 size-4 animate-spin" />
             ) : (
               <Download className="mr-2 size-4" />
             )}
-            {isExporting ? "Mengekspor..." : "Export Data"}
+            {ui.isExporting ? "Mengekspor..." : "Export Data"}
           </Button>
-          <Button onClick={handleCreate}>
+          <Button onClick={ui.handleCreate}>
             <PlusIcon className="mr-1 size-4" /> New Product
           </Button>
         </div>
@@ -154,25 +83,25 @@ export default function ProductsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
           <SearchBar
-            value={search}
-            onChange={setSearch}
+            value={ui.search}
+            onChange={ui.setSearch}
             placeholder="Search product..."
           />
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
           <FilterSelect<RoastProfile>
-            value={profile}
-            onValueChange={setProfile}
+            value={ui.profile}
+            onValueChange={ui.setProfile}
             options={PROFILE_OPTIONS}
             indicator="chevron"
           />
           <FilterSelect<ProductSort>
-            value={sort}
-            onValueChange={setSort}
+            value={ui.sort}
+            onValueChange={ui.setSort}
             options={SORT_OPTIONS}
             indicator="sort"
           />
-          <ViewToggle value={view} onChange={setView} />
+          <ViewToggle value={ui.view} onChange={ui.setView} />
         </div>
       </div>
       {/* Info count */}
@@ -183,42 +112,42 @@ export default function ProductsPage() {
         </span>
         {status.isFetching && <span>· Memuat…</span>}
       </div>
-      {view === "list" ? (
+      {ui.view === "list" ? (
         <ProductTable
           products={products}
           isLoading={status.isLoading}
           isError={status.isError}
           error={error}
           selectedIds={selectedIds}
-          onSelectOne={handleSelectOne}
-          onSelectAll={handleSelectAll}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          onSelectOne={ui.handleSelectOne}
+          onSelectAll={(checked) => ui.handleSelectAll(products, checked)}
+          onEdit={ui.handleEdit}
+          onDelete={ui.handleDelete}
           onRetry={refetch}
-          page={page}
+          page={ui.page}
           totalPages={meta?.totalPages ?? 1}
-          onPageChange={setPage}
+          onPageChange={ui.setPage}
         />
       ) : (
         <ProductGrid
           products={products}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          onEdit={ui.handleEdit}
+          onDelete={ui.handleDelete}
         />
       )}
 
       {/* Dialogs */}
       <ProductFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        product={editingProduct}
+        open={ui.formOpen}
+        onOpenChange={ui.setFormOpen}
+        product={ui.editingProduct}
       />
       <ProductDeleteDialog
-        product={deletingProduct}
-        open={deleteOpen}
+        product={ui.deletingProduct}
+        open={ui.deleteOpen}
         onOpenChange={(open) => {
-          setDeleteOpen(open);
-          if (!open) setDeletingProduct(null);
+          ui.setDeleteOpen(open);
+          if (!open) ui.setDeletingProduct(null);
         }}
       />
     </div>
