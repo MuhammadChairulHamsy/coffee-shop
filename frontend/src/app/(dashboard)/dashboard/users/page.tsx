@@ -131,6 +131,8 @@ export default function UsersPage() {
       // 2. Download menggunakan utility helper
       const filename = `Data_Pengguna_Coffeo_${getTodayDateString()}.csv`;
       downloadBlob(blob, filename);
+
+      toast.success("Data user berhasil diekspor");
     } catch (error) {
       console.error("Gagal export:", error);
       alert("Gagal mengunduh data pengguna.");
@@ -228,7 +230,7 @@ export default function UsersPage() {
         </div>
       </div>
 
-       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
+      <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
         <span>
           Menampilkan {users.length} users
           {selectedIds.length > 0 && ` · ${selectedIds.length} dipilih`}

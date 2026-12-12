@@ -13,8 +13,6 @@ import type { CategorySort, CategoryStats } from "@/schemas/category.schema";
 import { CategoryDeleteDialog } from "../components/categories/category-delete-dialog";
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
-import { ViewToggle } from "../components/view-toggle";
-import { ViewMode } from "@/types/ui";
 import { categoryService } from "@/services/category.service";
 import { downloadBlob, getTodayDateString } from "@/utils/download";
 import { toast } from "sonner";
@@ -23,7 +21,6 @@ export default function CategoriesPage() {
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
   const [sort, setSort] = React.useState<CategorySort>("all");
-  const [view, setView] = React.useState<ViewMode>("grid");
 
   /* ---------- Dialog State ---------- */
   const [formOpen, setFormOpen] = React.useState(false);
@@ -160,7 +157,6 @@ export default function CategoriesPage() {
             options={CATEGORY_SORT_OPTIONS}
             indicator="sort"
           />
-          <ViewToggle value={view} onChange={setView} />
         </div>
       </div>
 

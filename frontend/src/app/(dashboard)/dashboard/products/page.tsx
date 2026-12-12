@@ -22,7 +22,7 @@ import type {
   RoastProfile,
 } from "@/schemas/product.schema";
 import { ViewMode } from "@/types/ui";
-import { DataPagination } from "@/components/data-pagination";
+import { ProductGrid } from "../components/product/product-grid";
 
 export default function ProductsPage() {
   /* ---------- Filter State ---------- */
@@ -118,7 +118,6 @@ export default function ProductsPage() {
           </Button>
         </div>
       </div>
-
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
@@ -144,7 +143,6 @@ export default function ProductsPage() {
           <ViewToggle value={view} onChange={setView} />
         </div>
       </div>
-
       {/* Info count */}
       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
         <span>
@@ -153,24 +151,30 @@ export default function ProductsPage() {
         </span>
         {status.isFetching && <span>· Memuat…</span>}
       </div>
-
-      {/* Table */}
-      <ProductTable
-        products={products}
-        isLoading={status.isLoading}
-        isError={status.isError}
-        error={error}
-        selectedIds={selectedIds}
-        onSelectOne={handleSelectOne}
-        onSelectAll={handleSelectAll}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onRetry={refetch}
-        page={page}
-        totalPages={meta?.totalPages ?? 1}
-        onPageChange={setPage}
-      />
-
+      {view === "list" ? (
+        <ProductTable
+          products={products}
+          isLoading={status.isLoading}
+          isError={status.isError}
+          error={error}
+          selectedIds={selectedIds}
+          onSelectOne={handleSelectOne}
+          onSelectAll={handleSelectAll}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          onRetry={refetch}
+          page={page}
+          totalPages={meta?.totalPages ?? 1}
+          onPageChange={setPage}
+        />
+      ) : (
+        <ProductGrid
+          products={products}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      )}
+  
       {/* Dialogs */}
       <ProductFormDialog
         open={formOpen}
