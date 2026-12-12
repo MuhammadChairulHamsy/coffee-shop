@@ -25,7 +25,7 @@ export const userService = {
     return data.data;
   },
 
-   delete: async (id: string): Promise<void> => {
+  delete: async (id: string): Promise<void> => {
     await apiClient.delete(`/users/${id}`);
   },
 
@@ -34,9 +34,9 @@ export const userService = {
     return userStatsSchema.parse(data.data);
   },
 
-   exportUsers: async (): Promise<Blob> => {
-    const response = await apiClient.get("/users/export", {
-      responseType: "blob", 
+  exportUsers: async (): Promise<Blob> => {
+    const  response = await apiClient.get("/users/export", {
+      responseType: "blob",
     });
     return response.data;
   },

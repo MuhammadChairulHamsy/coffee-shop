@@ -14,6 +14,7 @@ import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
 import { userService } from "@/services/user.service";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
@@ -72,25 +73,13 @@ export default function UsersPage() {
     try {
       setIsExporting(true);
 
-      // 1. Panggil API untuk dapatkan file CSV
+      // 1. Ambil data dari API
       const blob = await userService.exportUsers();
 
-      // 2. Buat URL object dari blob
-      const url = window.URL.createObjectURL(blob);
+      // 2. Download menggunakan utility helper
+      const filename = `Data_Pengguna_Coffeo_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
 
-      // 3. Buat elemen <a> virtual untuk trigger download
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute(
-        "download",
-        `Data_Pengguna_Coffeo_${new Date().toISOString().split("T")[0]}.csv`,
-      );
-      document.body.appendChild(link);
-      link.click();
-
-      // 4. Bersihkan URL dan elemen
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Gagal export:", error);
       alert("Gagal mengunduh data pengguna.");
