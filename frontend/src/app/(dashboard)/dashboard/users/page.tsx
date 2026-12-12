@@ -2,50 +2,26 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Download,
-  Plus,
-  Users,
-  ShieldCheck,
-  Clock,
-  RefreshCw,
-} from "lucide-react";
-import { UserRow } from "../components/users/user-row";
+import { Download, Plus, RefreshCw } from "lucide-react";
 import { useUsers, useUserStats } from "@/hooks/use-users";
 import { useDebounce } from "@/hooks/use-debounce";
+import { UserStatCards } from "../components/users/user-stat-cards";
+import { UserTable } from "../components/users/user-table";
+import { UserFormDialog } from "../components/users/user-form-dialog";
+import { UserDeleteDialog } from "../components/users/user-delete-dialog";
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
-import { UserStatCard } from "../components/users/user-stat-card";
-import { UserFormDialog } from "../components/users/user-form-dialog";
-import { UserDeleteDialog } from "../components/users/user-delete-dialog";
-import { DataPagination } from "@/components/data-pagination";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
 
-  const [isFormOpen, setIsFormOpen] = React.useState(false);
-  const [editingUser, setEditingUser] = React.useState<User | null>(null);
-
-  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
-  const [deletingUser, setDeletingUser] = React.useState<User | null>(null);
-
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
-  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">(
-    "all",
-  );
-
+  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">("all");
   const [page, setPage] = React.useState(1);
+
   const debouncedSearch = useDebounce(search, 300);
 
   const { users, meta, status, refetch } = useUsers({
@@ -56,43 +32,46 @@ export default function UsersPage() {
     status: statusFilter === "all" ? undefined : statusFilter,
   });
 
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [editingUser, setEditingUser] = React.useState<User | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+  const [deletingUser, setDeletingUser] = React.useState<User | null>(null);
+
   React.useEffect(() => {
     setPage(1);
   }, [debouncedSearch, role, statusFilter]);
 
-  const handleReset = () => {
+  const handleReset = React.useCallback(() => {
     setSearch("");
     setRole("all");
     setStatusFilter("all");
     setPage(1);
-  };
+  }, []);
 
-  const handleCreate = () => {
+  const handleCreate = React.useCallback(() => {
     setEditingUser(null);
     setIsFormOpen(true);
-  };
+  }, []);
 
-  const handleEdit = (user: User) => {
+  const handleEdit = React.useCallback((user: User) => {
     setEditingUser(user);
     setIsFormOpen(true);
-  };
+  }, []);
 
-  const handleDelete = (user: User) => {
+  const handleDelete = React.useCallback((user: User) => {
     setDeletingUser(user);
     setIsDeleteOpen(true);
-  };
+  }, []);
 
   return (
     <div className="space-y-6 pb-10">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-50">
             Kelola Pengguna
           </h1>
           <p className="text-sm text-neutral-400">
-            Kelola akses tim rostery, barista, admin, dan akun pelanggan
-            terdaftar.
+            Kelola akses tim rostery, barista, admin, dan akun pelanggan terdaftar.
           </p>
         </div>
         <div className="flex flex-row gap-2">
@@ -111,44 +90,11 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Stat Cards Top */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <UserStatCard
-          title="Total Pengguna"
-          value={stats?.totalUsers.toLocaleString("id-ID") ?? "-"}
-          sub="Seluruh akun terdaftar"
-          icon={<Users className="size-4" />}
-          isLoading={isLoadingStats}
-        />
-        <UserStatCard
-          title="Tim Internal / Staff"
-          value={stats?.internalStaff.toLocaleString("id-ID") ?? "-"}
-          sub="Admin, Staff, Roaster"
-          icon={<ShieldCheck className="size-4" />}
-          subColor="text-neutral-500"
-          isLoading={isLoadingStats}
-        />
-        <UserStatCard
-          title="Pelanggan Aktif"
-          value={stats?.activeUsers.toLocaleString("id-ID") ?? "-"}
-          sub="Status akun aktif"
-          icon={<Users className="size-4" />}
-          subColor="text-emerald-500"
-          isLoading={isLoadingStats}
-        />
-        <UserStatCard
-          title="Menunggu Verifikasi"
-          value={stats?.pendingVerification.toLocaleString("id-ID") ?? "-"}
-          sub="Perlu tinjauan admin"
-          icon={<Clock className="size-4" />}
-          subColor="text-rose-500"
-          isLoading={isLoadingStats}
-        />
-      </div>
+      {/* Stat Cards */}
+      <UserStatCards stats={stats} isLoading={isLoadingStats} />
 
       {/* Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        {/* SearchBar */}
         <div className="relative w-full max-w-md flex-1">
           <SearchBar
             value={search}
@@ -157,7 +103,6 @@ export default function UsersPage() {
           />
         </div>
 
-        {/* Filter Select & Reset */}
         <div className="flex flex-wrap items-center gap-2">
           <FilterSelect
             value={role}
@@ -181,86 +126,23 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Table Container */}
-      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-[#0A0A0A]">
-        <Table className="w-full table-fixed">
-          <TableHeader>
-            <TableRow className="border-neutral-800 hover:bg-transparent">
-              <TableHead className="w-12 px-4 py-4">
-                <input
-                  type="checkbox"
-                  className="size-3.5 rounded border-neutral-700 bg-neutral-900"
-                />
-              </TableHead>
-              <TableHead className="w-[30%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Pengguna
-              </TableHead>
-              <TableHead className="w-[20%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Role
-              </TableHead>
-              <TableHead className="w-[15%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Status
-              </TableHead>
-              <TableHead className="w-[20%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Terakhir Aktif
-              </TableHead>
-              <TableHead className="w-[15%] px-4 py-4 text-right text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                Aksi
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {status.isLoading ? (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-32 text-center text-neutral-500"
-                >
-                  Memuat data pengguna...
-                </TableCell>
-              </TableRow>
-            ) : users.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-32 text-center text-neutral-500"
-                >
-                  Tidak ada pengguna yang ditemukan.
-                </TableCell>
-              </TableRow>
-            ) : (
-              users.map((user) => (
-                <UserRow
-                  key={user.id}
-                  user={user}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
-                />
-              ))
-            )}
-          </TableBody>
-        </Table>
+      {/* Table & Pagination */}
+      <UserTable
+        users={users}
+        meta={meta}
+        isLoading={status.isLoading}
+        page={page}
+        onPageChange={setPage}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
 
-        {/* Pagination Footer */}
-        <div className="flex items-center justify-between border-t border-neutral-800 p-4">
-          <span className="text-xs text-neutral-500">
-            Menampilkan {users.length} dari {meta?.total ?? 0} pengguna
-          </span>
-          <DataPagination
-            currentPage={page}
-            totalPages={meta?.totalPages ?? 1}
-            onPageChange={setPage}
-            className="mx-0 w-auto"
-          />
-        </div>
-      </div>
-
+      {/* Dialogs */}
       <UserFormDialog
         open={isFormOpen}
         onOpenChange={setIsFormOpen}
         user={editingUser}
       />
-
       <UserDeleteDialog
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}

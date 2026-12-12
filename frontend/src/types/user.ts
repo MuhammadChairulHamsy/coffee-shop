@@ -1,3 +1,16 @@
+import { User } from "@/schemas/user.schema";
+
+export type UserStatCardsProps = {
+  stats?: {
+    totalUsers: number;
+    internalStaff: number;
+    activeUsers: number;
+    pendingVerification: number;
+  };
+  isLoading: boolean;
+};
+
+
 export type UserStatCardProps = {
   title: string;
   value: string | number;
@@ -5,4 +18,14 @@ export type UserStatCardProps = {
   icon: React.ReactNode;
   subColor?: string;
   isLoading?: boolean;
+};
+
+export type UserTableProps = {
+  users: User[];
+  meta?: { totalPages: number; total: number };
+  isLoading: boolean;
+  page: number;
+  onPageChange: (page: number) => void;
+  onEdit: (user: User) => void;
+  onDelete: (user: User) => void;
 };

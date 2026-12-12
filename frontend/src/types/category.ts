@@ -1,6 +1,15 @@
 import { ApiError } from "@/lib/api-error";
 import type { CategoryStats } from "@/schemas/category.schema";
-export type { CategoryStats };
+export type { CategoryStats, ApiError };
+
+export type CategoryStatCardProps = {
+  label: string;
+  value: string | number;
+  description: string;
+  icon: React.ElementType;
+  iconColor?: string;
+  descriptionColor?: string;
+};
 
 export type CategoryTableProps = {
   categories: CategoryStats[];
