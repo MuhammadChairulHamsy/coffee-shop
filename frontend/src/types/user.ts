@@ -9,6 +9,8 @@ export type UserStatCardsProps = {
     pendingVerification: number;
   };
   isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
 };
 
 export type UserStatCardProps = {
@@ -24,7 +26,7 @@ export type UserTableProps = {
   users: User[];
   meta?: { totalPages: number; total: number };
   isLoading: boolean;
-   isError?: boolean;
+  isError?: boolean;
   error?: ApiError | null;
   page: number;
   onPageChange: (page: number) => void;

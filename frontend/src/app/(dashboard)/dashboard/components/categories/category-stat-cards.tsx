@@ -9,14 +9,14 @@ import {
 } from "lucide-react";
 import { CategoryStatCard } from "./category-stat-card";
 import { CategoryStatCardSkeleton } from "./category-stat-card-skeleton";
-import type { CategoryStatsOverviewProps } from "@/types/category";
+import type { CategoryStatCardsProps } from "@/types/category";
 
 export function CategoryStatCards({
   categories,
   isLoading,
   isError,
   error,
-}: CategoryStatsOverviewProps) {
+}: CategoryStatCardsProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">

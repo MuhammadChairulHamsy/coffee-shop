@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import type { CategoryStatItemProps } from "@/types/category";
+import type { CategoryStatCardProps } from "@/types/category";
 
 export function CategoryStatCard({
   label,
@@ -9,7 +9,7 @@ export function CategoryStatCard({
   icon: Icon,
   iconColor = "text-neutral-400",
   descriptionColor = "text-neutral-500",
-}: CategoryStatItemProps) {
+}: CategoryStatCardProps) {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-6 shadow-sm">
       <div className="flex items-center justify-between">

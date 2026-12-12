@@ -9,14 +9,14 @@ export type ListCategoriesQuery = {
   sort?: string;
 };
 
-export type CategoryStatsOverviewProps  = {
+export type CategoryStatCardsProps  = {
   categories: CategoryStats[];
   isLoading?: boolean;
   isError?: boolean; 
   error?: ApiError | null;
 };
 
-export type CategoryStatItemProps  = {
+export type CategoryStatCardProps  = {
   label: string;
   value: string | number;
   description: string;
