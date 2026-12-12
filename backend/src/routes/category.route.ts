@@ -5,6 +5,7 @@ import {
   getCategoryById,
   updateCategory,
   deleteCategory,
+  exportCategories,
 } from "../controllers/category.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -16,6 +17,8 @@ import {
 } from "../schemas/category.schema.js";
 
 const router: IRouter = Router();
+
+router.get("/export", requireAuth, exportCategories);
 
 router.get("/", validate({ query: listCategoriesQuerySchema }), getCategories);
 
@@ -45,5 +48,7 @@ router.delete(
   validate({ params: categoryIdParamSchema }),
   deleteCategory,
 );
+
+
 
 export { router as categoryRouter };

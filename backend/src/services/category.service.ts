@@ -124,3 +124,31 @@ export const deleteCategory = async (id: number) => {
   await getCategoryById(id);
   return prisma.category.delete({ where: { id } });
 };
+
+
+export const getAllCategoriesForExport = async () => {
+  const categories = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+    include: {
+      _count: {
+        select: { products: true },
+      },
+      products: {
+        select: { price: true },
+      },
+    },
+  });
+
+  return categories.map((c) => {
+    const totalValue = c.products.reduce((sum, p) => sum + p.price, 0);
+    return {
+      id: c.id,
+      name: c.name,
+      description: c.description || "-",
+      productCount: c._count.products,
+      totalValue,
+      status: c._count.products > 0 ? "Active" : "Empty",
+      createdAt: c.createdAt,
+    };
+  });
+};

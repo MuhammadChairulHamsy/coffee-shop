@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, PlusIcon } from "lucide-react";
+import { Download, Loader2, PlusIcon } from "lucide-react";
 import { CategoryStatCards } from "../components/categories/category-stat-cards";
 import CategoryTable from "@/app/(dashboard)/dashboard/components/categories/category-table";
 import { useCategories } from "@/hooks/use-categories";
@@ -15,6 +15,9 @@ import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ViewToggle } from "../components/view-toggle";
 import { ViewMode } from "@/types/ui";
+import { categoryService } from "@/services/category.service";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
+import { toast } from "sonner";
 
 export default function CategoriesPage() {
   const [search, setSearch] = React.useState("");
@@ -36,6 +39,8 @@ export default function CategoriesPage() {
   /* ---------- Debounce & Data Fetching ---------- */
   const debouncedSearch = useDebounce(search, 300);
 
+  const [isExporting, setIsExporting] = React.useState(false);
+
   const { categories, meta, status, error, refetch } = useCategories({
     page,
     limit: PAGE_SIZE,
@@ -53,6 +58,26 @@ export default function CategoriesPage() {
   React.useEffect(() => {
     setPage(1);
   }, [debouncedSearch, sort]);
+
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+
+      // Panggil API
+      const blob = await categoryService.exportCategories();
+
+      // Download
+      const filename = `Data_Kategori_Coffeo_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
+
+      toast.success("Data kategori berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export:", error);
+      toast.error("Gagal mengunduh data kategori");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   /* ---------- Handlers ---------- */
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
@@ -90,8 +115,18 @@ export default function CategoriesPage() {
           </p>
         </div>
         <div className="flex flex-row gap-2">
-          <Button variant="outline">
-            <Download className="mr-1 size-4" /> Export
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting}
+            className="cursor-pointer"
+          >
+            {isExporting ? (
+              <Loader2 className="mr-1 size-4 animate-spin" />
+            ) : (
+              <Download className="mr-1 size-4" />
+            )}
+            {isExporting ? "Mengekspor..." : "Export"}
           </Button>
           <Button
             onClick={() => {

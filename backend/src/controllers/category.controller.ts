@@ -5,6 +5,7 @@ import type {
   CreateCategoryBody,
   UpdateCategoryBody,
 } from "../schemas/category.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const getCategories = async (
   req: Request,
@@ -76,3 +77,45 @@ export const deleteCategory = async (
     next(error);
   }
 }
+
+export const exportCategories = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const categories = await categoryService.getAllCategoriesForExport();
+
+    // Format data
+    const formattedData = categories.map((c) => ({
+      ...c,
+      totalValue: new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+      }).format(c.totalValue),
+      createdAt: new Date(c.createdAt).toLocaleDateString("id-ID"),
+    }));
+
+    // Generate CSV
+    const csv = generateCSV(formattedData, [
+      { key: "id", title: "ID Kategori" },
+      { key: "name", title: "Nama Kategori" },
+      { key: "description", title: "Deskripsi" },
+      { key: "productCount", title: "Jumlah Produk" },
+      { key: "totalValue", title: "Total Nilai Produk" },
+      { key: "status", title: "Status" },
+      { key: "createdAt", title: "Tanggal Dibuat" },
+    ]);
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Data_Kategori_Coffeo_${new Date().toISOString().split("T")[0]}.csv"`
+    );
+
+    res.status(200).send("\uFEFF" + csv);
+  } catch (error) {
+    next(error);
+  }
+};

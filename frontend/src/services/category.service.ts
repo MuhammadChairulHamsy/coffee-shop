@@ -34,4 +34,11 @@ export const categoryService = {
   delete: async (id: number): Promise<void> => {
     await apiClient.delete(`/categories/${id}`);
   },
+
+  exportCategories: async (): Promise<Blob> => {
+    const response = await apiClient.get("/categories/export", {
+      responseType: "blob",
+    });
+    return response.data;
+  },
 };
