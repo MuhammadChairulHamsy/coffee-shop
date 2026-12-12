@@ -24,6 +24,7 @@ export function UserTable({
   selectedIds,
   onSelectOne,
   onSelectAll,
+  onSuspend
 }: UserTableProps) {
   const allSelected = users.length > 0 && selectedIds.length === users.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
@@ -88,6 +89,7 @@ export function UserTable({
                 onDelete={onDelete}
                  isSelected={selectedIds.includes(user.id)}
                 onSelectOne={onSelectOne} 
+                onSuspend={onSuspend}
               />
             ))
           )}

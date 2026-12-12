@@ -31,4 +31,5 @@ export type UserTableProps = {
   selectedIds: string[];
   onSelectOne: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
+  onSuspend: (user: User) => void;
 };

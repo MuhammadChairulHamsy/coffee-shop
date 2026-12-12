@@ -90,3 +90,17 @@ export function useDeleteUser() {
     },
   });
 }
+
+
+export function useUpdateUserStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // Menerima id dan status baru
+     mutationFn: ({ id, status }: { id: string; status: "active" | "inactive" | "pending" }) =>
+      userService.update(id, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+}

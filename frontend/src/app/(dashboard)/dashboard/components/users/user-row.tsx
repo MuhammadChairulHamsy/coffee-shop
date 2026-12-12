@@ -1,7 +1,7 @@
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, UserX } from "lucide-react";
+import { Pencil, Trash2, UserCheck, UserX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { User } from "@/schemas/user.schema";
 import { formatDate } from "@/utils/format";
@@ -13,6 +13,7 @@ type UserRowProps = {
   onDelete: (user: User) => void;
   isSelected: boolean;
   onSelectOne: (id: string, checked: boolean) => void;
+  onSuspend: (user: User) => void;
 };
 
 export function UserRow({
@@ -21,6 +22,7 @@ export function UserRow({
   onDelete,
   isSelected,
   onSelectOne,
+  onSuspend,
 }: UserRowProps) {
   const initials = user.name ? user.name.substring(0, 2).toUpperCase() : "U";
   // Logika warna status
@@ -120,10 +122,20 @@ export function UserRow({
           <Button
             variant="ghost"
             size="icon"
-            className="size-7 cursor-pointer text-neutral-400 hover:bg-neutral-800 hover:text-amber-400"
-            title="Suspend/Nonaktifkan"
+            onClick={() => onSuspend(user)}
+            className={cn(
+              "size-7 cursor-pointer text-neutral-400 hover:bg-neutral-800",
+              user.status === "active"
+                ? "hover:text-amber-400"
+                : "hover:text-emerald-400",
+            )}
+            title={user.status === "active" ? "Nonaktifkan" : "Aktifkan"}
           >
-            <UserX className="size-3.5" />
+            {user.status === "active" ? (
+              <UserX className="size-3.5" />
+            ) : (
+              <UserCheck className="size-3.5" /> 
+            )}
           </Button>
         </div>
       </TableCell>
