@@ -12,6 +12,7 @@ import type {
   CreateUserPayload,
   UpdateUserPayload,
 } from "@/schemas/user.schema";
+import { toApiError } from "@/lib/api-error";
 
 export const userKeys = {
   all: ["users"] as const,
@@ -49,7 +50,9 @@ export function useUsers(params?: ListUsersQuery) {
       isLoading: query.isLoading,
       isFetching: query.isFetching,
       isError: query.isError,
+      isSuccess: query.isSuccess,
     },
+    error: query.error ? toApiError(query.error) : null,
     refetch: query.refetch,
   };
 }
@@ -91,14 +94,18 @@ export function useDeleteUser() {
   });
 }
 
-
 export function useUpdateUserStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
     // Menerima id dan status baru
-     mutationFn: ({ id, status }: { id: string; status: "active" | "inactive" | "pending" }) =>
-      userService.update(id, { status }),
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: "active" | "inactive" | "pending";
+    }) => userService.update(id, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },

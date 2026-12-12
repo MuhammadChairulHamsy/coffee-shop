@@ -31,7 +31,7 @@ export default function UsersPage() {
 
   const debouncedSearch = useDebounce(search, 300);
 
-  const { users, meta, status, refetch } = useUsers({
+  const { users, meta, status, error, refetch } = useUsers({
     page,
     limit: 10,
     search: debouncedSearch || undefined,
@@ -233,14 +233,17 @@ export default function UsersPage() {
         users={users}
         meta={meta}
         isLoading={status.isLoading}
+        isError={status.isError}
+        error={error}
+        onRetry={refetch}
         page={page}
         onPageChange={setPage}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        onSuspend={handleSuspend}
         selectedIds={selectedIds}
         onSelectOne={handleSelectOne}
         onSelectAll={handleSelectAll}
-        onSuspend={handleSuspend}
       />
 
       <UserSuspendDialog

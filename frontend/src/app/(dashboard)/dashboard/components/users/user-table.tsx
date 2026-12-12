@@ -12,19 +12,25 @@ import { UserRow } from "./user-row";
 import { DataPagination } from "@/components/data-pagination";
 import type { UserTableProps } from "@/types/user";
 import { Checkbox } from "@/components/ui/checkbox";
+import { UserTableSkeleton } from "./user-table-skeleton";
+import { UserErrorState } from "./user-error-state";
+import { UserEmptyState } from "./user-empty-state";
 
 export function UserTable({
   users,
   meta,
   isLoading,
+  isError = false,
+  error = null,
   page,
   onPageChange,
   onEdit,
   onDelete,
+  onSuspend,
   selectedIds,
   onSelectOne,
   onSelectAll,
-  onSuspend
+  onRetry,
 }: UserTableProps) {
   const allSelected = users.length > 0 && selectedIds.length === users.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
@@ -35,7 +41,7 @@ export function UserTable({
         <TableHeader>
           <TableRow className="border-neutral-800 hover:bg-transparent">
             <TableHead className="w-12 px-4 py-4">
-               <Checkbox
+              <Checkbox
                 checked={allSelected}
                 indeterminate={someSelected}
                 onCheckedChange={(checked) => onSelectAll(Boolean(checked))}
@@ -62,37 +68,27 @@ export function UserTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading ? (
-            <TableRow>
-              <TableCell
-                colSpan={6}
-                className="h-32 text-center text-neutral-500"
-              >
-                Memuat data pengguna...
-              </TableCell>
-            </TableRow>
-          ) : users.length === 0 ? (
-            <TableRow>
-              <TableCell
-                colSpan={6}
-                className="h-32 text-center text-neutral-500"
-              >
-                Tidak ada pengguna yang ditemukan.
-              </TableCell>
-            </TableRow>
-          ) : (
+          {isLoading && <UserTableSkeleton />}
+
+          {!isLoading && isError && error && (
+            <UserErrorState error={error} onRetry={onRetry} />
+          )}
+
+          {!isLoading && !isError && users.length === 0 && <UserEmptyState />}
+
+          {!isLoading &&
+            !isError &&
             users.map((user) => (
               <UserRow
                 key={user.id}
                 user={user}
                 onEdit={onEdit}
                 onDelete={onDelete}
-                 isSelected={selectedIds.includes(user.id)}
-                onSelectOne={onSelectOne} 
                 onSuspend={onSuspend}
+                isSelected={selectedIds.includes(user.id)}
+                onSelectOne={onSelectOne}
               />
-            ))
-          )}
+            ))}
         </TableBody>
       </Table>
 

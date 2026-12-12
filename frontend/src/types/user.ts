@@ -1,4 +1,5 @@
 import { User } from "@/schemas/user.schema";
+import type { ApiError } from "@/lib/api-error";
 
 export type UserStatCardsProps = {
   stats?: {
@@ -9,7 +10,6 @@ export type UserStatCardsProps = {
   };
   isLoading: boolean;
 };
-
 
 export type UserStatCardProps = {
   title: string;
@@ -24,12 +24,15 @@ export type UserTableProps = {
   users: User[];
   meta?: { totalPages: number; total: number };
   isLoading: boolean;
+   isError?: boolean;
+  error?: ApiError | null;
   page: number;
   onPageChange: (page: number) => void;
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
+  onSuspend: (user: User) => void;
   selectedIds: string[];
   onSelectOne: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
-  onSuspend: (user: User) => void;
+  onRetry?: () => void;
 };
