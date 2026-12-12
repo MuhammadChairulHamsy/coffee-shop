@@ -81,7 +81,12 @@ export const productService = {
     await apiClient.delete(`/products/${id}`);
   },
 
-
+  exportProducts: async (): Promise<Blob> => {
+    const response = await apiClient.get("/products/export", {
+      responseType: "blob",
+    });
+    return response.data;
+  },
   /* LIKE */
   toggleLike: async (id: number, isLiked?: boolean): Promise<Product> => {
     const { data } = await apiClient.patch(`/products/${id}/like`, {

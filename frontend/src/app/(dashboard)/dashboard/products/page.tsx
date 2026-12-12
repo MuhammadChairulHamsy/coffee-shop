@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, PlusIcon } from "lucide-react";
+import { Download, Loader2, PlusIcon } from "lucide-react";
 import { SearchBar } from "@//app/(dashboard)/dashboard/components/search-bar";
 import { FilterSelect } from "@/app/(dashboard)/dashboard/components/filter-select";
 import { ViewToggle } from "@/app/(dashboard)/dashboard/components/view-toggle";
@@ -23,6 +23,9 @@ import type {
 } from "@/schemas/product.schema";
 import { ViewMode } from "@/types/ui";
 import { ProductGrid } from "../components/product/product-grid";
+import { productService } from "@/services/product.service";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
+import { toast } from "sonner";
 
 export default function ProductsPage() {
   /* ---------- Filter State ---------- */
@@ -31,6 +34,8 @@ export default function ProductsPage() {
   const [sort, setSort] = React.useState<ProductSort>("terbaru");
   const [view, setView] = React.useState<ViewMode>("grid");
   const [page, setPage] = React.useState(1);
+
+  const [isExporting, setIsExporting] = React.useState(false);
 
   /* ---------- Selection State ---------- */
   const [pickedIds, setPickedIds] = React.useState<number[]>([]);
@@ -96,6 +101,23 @@ export default function ProductsPage() {
     setDeleteOpen(true);
   }, []);
 
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+
+      const blob = await productService.exportProducts();
+      const filename = `Data_Produk_Coffeo_${getTodayDateString()}.csv`;
+
+      downloadBlob(blob, filename);
+      toast.success("Data produk berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export:", error);
+      toast.error("Gagal mengunduh data produk");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   /* ---------- Render ---------- */
   return (
     <div className="space-y-6">
@@ -110,8 +132,18 @@ export default function ProductsPage() {
           </p>
         </div>
         <div className="flex flex-row gap-2 lg:flex-col">
-          <Button variant="outline">
-            <Download className="mr-1 size-4" /> Export
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting}
+            className="cursor-pointer"
+          >
+            {isExporting ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 size-4" />
+            )}
+            {isExporting ? "Mengekspor..." : "Export Data"}
           </Button>
           <Button onClick={handleCreate}>
             <PlusIcon className="mr-1 size-4" /> New Product
@@ -174,7 +206,7 @@ export default function ProductsPage() {
           onDelete={handleDelete}
         />
       )}
-  
+
       {/* Dialogs */}
       <ProductFormDialog
         open={formOpen}

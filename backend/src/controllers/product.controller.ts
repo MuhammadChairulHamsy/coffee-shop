@@ -6,6 +6,7 @@ import type {
   ToggleLikeBody,
   UpdateProductBody,
 } from "../schemas/product.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const getAllProducts = async (
   req: Request,
@@ -73,6 +74,49 @@ export const deleteProduct = async (
     const { id } = req.validated!.params as { id: number };
     await productService.deleteProduct(id);
     res.status(200).json({ success: true, message: "Produk berhasil dihapus" });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const exportProducts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const products  = await productService.getAllProductsForExport();
+
+    // Format data
+     const formattedData = products.map((p) => ({
+      ...p,
+      price: new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+      }).format(p.price),
+      createdAt: new Date(p.createdAt).toLocaleDateString("id-ID"),
+    }));
+
+    // Generate CSV
+     const csv = generateCSV(formattedData, [
+      { key: "id", title: "ID Produk" },
+      { key: "name", title: "Nama Produk" },
+      { key: "description", title: "Deskripsi" },
+      { key: "category", title: "Kategori" },
+      { key: "type", title: "Tipe" },
+      { key: "price", title: "Harga" },
+      { key: "is_special", title: "Status" },
+      { key: "createdAt", title: "Tanggal Dibuat" },
+    ]);
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Data_Produk_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`
+    );
+
+    res.status(200).send("\uFEFF" + csv);
   } catch (error) {
     next(error);
   }

@@ -123,6 +123,28 @@ export const deleteProduct = async (id: number) => {
   return prisma.products.delete({ where: { id } });
 };
 
+export const getAllProductsForExport = async () => {
+  const products = await prisma.products.findMany({
+    orderBy: { name: "asc" },
+    include: {
+      category: {
+        select: { name: true },
+      },
+    },
+  });
+
+   return products.map((p) => ({
+    id: p.id,
+    name: p.name,
+    description: p.description || "-",
+    category: p.category?.name || "-",
+    price: p.price,
+    type: p.type,
+    is_special: p.is_special ? "Special" : "Regular",
+    createdAt: p.createdAt,
+  }));
+};
+
 export const setProductLike = async (id: number, isLiked: boolean) => {
   const exists = await prisma.products.findUnique({
     where: { id },
@@ -150,3 +172,4 @@ export const toggleProductLike = async (id: number) => {
     });
   });
 };
+

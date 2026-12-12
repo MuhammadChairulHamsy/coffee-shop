@@ -8,6 +8,7 @@ import {
   deleteProduct,
   createProduct,
   toggleLike,
+  exportProducts,
 } from "../controllers/product.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -20,6 +21,8 @@ import {
 } from "../schemas/product.schema.js";
 
 const router: IRouter = Router();
+
+router.get("/export", requireAuth, exportProducts);
 
 router.get("/", validate({ query: listProductsQuerySchema }), getAllProducts);
 router.get("/latest", getLatestProducts);

@@ -111,7 +111,7 @@ export const exportCategories = async (
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="Data_Kategori_Coffeo_${new Date().toISOString().split("T")[0]}.csv"`
+      `attachment; filename="Data_Kategori_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`
     );
 
     res.status(200).send("\uFEFF" + csv);
