@@ -228,6 +228,14 @@ export default function UsersPage() {
         </div>
       </div>
 
+       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
+        <span>
+          Menampilkan {users.length} users
+          {selectedIds.length > 0 && ` · ${selectedIds.length} dipilih`}
+        </span>
+        {status.isFetching && <span>· Memuat…</span>}
+      </div>
+
       {/* Table & Pagination */}
       <UserTable
         users={users}

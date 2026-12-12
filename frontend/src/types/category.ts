@@ -2,7 +2,21 @@ import { ApiError } from "@/lib/api-error";
 import type { CategoryStats } from "@/schemas/category.schema";
 export type { CategoryStats, ApiError };
 
-export type CategoryStatCardProps = {
+export type ListCategoriesQuery = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sort?: string;
+};
+
+export type CategoryStatsOverviewProps  = {
+  categories: CategoryStats[];
+  isLoading?: boolean;
+  isError?: boolean; 
+  error?: ApiError | null;
+};
+
+export type CategoryStatItemProps  = {
   label: string;
   value: string | number;
   description: string;
@@ -24,9 +38,3 @@ export type CategoryTableProps = {
   onRetry?: () => void;
 };
 
-export type ListCategoriesQuery = {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sort?: string;
-};

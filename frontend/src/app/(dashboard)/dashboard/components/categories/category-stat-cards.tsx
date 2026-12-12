@@ -1,49 +1,63 @@
 "use client";
 
-import { FolderTree, ShoppingBag, Sparkles, AlertTriangle } from "lucide-react";
-import type { CategoryStats } from "@/schemas/category.schema";
-import { CategoryStatCard } from "./category-stat-card"; 
+import {
+  FolderTree,
+  ShoppingBag,
+  Sparkles,
+  AlertTriangle,
+  AlertCircle,
+} from "lucide-react";
+import { CategoryStatCard } from "./category-stat-card";
+import { CategoryStatCardSkeleton } from "./category-stat-card-skeleton";
+import type { CategoryStatsOverviewProps } from "@/types/category";
 
-type CategoryStatCardsProps = {
-  categories: CategoryStats[];
-  isLoading?: boolean;
-};
-
-export function CategoryStatCards({ categories, isLoading }: CategoryStatCardsProps) {
-  // 1. Loading State
+export function CategoryStatCards({
+  categories,
+  isLoading,
+  isError,
+  error,
+}: CategoryStatsOverviewProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-32 animate-pulse rounded-xl border border-neutral-800 bg-neutral-900/50"
-          />
+          <CategoryStatCardSkeleton key={i} />
         ))}
       </div>
     );
   }
 
-  // 2. Empty State
-  if (categories.length === 0) {
+  if (isError) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/50 text-sm text-neutral-500">
-        Belum ada data kategori.
+      <div className="flex h-32 items-center justify-center rounded-xl border border-rose-900/50 bg-rose-950/20 px-6 text-sm text-rose-400">
+        <AlertCircle className="mr-2 size-4" />
+        Gagal memuat ringkasan kategori. {error?.message}
       </div>
     );
   }
 
-  // 3. Kalkulasi Data
+  if (categories.length === 0) {
+    return (
+      <div className="flex h-32 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/50 text-sm text-neutral-500">
+        Belum ada data kategori untuk diringkas.
+      </div>
+    );
+  }
+
+  // Kalkulasi Data
   const totalCategories = categories.length;
-  const activeProducts = categories.reduce((acc, cat) => acc + cat.productCount, 0);
+  const activeProducts = categories.reduce(
+    (acc, cat) => acc + cat.productCount,
+    0,
+  );
   const emptyCategories = categories.filter((c) => c.productCount === 0).length;
-  
+
   const topCategory = categories.reduce(
-    (prev, current) => (prev.productCount > current.productCount ? prev : current),
-    categories[0]
+    (prev, current) =>
+      prev.productCount > current.productCount ? prev : current,
+    categories[0],
   );
 
-  // 4. Render UI
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       <CategoryStatCard
@@ -69,11 +83,15 @@ export function CategoryStatCards({ categories, isLoading }: CategoryStatCardsPr
         label="ZERO INVENTORY"
         value={`${emptyCategories} Category`}
         description={
-          emptyCategories > 0 ? "Empty category found" : "All categories have products"
+          emptyCategories > 0
+            ? "Empty category found"
+            : "All categories have products"
         }
         icon={AlertTriangle}
         iconColor="text-orange-500"
-        descriptionColor={emptyCategories > 0 ? "text-orange-400" : "text-emerald-500"}
+        descriptionColor={
+          emptyCategories > 0 ? "text-orange-400" : "text-emerald-500"
+        }
       />
     </div>
   );
