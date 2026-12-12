@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
+import { Download, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useUsers, useUserStats } from "@/hooks/use-users";
 import { useDebounce } from "@/hooks/use-debounce";
 import { UserStatCards } from "../components/users/user-stat-cards";
@@ -15,6 +15,8 @@ import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
 import { userService } from "@/services/user.service";
 import { downloadBlob, getTodayDateString } from "@/utils/download";
+import { toast } from "sonner"; 
+import { BulkDeleteDialog } from "../components/users/bulk-delete-dialog";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
@@ -37,6 +39,11 @@ export default function UsersPage() {
   });
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [deletingUser, setDeletingUser] = React.useState<User | null>(null);
@@ -45,7 +52,44 @@ export default function UsersPage() {
 
   React.useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, role, statusFilter]);
+  }, [debouncedSearch, role, statusFilter, page]);
+
+  const handleSelectOne = React.useCallback((id: string, checked: boolean) => {
+    setSelectedIds((prev) =>
+      checked ? [...prev, id] : prev.filter((x) => x !== id),
+    );
+  }, []);
+
+  const handleSelectAll = React.useCallback(
+    (checked: boolean) => {
+      setSelectedIds(checked ? users.map((u) => u.id) : []);
+    },
+    [users],
+  );
+
+   const handleBulkDeleteClick = () => {
+    setIsBulkDeleteOpen(true);
+  };
+
+  const executeBulkDelete = async () => {
+  try {
+    setIsDeleting(true);
+
+    await userService.deleteMany(selectedIds);
+
+    toast.success(`${selectedIds.length} pengguna berhasil dihapus`);
+    
+    setSelectedIds([]);
+    setIsBulkDeleteOpen(false);
+    refetch();
+  } catch (error) {
+    console.error(error);
+    toast.error("Gagal menghapus pengguna");
+  } finally {
+    setIsDeleting(false);
+  }
+};
+
 
   const handleReset = React.useCallback(() => {
     setSearch("");
@@ -79,7 +123,6 @@ export default function UsersPage() {
       // 2. Download menggunakan utility helper
       const filename = `Data_Pengguna_Coffeo_${getTodayDateString()}.csv`;
       downloadBlob(blob, filename);
-
     } catch (error) {
       console.error("Gagal export:", error);
       alert("Gagal mengunduh data pengguna.");
@@ -125,6 +168,25 @@ export default function UsersPage() {
       {/* Stat Cards */}
       <UserStatCards stats={stats} isLoading={isLoadingStats} />
 
+      {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {selectedIds.length} pengguna dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full max-w-md flex-1">
@@ -167,6 +229,9 @@ export default function UsersPage() {
         onPageChange={setPage}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        selectedIds={selectedIds}
+        onSelectOne={handleSelectOne}
+        onSelectAll={handleSelectAll}
       />
 
       {/* Dialogs */}
@@ -179,6 +244,14 @@ export default function UsersPage() {
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         user={deletingUser}
+      />
+
+        <BulkDeleteDialog
+        open={isBulkDeleteOpen}
+        onOpenChange={setIsBulkDeleteOpen}
+        count={selectedIds.length}
+        onConfirm={executeBulkDelete}
+        isPending={isDeleting}
       />
     </div>
   );

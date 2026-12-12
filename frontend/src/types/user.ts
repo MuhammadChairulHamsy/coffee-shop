@@ -28,4 +28,7 @@ export type UserTableProps = {
   onPageChange: (page: number) => void;
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
+  selectedIds: string[];
+  onSelectOne: (id: string, checked: boolean) => void;
+  onSelectAll: (checked: boolean) => void;
 };

@@ -95,6 +95,14 @@ export const deleteUser = async (id: string) => {
   return prisma.user.delete({ where: { id } });
 };
 
+export const deleteManyUsers = async (ids: string[]) => {
+  return prisma.user.deleteMany({
+    where: {
+      id: { in: ids },
+    },
+  });
+};
+
 export const getUserStats = async () => {
   const [totalUsers, internalStaff, activeUsers, pendingVerification] =
     await prisma.$transaction([

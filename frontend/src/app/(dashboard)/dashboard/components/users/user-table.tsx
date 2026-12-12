@@ -11,7 +11,7 @@ import {
 import { UserRow } from "./user-row";
 import { DataPagination } from "@/components/data-pagination";
 import type { UserTableProps } from "@/types/user";
-
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function UserTable({
   users,
@@ -21,16 +21,26 @@ export function UserTable({
   onPageChange,
   onEdit,
   onDelete,
+  selectedIds,
+  onSelectOne,
+  onSelectAll,
 }: UserTableProps) {
+  const allSelected = users.length > 0 && selectedIds.length === users.length;
+  const someSelected = selectedIds.length > 0 && !allSelected;
+
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-800 bg-[#0A0A0A]">
       <Table className="w-full table-fixed">
         <TableHeader>
           <TableRow className="border-neutral-800 hover:bg-transparent">
             <TableHead className="w-12 px-4 py-4">
-              <input
-                type="checkbox"
-                className="size-3.5 rounded border-neutral-700 bg-neutral-900"
+               <Checkbox
+                checked={allSelected}
+                indeterminate={someSelected}
+                onCheckedChange={(checked) => onSelectAll(Boolean(checked))}
+                disabled={users.length === 0}
+                aria-label="Pilih semua pengguna"
+                className="border-neutral-700"
               />
             </TableHead>
             <TableHead className="w-[30%] px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
@@ -76,6 +86,8 @@ export function UserTable({
                 user={user}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                 isSelected={selectedIds.includes(user.id)}
+                onSelectOne={onSelectOne} 
               />
             ))
           )}

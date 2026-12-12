@@ -6,6 +6,7 @@ import {
   updateUser,
   deleteUser,
   exportUsers,
+  deleteManyUsers,
 } from "../controllers/user.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -37,6 +38,10 @@ router.patch(
   validate({ params: userIdParamSchema, body: updateUserBodySchema }),
   updateUser,
 );
+
+
+router.delete("/bulk", requireAuth, deleteManyUsers);
+
 router.delete(
   "/:id",
   requireAuth,
