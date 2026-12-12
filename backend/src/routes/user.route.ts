@@ -5,6 +5,7 @@ import {
   createUser,
   updateUser,
   deleteUser,
+  exportUsers,
 } from "../controllers/user.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -42,5 +43,7 @@ router.delete(
   validate({ params: userIdParamSchema }),
   deleteUser,
 );
+
+router.get("/export", requireAuth, exportUsers);
 
 export { router as userRouter };

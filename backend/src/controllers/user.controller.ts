@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import * as userService from "../services/user.service.js";
 import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "../schemas/user.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const getUsers = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -47,6 +48,49 @@ export const getUserStats = async (_req: Request, res: Response, next: NextFunct
   try {
     const stats = await userService.getUserStats();
     res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const exportUsers = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    // 1. Ambil semua user (tanpa limit)
+    const users = await userService.getAllUsersForExport();
+
+    // 2. Format tanggal agar rapi sebelum di-parse
+    const formattedUsers = users.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      status: u.status,
+      createdAt: new Date(u.createdAt).toLocaleDateString("id-ID"),
+    }));
+
+   // 3. Generate CSV menggunakan helper baru
+    const csv = generateCSV(formattedUsers, [
+      { key: "id", title: "ID Pengguna" },
+      { key: "name", title: "Nama Lengkap" },
+      { key: "email", title: "Email" },
+      { key: "role", title: "Role" },
+      { key: "status", title: "Status" },
+      { key: "createdAt", title: "Tanggal Daftar" },
+    ]);
+
+    // 4. Set header agar browser otomatis mendownload file
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Data_Pengguna_Coffeo_${new Date().toISOString().split("T")[0]}.csv"`
+    );
+
+    // 6. Kirim file
+    res.status(200).send("\uFEFF" + csv);
   } catch (error) {
     next(error);
   }

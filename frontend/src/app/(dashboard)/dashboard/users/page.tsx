@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Plus, RefreshCw } from "lucide-react";
+import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
 import { useUsers, useUserStats } from "@/hooks/use-users";
 import { useDebounce } from "@/hooks/use-debounce";
 import { UserStatCards } from "../components/users/user-stat-cards";
@@ -13,13 +13,16 @@ import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/user-filter";
 import type { User, UserRole, UserStatus } from "@/schemas/user.schema";
+import { userService } from "@/services/user.service";
 
 export default function UsersPage() {
   const { stats, isLoading: isLoadingStats } = useUserStats();
 
   const [search, setSearch] = React.useState("");
   const [role, setRole] = React.useState<UserRole | "all">("all");
-  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = React.useState<UserStatus | "all">(
+    "all",
+  );
   const [page, setPage] = React.useState(1);
 
   const debouncedSearch = useDebounce(search, 300);
@@ -36,6 +39,8 @@ export default function UsersPage() {
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [deletingUser, setDeletingUser] = React.useState<User | null>(null);
+
+  const [isExporting, setIsExporting] = React.useState(false);
 
   React.useEffect(() => {
     setPage(1);
@@ -63,6 +68,37 @@ export default function UsersPage() {
     setIsDeleteOpen(true);
   }, []);
 
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+
+      // 1. Panggil API untuk dapatkan file CSV
+      const blob = await userService.exportUsers();
+
+      // 2. Buat URL object dari blob
+      const url = window.URL.createObjectURL(blob);
+
+      // 3. Buat elemen <a> virtual untuk trigger download
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `Data_Pengguna_Coffeo_${new Date().toISOString().split("T")[0]}.csv`,
+      );
+      document.body.appendChild(link);
+      link.click();
+
+      // 4. Bersihkan URL dan elemen
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Gagal export:", error);
+      alert("Gagal mengunduh data pengguna.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-10">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -71,15 +107,22 @@ export default function UsersPage() {
             Kelola Pengguna
           </h1>
           <p className="text-sm text-neutral-400">
-            Kelola akses tim rostery, barista, admin, dan akun pelanggan terdaftar.
+            Kelola akses tim rostery, barista, admin, dan akun pelanggan
+            terdaftar.
           </p>
         </div>
         <div className="flex flex-row gap-2">
           <Button
-            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting}
             className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
-            <Download className="mr-2 size-4" /> Export Data
+            {isExporting ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 size-4" />
+            )}
+            {isExporting ? "Mengekspor..." : "Export Data"}
           </Button>
           <Button
             onClick={handleCreate}

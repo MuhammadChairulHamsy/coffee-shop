@@ -33,4 +33,11 @@ export const userService = {
     const { data } = await apiClient.get("/users/stats");
     return userStatsSchema.parse(data.data);
   },
+
+   exportUsers: async (): Promise<Blob> => {
+    const response = await apiClient.get("/users/export", {
+      responseType: "blob", 
+    });
+    return response.data;
+  },
 };

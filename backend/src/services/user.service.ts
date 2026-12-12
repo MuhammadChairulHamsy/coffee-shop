@@ -124,3 +124,17 @@ export const getUserStats = async () => {
     pendingVerification,
   };
 };
+
+export const getAllUsersForExport = async () => {
+  return prisma.user.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      status: true,
+      createdAt: true,
+    },
+  });
+};
