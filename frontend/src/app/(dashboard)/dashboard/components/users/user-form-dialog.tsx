@@ -171,7 +171,7 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
         </form>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+          <Button onClick={() => onOpenChange(false)} disabled={isPending}>
             Batal
           </Button>
           <Button onClick={onSubmit} disabled={isPending}>
