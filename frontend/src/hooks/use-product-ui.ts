@@ -79,26 +79,21 @@ export function useProductUI() {
   };
 
   return {
-    // State Filter
     search, setSearch,
     profile, setProfile,
     sort, setSort,
     view, setView,
     page, setPage,
     
-    // State Export
     isExporting,
     
-    // State Selection
     pickedIds, setPickedIds,
     
-    // State Dialog
     formOpen, setFormOpen,
     editingProduct, setEditingProduct,
     deleteOpen, setDeleteOpen,
     deletingProduct, setDeletingProduct,
 
-    // Handlers
     handleSelectOne,
     handleSelectAll,
     handleCreate,
