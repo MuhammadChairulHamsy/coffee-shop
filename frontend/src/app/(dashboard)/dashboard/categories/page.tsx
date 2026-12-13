@@ -9,96 +9,35 @@ import { useCategories } from "@/hooks/use-categories";
 import { useDebounce } from "@/hooks/use-debounce";
 import { CategoryFormDialog } from "../components/categories/category-form-dialog";
 import { CATEGORY_SORT_OPTIONS, PAGE_SIZE } from "@/constants/category-filters";
-import type { CategorySort, CategoryStats } from "@/schemas/category.schema";
 import { CategoryDeleteDialog } from "../components/categories/category-delete-dialog";
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
-import { categoryService } from "@/services/category.service";
-import { downloadBlob, getTodayDateString } from "@/utils/download";
-import { toast } from "sonner";
+import { useCategorieUI } from "@/hooks/use-categorie-ui";
 
 export default function CategoriesPage() {
-  const [search, setSearch] = React.useState("");
-  const [page, setPage] = React.useState(1);
-  const [sort, setSort] = React.useState<CategorySort>("all");
+  const ui = useCategorieUI();
 
-  /* ---------- Dialog State ---------- */
-  const [formOpen, setFormOpen] = React.useState(false);
-  const [editingCategory, setEditingCategory] =
-    React.useState<CategoryStats | null>(null);
-  const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [deletingCategory, setDeletingCategory] =
-    React.useState<CategoryStats | null>(null);
-
-  /* ---------- Selection State ---------- */
-  const [pickedIds, setPickedIds] = React.useState<number[]>([]);
+  const debouncedSearch = useDebounce(ui.search, 300);
 
   /* ---------- Debounce & Data Fetching ---------- */
-  const debouncedSearch = useDebounce(search, 300);
-
-  const [isExporting, setIsExporting] = React.useState(false);
-
   const { categories, meta, status, error, refetch } = useCategories({
-    page,
+    page: ui.page,
     limit: PAGE_SIZE,
-    sort,
     search: debouncedSearch || undefined,
+    sort: ui.sort,
   });
 
   /* ---------- Derived Selection ---------- */
   const selectedIds = React.useMemo(
-    () => pickedIds.filter((id) => categories.some((c) => c.id === id)),
-    [pickedIds, categories],
+    () => ui.pickedIds.filter((id) => categories.some((c) => c.id === id)),
+    [ui.pickedIds, categories],
   );
 
   /* ---------- Reset page saat filter berubah ---------- */
   React.useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, sort]);
+    ui.setPage(1);
+  }, [debouncedSearch, ui.sort]);
 
-  const handleExport = async () => {
-    try {
-      setIsExporting(true);
-
-      // Panggil API
-      const blob = await categoryService.exportCategories();
-
-      // Download
-      const filename = `Data_Kategori_Coffeo_${getTodayDateString()}.csv`;
-      downloadBlob(blob, filename);
-
-      toast.success("Data kategori berhasil diekspor");
-    } catch (error) {
-      console.error("Gagal export:", error);
-      toast.error("Gagal mengunduh data kategori");
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  /* ---------- Handlers ---------- */
-  const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
-    setPickedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id),
-    );
-  }, []);
-
-  const handleSelectAll = React.useCallback(
-    (checked: boolean) => {
-      setPickedIds(checked ? categories.map((c) => c.id) : []);
-    },
-    [categories],
-  );
-
-  const handleEdit = React.useCallback((category: CategoryStats) => {
-    setEditingCategory(category);
-    setFormOpen(true);
-  }, []);
-
-  const handleDelete = React.useCallback((category: CategoryStats) => {
-    setDeletingCategory(category);
-    setDeleteOpen(true);
-  }, []);
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -114,21 +53,21 @@ export default function CategoriesPage() {
         <div className="flex flex-row gap-2">
           <Button
             variant="outline"
-            onClick={handleExport}
-            disabled={isExporting}
+            onClick={ui.handleExport}
+            disabled={ui.isExporting}
             className="cursor-pointer"
           >
-            {isExporting ? (
+            {ui.isExporting ? (
               <Loader2 className="mr-1 size-4 animate-spin" />
             ) : (
               <Download className="mr-1 size-4" />
             )}
-            {isExporting ? "Mengekspor..." : "Export"}
+            {ui.isExporting ? "Mengekspor..." : "Export"}
           </Button>
           <Button
             onClick={() => {
-              setEditingCategory(null);
-              setFormOpen(true);
+              ui.setEditingCategory(null);
+              ui.setFormOpen(true);
             }}
           >
             <PlusIcon className="mr-1 size-4" /> Add Category
@@ -143,8 +82,8 @@ export default function CategoriesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
           <SearchBar
-            value={search}
-            onChange={setSearch}
+            value={ui.search}
+            onChange={ui.setSearch}
             placeholder="Search category name, description..."
           />
         </div>
@@ -152,8 +91,8 @@ export default function CategoriesPage() {
         <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
           {/* Filter Sort Menggunakan Opsi Kategori */}
           <FilterSelect
-            value={sort}
-            onValueChange={setSort}
+            value={ui.sort}
+            onValueChange={ui.setSort}
             options={CATEGORY_SORT_OPTIONS}
             indicator="sort"
           />
@@ -175,28 +114,28 @@ export default function CategoriesPage() {
         isError={status.isError}
         error={error}
         selectedIds={selectedIds}
-        onSelectOne={handleSelectOne}
-        onSelectAll={handleSelectAll}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onSelectOne={ui.handleSelectOne}
+        onSelectAll={(checked) => ui.handleSelectAll(categories, checked)}
+        onEdit={ui.handleEdit}
+        onDelete={ui.handleDelete}
         onRetry={refetch}
-        page={page}
+        page={ui.page}
         totalPages={meta?.totalPages ?? 1}
-        onPageChange={setPage}
+        onPageChange={ui.setPage}
       />
 
       {/* Dialogs */}
       <CategoryFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        category={editingCategory}
+        open={ui.formOpen}
+        onOpenChange={ui.setFormOpen}
+        category={ui.editingCategory}
       />
       <CategoryDeleteDialog
-        category={deletingCategory}
-        open={deleteOpen}
+        category={ui.deletingCategory}
+        open={ui.deleteOpen}
         onOpenChange={(open) => {
-          setDeleteOpen(open);
-          if (!open) setDeletingCategory(null);
+          ui.setDeleteOpen(open);
+          if (!open) ui.setDeletingCategory(null);
         }}
       />
     </div>
