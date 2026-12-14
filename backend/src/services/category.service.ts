@@ -125,6 +125,13 @@ export const deleteCategory = async (id: number) => {
   return prisma.category.delete({ where: { id } });
 };
 
+export const deleteManyCategories = async (ids: number[]) => {
+  return prisma.category.deleteMany({
+    where: {
+      id: { in: ids },
+    },
+  });
+};
 
 export const getAllCategoriesForExport = async () => {
   const categories = await prisma.category.findMany({

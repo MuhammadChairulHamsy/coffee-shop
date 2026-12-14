@@ -123,27 +123,22 @@ export function useUserUI() {
     isFormOpen,
     setIsFormOpen,
     selectedIds,
-    setSelectedIds,
 
     isBulkDeleteOpen,
     setIsBulkDeleteOpen,
     isDeleting,
-    setIsDeleting,
 
     editingUser,
-    setEditingUser,
     isDeleteOpen,
     setIsDeleteOpen,
     deletingUser,
-    setDeletingUser,
 
     isExporting,
-    setIsExporting,
 
     isSuspendOpen,
     setIsSuspendOpen,
     suspendingUser,
-    setSuspendingUser,
+    
 
     handleSelectOne,
     handleSelectAll,

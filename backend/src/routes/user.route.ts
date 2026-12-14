@@ -5,8 +5,8 @@ import {
   createUser,
   updateUser,
   deleteUser,
-  exportUsers,
   deleteManyUsers,
+  exportUsers,
 } from "../controllers/user.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";

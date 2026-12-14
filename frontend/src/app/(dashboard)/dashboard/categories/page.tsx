@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, PlusIcon } from "lucide-react";
+import { Download, Loader2, PlusIcon, Trash2 } from "lucide-react";
 import { CategoryStatCards } from "../components/categories/category-stat-cards";
 import CategoryTable from "@/app/(dashboard)/dashboard/components/categories/category-table";
 import { useCategories } from "@/hooks/use-categories";
@@ -13,6 +13,7 @@ import { CategoryDeleteDialog } from "../components/categories/category-delete-d
 import { SearchBar } from "../components/search-bar";
 import { FilterSelect } from "../components/filter-select";
 import { useCategorieUI } from "@/hooks/use-categorie-ui";
+import { BulkDeleteDialog } from "../components/categories/bulk-delete-dialog";
 
 export default function CategoriesPage() {
   const ui = useCategorieUI();
@@ -78,6 +79,25 @@ export default function CategoriesPage() {
       {/* Stat Cards */}
       <CategoryStatCards categories={categories} isLoading={status.isLoading} />
 
+      {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {selectedIds.length} category dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Search Bar & Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
@@ -137,6 +157,14 @@ export default function CategoriesPage() {
           ui.setDeleteOpen(open);
           if (!open) ui.setDeletingCategory(null);
         }}
+      />
+
+       <BulkDeleteDialog
+        open={ui.isBulkDeleteOpen}
+        onOpenChange={ui.setIsBulkDeleteOpen}
+        count={selectedIds.length}
+        onConfirm={() => ui.executeBulkDelete(refetch)}
+        isPending={ui.isDeleting}
       />
     </div>
   );

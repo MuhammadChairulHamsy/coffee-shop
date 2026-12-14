@@ -10,19 +10,23 @@ export function useCategorieUI() {
   const [page, setPage] = React.useState(1);
   const [sort, setSort] = React.useState<CategorySort>("all");
 
+  const [formOpen, setFormOpen] = React.useState(false);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
   /* ---------- Export State ---------- */
   const [isExporting, setIsExporting] = React.useState(false);
 
   /* ---------- Selection State ---------- */
   const [pickedIds, setPickedIds] = React.useState<number[]>([]);
 
-  /* ---------- Dialog State ---------- */
-  const [formOpen, setFormOpen] = React.useState(false);
   const [editingCategory, setEditingCategory] =
     React.useState<CategoryStats | null>(null);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deletingCategory, setDeletingCategory] =
     React.useState<CategoryStats | null>(null);
+
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
 
   /* ---------- Handlers ---------- */
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
@@ -34,8 +38,32 @@ export function useCategorieUI() {
   const handleSelectAll = React.useCallback(
     (categories: CategoryStats[], checked: boolean) => {
       setPickedIds(checked ? categories.map((c) => c.id) : []);
-    }, []
+    },
+    [],
   );
+
+  const handleBulkDeleteClick = () => {
+    setIsBulkDeleteOpen(true);
+  };
+
+  const executeBulkDelete = async (refetch: () => void) => {
+    try {
+      setIsDeleting(true);
+
+      await categoryService.deleteMany(pickedIds);
+
+      toast.success(`${pickedIds.length} kategori  berhasil dihapus`);
+
+      setPickedIds([]);
+      setIsBulkDeleteOpen(false);
+      refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal menghapus kategori");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleEdit = React.useCallback((category: CategoryStats) => {
     setEditingCategory(category);
@@ -66,7 +94,6 @@ export function useCategorieUI() {
   };
 
   return {
-    // State Filter
     search,
     setSearch,
     page,
@@ -74,10 +101,8 @@ export function useCategorieUI() {
     sort,
     setSort,
 
-    // State Export
     isExporting,
 
-    // State Selection
     pickedIds,
     setPickedIds,
 
@@ -90,11 +115,16 @@ export function useCategorieUI() {
     deletingCategory,
     setDeletingCategory,
 
-    // Handlers
+    isBulkDeleteOpen,
+    setIsBulkDeleteOpen,
+    isDeleting,
+
     handleSelectOne,
     handleSelectAll,
     handleEdit,
     handleDelete,
     handleExport,
+    handleBulkDeleteClick,
+    executeBulkDelete
   };
 }

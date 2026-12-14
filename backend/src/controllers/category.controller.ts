@@ -67,21 +67,50 @@ export const updateCategory = async (
 export const deleteCategory = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
-    const {id} = req.validated!.params as {id: number};
+    const { id } = req.validated!.params as { id: number };
     await categoryService.deleteCategory(id);
-    res.status(200).json({success: true, message: "Category berhasil dihapus"})
+    res
+      .status(200)
+      .json({ success: true, message: "Category berhasil dihapus" });
   } catch (error) {
     next(error);
   }
-}
+};
+
+export const deleteManyCategories = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Tidak ada ID category yang dipilih",
+      });
+    }
+
+    await categoryService.deleteManyCategories(ids);
+
+    return res.status(200).json({
+      success: true,
+      message: `${ids.length} category berhasil dihapus`,
+    });
+  } catch (error) {
+    next(error);
+    return;
+  }
+};
 
 export const exportCategories = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const categories = await categoryService.getAllCategoriesForExport();
@@ -111,7 +140,7 @@ export const exportCategories = async (
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="Data_Kategori_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`
+      `attachment; filename="Data_Kategori_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`,
     );
 
     res.status(200).send("\uFEFF" + csv);
