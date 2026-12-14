@@ -16,17 +16,15 @@ import {
   PROFILE_OPTIONS,
   SORT_OPTIONS,
 } from "@/constants/product-filters";
-import type {
-  ProductSort,
-  RoastProfile,
-} from "@/schemas/product.schema";
+import type { ProductSort, RoastProfile } from "@/schemas/product.schema";
 import { ProductGrid } from "../components/product/product-grid";
 import { useProductUI } from "@/hooks/use-product-ui";
 import { BulkDeleteDialog } from "../components/product/bulk-delete-dialog";
+import { ProductGridSkeleton } from "../components/product/product-grid-skeleton";
 
 export default function ProductsPage() {
   const ui = useProductUI();
-  
+
   const debouncedSearch = useDebounce(ui.search, 300);
 
   // ✅ 2. Fetch data API
@@ -41,7 +39,7 @@ export default function ProductsPage() {
   // ✅ 3. Derived selection (tetap di sini karena butuh 'products' dari API)
   const selectedIds = React.useMemo(
     () => ui.pickedIds.filter((id) => products.some((p) => p.id === id)),
-    [ui.pickedIds, products]
+    [ui.pickedIds, products],
   );
 
   // ✅ 4. Reset page saat filter berubah
@@ -81,7 +79,7 @@ export default function ProductsPage() {
         </div>
       </div>
 
-       {/* Floating Bulk Action Bar */}
+      {/* Floating Bulk Action Bar */}
       {selectedIds.length > 0 && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
           <span className="text-sm text-emerald-400 font-medium">
@@ -99,7 +97,7 @@ export default function ProductsPage() {
           </div>
         </div>
       )}
-      
+
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
@@ -150,11 +148,29 @@ export default function ProductsPage() {
           onPageChange={ui.setPage}
         />
       ) : (
-        <ProductGrid
-          products={products}
-          onEdit={ui.handleEdit}
-          onDelete={ui.handleDelete}
-        />
+        <>
+          {status.isLoading && <ProductGridSkeleton />}
+
+          {!status.isLoading && status.isError && error && (
+            <div className="flex h-32 items-center justify-center text-rose-400">
+              Gagal memuat produk: {error.message}
+            </div>
+          )}
+
+          {!status.isLoading && !status.isError && products.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-20 text-neutral-500">
+              Tidak ada produk ditemukan.
+            </div>
+          )}
+
+          {!status.isLoading && !status.isError && products.length > 0 && (
+            <ProductGrid
+              products={products}
+              onEdit={ui.handleEdit}
+              onDelete={ui.handleDelete}
+            />
+          )}
+        </>
       )}
 
       {/* Dialogs */}
