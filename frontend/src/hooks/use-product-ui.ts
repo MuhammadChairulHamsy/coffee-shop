@@ -12,29 +12,31 @@ import { productService } from "@/services/product.service";
 import { downloadBlob, getTodayDateString } from "@/utils/download";
 
 export function useProductUI() {
-  /* ---------- Filter State ---------- */
   const [search, setSearch] = React.useState("");
   const [profile, setProfile] = React.useState<RoastProfile>("semua-sangrai");
   const [sort, setSort] = React.useState<ProductSort>("terbaru");
   const [view, setView] = React.useState<ViewMode>("grid");
   const [page, setPage] = React.useState(1);
 
-  /* ---------- Export State ---------- */
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
   const [isExporting, setIsExporting] = React.useState(false);
 
-  /* ---------- Selection State ---------- */
   const [pickedIds, setPickedIds] = React.useState<number[]>([]);
 
-  /* ---------- Dialog State ---------- */
   const [formOpen, setFormOpen] = React.useState(false);
-  const [editingProduct, setEditingProduct] = React.useState<Product | null>(null);
+  const [editingProduct, setEditingProduct] = React.useState<Product | null>(
+    null,
+  );
   const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [deletingProduct, setDeletingProduct] = React.useState<Product | null>(null);
+  const [deletingProduct, setDeletingProduct] = React.useState<Product | null>(
+    null,
+  );
 
-  /* ---------- Handlers: Selection ---------- */
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
     setPickedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
+      checked ? [...prev, id] : prev.filter((x) => x !== id),
     );
   }, []);
 
@@ -42,10 +44,32 @@ export function useProductUI() {
     (products: Product[], checked: boolean) => {
       setPickedIds(checked ? products.map((p) => p.id) : []);
     },
-    []
+    [],
   );
 
-  /* ---------- Handlers: Dialogs ---------- */
+  const handleBulkDeleteClick = () => {
+    setIsBulkDeleteOpen(true);
+  };
+
+  const executeBulkDelete = async (refetch: () => void) => {
+    try {
+      setIsDeleting(true);
+
+      await productService.deleteMany(pickedIds);
+
+      toast.success(`${pickedIds.length} product  berhasil dihapus`);
+
+      setPickedIds([]);
+      setIsBulkDeleteOpen(false);
+      refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal menghapus product");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const handleCreate = React.useCallback(() => {
     setEditingProduct(null);
     setFormOpen(true);
@@ -61,13 +85,12 @@ export function useProductUI() {
     setDeleteOpen(true);
   }, []);
 
-  /* ---------- Handler: Export CSV ---------- */
   const handleExport = async () => {
     try {
       setIsExporting(true);
       const blob = await productService.exportProducts();
       const filename = `Data_Produk_Coffeo_${getTodayDateString()}.csv`;
-      
+
       downloadBlob(blob, filename);
       toast.success("Data produk berhasil diekspor");
     } catch (error) {
@@ -79,20 +102,34 @@ export function useProductUI() {
   };
 
   return {
-    search, setSearch,
-    profile, setProfile,
-    sort, setSort,
-    view, setView,
-    page, setPage,
-    
+    search,
+    setSearch,
+    profile,
+    setProfile,
+    sort,
+    setSort,
+    view,
+    setView,
+    page,
+    setPage,
+
     isExporting,
-    
-    pickedIds, setPickedIds,
-    
-    formOpen, setFormOpen,
-    editingProduct, setEditingProduct,
-    deleteOpen, setDeleteOpen,
-    deletingProduct, setDeletingProduct,
+
+    pickedIds,
+    setPickedIds,
+
+    formOpen,
+    setFormOpen,
+    editingProduct,
+    setEditingProduct,
+    deleteOpen,
+    setDeleteOpen,
+    deletingProduct,
+    setDeletingProduct,
+
+    isBulkDeleteOpen,
+    setIsBulkDeleteOpen,
+    isDeleting,
 
     handleSelectOne,
     handleSelectAll,
@@ -100,5 +137,7 @@ export function useProductUI() {
     handleEdit,
     handleDelete,
     handleExport,
+    handleBulkDeleteClick,
+    executeBulkDelete,
   };
 }

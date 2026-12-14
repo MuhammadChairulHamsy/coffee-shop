@@ -60,7 +60,6 @@ export const getAllProducts = async (params: ListProductsQuery) => {
   };
 };
 
-
 export const getProductById = async (id: number) => {
   const product = await prisma.products.findUnique({ where: { id } });
   if (!product) throw new NotFoundError("Produk tidak ditemukan");
@@ -95,6 +94,7 @@ export const createProduct = async (body: CreateProductBody) => {
       imageUrl: body.imageUrl || null,
       is_special: body.is_special ?? false,
     },
+    include: { category: true },
   });
 };
 
@@ -114,6 +114,7 @@ export const updateProduct = async (id: number, body: UpdateProductBody) => {
       ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl || null }),
       ...(body.is_special !== undefined && { is_special: body.is_special }),
     },
+    include: { category: true },
   });
 };
 
@@ -121,6 +122,14 @@ export const deleteProduct = async (id: number) => {
   await getProductById(id);
 
   return prisma.products.delete({ where: { id } });
+};
+
+export const deleteManyProducts = async (ids: number[]) => {
+  return prisma.products.deleteMany({
+    where: {
+      id: { in: ids },
+    },
+  });
 };
 
 export const getAllProductsForExport = async () => {
@@ -133,7 +142,7 @@ export const getAllProductsForExport = async () => {
     },
   });
 
-   return products.map((p) => ({
+  return products.map((p) => ({
     id: p.id,
     name: p.name,
     description: p.description || "-",
@@ -172,4 +181,3 @@ export const toggleProductLike = async (id: number) => {
     });
   });
 };
-

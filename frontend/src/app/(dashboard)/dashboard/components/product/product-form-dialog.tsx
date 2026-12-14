@@ -17,10 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import {
-  useCreateProduct,
-  useUpdateProduct,
-} from "@/hooks/use-products";
+import { useCreateProduct, useUpdateProduct } from "@/hooks/use-products";
 import { useCategories } from "@/hooks/use-categories";
 import { toApiError } from "@/lib/api-error";
 import {
@@ -170,9 +167,10 @@ export function ProductFormDialog({
                 </FieldLabel>
                 <Select
                   value={
-                    form.watch("categoryId") !== undefined
+                    form.watch("categoryId") !== undefined &&
+                    form.watch("categoryId") !== null
                       ? String(form.watch("categoryId"))
-                      : undefined
+                      : ""
                   }
                   onValueChange={(value) => {
                     form.setValue("categoryId", Number(value), {
@@ -184,7 +182,16 @@ export function ProductFormDialog({
                   <SelectTrigger
                     aria-invalid={!!form.formState.errors.categoryId}
                   >
-                    <SelectValue placeholder="Pilih kategori..." />
+                    <SelectValue placeholder="Pilih kategori...">
+                      {(value) => {
+                        const selectedCategory = categories.find(
+                          (cat) => String(cat.id) === String(value),
+                        );
+                        return selectedCategory
+                          ? selectedCategory.name
+                          : "Pilih kategori...";
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((cat) => (

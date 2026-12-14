@@ -5,20 +5,15 @@ import { downloadBlob, getTodayDateString } from "@/utils/download";
 import { toast } from "sonner";
 
 export function useCategorieUI() {
-  /* ---------- Filter State ---------- */
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
   const [sort, setSort] = React.useState<CategorySort>("all");
 
-  const [formOpen, setFormOpen] = React.useState(false);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-
-  /* ---------- Export State ---------- */
   const [isExporting, setIsExporting] = React.useState(false);
-
-  /* ---------- Selection State ---------- */
+  
   const [pickedIds, setPickedIds] = React.useState<number[]>([]);
-
+  
+  const [formOpen, setFormOpen] = React.useState(false);
   const [editingCategory, setEditingCategory] =
     React.useState<CategoryStats | null>(null);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -28,7 +23,6 @@ export function useCategorieUI() {
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
-  /* ---------- Handlers ---------- */
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
     setPickedIds((prev) =>
       checked ? [...prev, id] : prev.filter((x) => x !== id),

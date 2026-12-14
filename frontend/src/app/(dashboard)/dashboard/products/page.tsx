@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, PlusIcon } from "lucide-react";
+import { Download, Loader2, PlusIcon, Trash2 } from "lucide-react";
 import { SearchBar } from "@//app/(dashboard)/dashboard/components/search-bar";
 import { FilterSelect } from "@/app/(dashboard)/dashboard/components/filter-select";
 import { ViewToggle } from "@/app/(dashboard)/dashboard/components/view-toggle";
@@ -22,6 +22,7 @@ import type {
 } from "@/schemas/product.schema";
 import { ProductGrid } from "../components/product/product-grid";
 import { useProductUI } from "@/hooks/use-product-ui";
+import { BulkDeleteDialog } from "../components/product/bulk-delete-dialog";
 
 export default function ProductsPage() {
   const ui = useProductUI();
@@ -79,6 +80,26 @@ export default function ProductsPage() {
           </Button>
         </div>
       </div>
+
+       {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {selectedIds.length} product dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+      
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
@@ -149,6 +170,14 @@ export default function ProductsPage() {
           ui.setDeleteOpen(open);
           if (!open) ui.setDeletingProduct(null);
         }}
+      />
+
+      <BulkDeleteDialog
+        open={ui.isBulkDeleteOpen}
+        onOpenChange={ui.setIsBulkDeleteOpen}
+        count={selectedIds.length}
+        onConfirm={() => ui.executeBulkDelete(refetch)}
+        isPending={ui.isDeleting}
       />
     </div>
   );

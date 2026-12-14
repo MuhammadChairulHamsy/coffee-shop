@@ -91,7 +91,7 @@ export default function UsersPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full max-w-md flex-1">
           <SearchBar
             value={ui.search}

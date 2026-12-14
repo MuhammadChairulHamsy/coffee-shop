@@ -6,6 +6,7 @@ import {
   getProductById,
   updateProduct,
   deleteProduct,
+  deleteManyProducts,
   createProduct,
   toggleLike,
   exportProducts,
@@ -20,9 +21,12 @@ import {
   updateProductBodySchema,
 } from "../schemas/product.schema.js";
 
+
 const router: IRouter = Router();
 
 router.get("/export", requireAuth, exportProducts);
+
+router.delete("/bulk", requireAuth, deleteManyProducts);
 
 router.get("/", validate({ query: listProductsQuerySchema }), getAllProducts);
 router.get("/latest", getLatestProducts);
