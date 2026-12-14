@@ -1,29 +1,70 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 import { Button } from "../ui/button";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart, Loader2, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types";
 import { formatDolar } from "@/utils/format-dolar";
+import { toggleProductLike } from "@/actions/toggleProductLike";
+import { toast } from "sonner";
+
 
 const LatestProductsClient = ({ products }: { products: Product[] }) => {
-  
-  // Fungsi ini WAJIB ada agar onClick tombol Heart tidak error
+  const [localProducts, setLocalProducts] = React.useState(products);
+  const [loadingId, setLoadingId] = React.useState<number | null>(null);
+
+   React.useEffect(() => {
+    setLocalProducts(products);
+  }, [products]);
+
   const handleLikeClick = async (id: number, currentStatus: boolean) => {
-    // TODO: Hubungkan dengan endpoint PATCH /api/products/:id/like yang kamu buat sebelumnya
-    console.log(`Mengubah status like untuk produk ${id}`);
+    try {
+      setLoadingId(id);
+
+      // ✅ 2. OPTIMISTIC UPDATE: Ubah ikon hati di layar SEKARANG JUGA
+      setLocalProducts((prev) =>
+        prev.map((p) =>
+          p.id === id ? { ...p, is_liked: !currentStatus } : p
+        )
+      );
+
+      // 3. Tembak Server Action ke Backend
+      const result = await toggleProductLike(id, currentStatus);
+
+      if (!result.success) {
+        // ❌ Jika gagal, kembalikan ikon ke keadaan semula
+        setLocalProducts((prev) =>
+          prev.map((p) =>
+            p.id === id ? { ...p, is_liked: currentStatus } : p
+          )
+        );
+        toast.error(result.error);
+      } else {
+        toast.success(currentStatus ? "Dihapus dari favorit" : "Ditambahkan ke favorit");
+      }
+    } catch (error) {
+      // ❌ Rollback jika ada error jaringan
+      setLocalProducts((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, is_liked: currentStatus } : p))
+      );
+      toast.error("Terjadi kesalahan");
+    } finally {
+      setLoadingId(null);
+    }
   };
+
 
   return (
     <>
-      {products.length === 0 ? (
+      {localProducts.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
           <ShoppingBag className="w-12 h-12 mb-4 opacity-20" />
           <p className="text-lg font-medium">Tidak ada produk terbaru.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 justify-items-center">
-          {products.map((product) => (
+          {localProducts.map((product) => (
             <div
               key={product.id}
               className="group bg-background text-card-foreground border border-border/40 rounded-3xl p-5 w-full max-w-[320px] flex flex-col hover:shadow-xl hover:border-primary/30 transition-all duration-300"
@@ -74,16 +115,20 @@ const LatestProductsClient = ({ products }: { products: Product[] }) => {
                       ? "border-destructive bg-destructive/10"
                       : "hover:bg-muted"
                   }`}
-                  aria-label={product.is_liked ? "Unlike" : "Like"}
                   onClick={() => handleLikeClick(product.id, product.is_liked)}
+                  disabled={loadingId === product.id}
                 >
-                  <Heart
-                    className={`w-5 h-5 transition-transform active:scale-125 duration-200 ${
-                      product.is_liked
-                        ? "fill-destructive text-destructive"
-                        : "text-muted-foreground"
-                    }`}
-                  />
+                  {loadingId === product.id ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                  ) : (
+                    <Heart
+                      className={`w-5 h-5 transition-transform active:scale-125 duration-200 ${
+                        product.is_liked
+                          ? "fill-destructive text-destructive"
+                          : "text-muted-foreground"
+                      }`}
+                    />
+                  )}
                 </Button>
               </div>
             </div>
