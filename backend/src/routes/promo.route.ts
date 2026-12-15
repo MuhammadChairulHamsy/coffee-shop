@@ -9,6 +9,7 @@ import {
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
 import {
+  listPromosQuerySchema,
   createPromoBodySchema,
   updatePromoBodySchema,
   promoIdParamSchema,
@@ -17,7 +18,12 @@ import {
 const router: IRouter = Router();
 
 router.get("/stats", requireAuth, getPromoStats);
-router.get("/", requireAuth, getPromos);
+router.get(
+  "/",
+  requireAuth,
+  validate({ query: listPromosQuerySchema }),
+  getPromos,
+);
 router.post("/", requireAuth, validate({ body: createPromoBodySchema }), createPromo);
 router.patch(
   "/:id",

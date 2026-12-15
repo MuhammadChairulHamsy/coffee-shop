@@ -1,14 +1,46 @@
 import { prisma } from "../lib/prisma.js";
 import { NotFoundError } from "../lib/errors.js";
 import type {
+  ListPromosQuery,
   CreatePromoBody,
   UpdatePromoBody,
 } from "../schemas/promo.schema.js";
 
-export const getAllPromos = async () => {
-  return prisma.promo.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+export const getAllPromos = async (params: ListPromosQuery) => {
+  const { page, limit, search, status } = params;
+  const skip = (page - 1) * limit;
+
+  const where = {
+    ...(search && {
+      OR: [
+        { code: { contains: search, mode: "insensitive" as const } },
+        { name: { contains: search, mode: "insensitive" as const } },
+      ],
+    }),
+    ...(status !== "all" && {
+      isActive: status === "active",
+    }),
+  };
+
+  const [data, total] = await prisma.$transaction([
+    prisma.promo.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+    }),
+    prisma.promo.count({ where }),
+  ]);
+
+  return {
+    data,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 };
 
 export const getPromoStats = async () => {

@@ -1,10 +1,11 @@
 import { apiClient } from "@/utils/api";
 import { 
   CategoryFormValues, 
+  ListCategoriesQuery, 
   PaginatedCategories, 
   paginatedCategoriesSchema 
 } from "@/schemas/category.schema";
-import type { ListCategoriesQuery } from "@/types/category";
+
 
 // (Pindahkan helper parseOrThrow ke file utils jika belum, atau copy di sini)
 const parseOrThrow = <T>(schema: any, data: unknown): T => {

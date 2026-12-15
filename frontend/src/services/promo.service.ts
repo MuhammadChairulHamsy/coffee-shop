@@ -1,10 +1,16 @@
-import { Promo, promoSchema, PromoStats, promoStatsSchema } from "@/schemas/promo.schema";
+import {
+  ListPromosQuery,
+  PaginatedPromos,
+  paginatedPromosSchema,
+  PromoStats,
+  promoStatsSchema,
+} from "@/schemas/promo.schema";
 import { apiClient } from "@/utils/api";
 
 export const promoService = {
-  getAll: async (): Promise<Promo[]> => {
-    const { data } = await apiClient.get("/promos");
-   return promoSchema.array().parse(data.data);
+  getAll: async (params?: ListPromosQuery): Promise<PaginatedPromos> => {
+   const { data } = await apiClient.get("/promos", { params });
+    return paginatedPromosSchema.parse(data);
   },
   getStats: async (): Promise<PromoStats> => {
     const { data } = await apiClient.get("/promos/stats");

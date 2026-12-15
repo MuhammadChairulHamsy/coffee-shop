@@ -8,17 +8,17 @@ import {
 } from "@tanstack/react-query";
 import { categoryService } from "@/services/category.service";
 import { toApiError } from "@/lib/api-error";
-import type { CategoryFormValues, ListCategoriessQuery, } from "@/schemas/category.schema";
+import type { CategoryFormValues, ListCategoriesQuery, } from "@/schemas/category.schema";
 
 /* ---------- Query Keys ---------- */
 export const categoryKeys = {
   all: ["categories"] as const,
-  list: (params?: ListCategoriessQuery) =>
+  list: (params?: ListCategoriesQuery) =>
     [...categoryKeys.all, "list", params ?? {}] as const,
 };
 
 /* ---------- Queries ---------- */
-export function useCategories(params?: ListCategoriessQuery) {
+export function useCategories(params?: ListCategoriesQuery) {
   const query = useQuery({
     queryKey: categoryKeys.list(params),
     queryFn: () => categoryService.getAll(params),

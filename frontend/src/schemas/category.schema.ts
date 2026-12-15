@@ -16,7 +16,7 @@ export const ListCategoriesQuerySchema = z.object({
   sort: categorySortEnum.optional().default("all"),
 })
 
-export type ListCategoriessQuery = z.infer<typeof ListCategoriesQuerySchema>;
+export type ListCategoriesQuery = z.infer<typeof ListCategoriesQuerySchema>;
 
 export const categoryStatsSchema = z.object({
   id: z.number(),

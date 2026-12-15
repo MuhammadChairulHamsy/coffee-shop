@@ -49,3 +49,15 @@ export const listPromosQuerySchema = z.object({
 });
 
 export type ListPromosQuery = z.infer<typeof listPromosQuerySchema>;
+
+export const paginatedPromosSchema = z.object({
+  data: z.array(promoSchema),
+  meta: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
+export type PaginatedPromos = z.infer<typeof paginatedPromosSchema>;
