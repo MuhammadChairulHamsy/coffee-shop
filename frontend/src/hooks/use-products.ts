@@ -14,7 +14,8 @@ import type {
 } from "@/schemas/product.schema";
 import { productService } from "@/services/product.service";
 import { toApiError } from "@/lib/api-error";
-import { ListCategoriesQuery } from "@/types/category";
+import { ListCategoriessQuery } from "@/schemas/category.schema";
+
 
 /* ---------- Query Keys ---------- */
 
@@ -25,7 +26,7 @@ export const productKeys = {
   detail: (id: number) => [...productKeys.all, "detail", id] as const,
   latest: () => [...productKeys.all, "latest"] as const,
   special: () => [...productKeys.all, "special"] as const,
-  categories: (params?: ListCategoriesQuery) =>
+  categories: (params?: ListCategoriessQuery) =>
     [...productKeys.all, "categories", params] as const,
 };
 

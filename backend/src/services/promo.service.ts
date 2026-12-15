@@ -1,0 +1,64 @@
+import { prisma } from "../lib/prisma.js";
+import { NotFoundError } from "../lib/errors.js";
+import type {
+  CreatePromoBody,
+  UpdatePromoBody,
+} from "../schemas/promo.schema.js";
+
+export const getAllPromos = async () => {
+  return prisma.promo.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+export const getPromoStats = async () => {
+  const [activePromos, totalUsage, totalDiscount] = await prisma.$transaction([
+    prisma.promo.count({ where: { isActive: true } }),
+    prisma.promo.aggregate({ _sum: { usedCount: true } }),
+    // Perhitungan diskon bisa lebih kompleks, ini estimasi sederhana
+    prisma.promo.aggregate({ _sum: { value: true } }),
+  ]);
+  return {
+    activePromos,
+    totalUsage: totalUsage._sum.usedCount || 0,
+    totalDiscount: totalDiscount._sum.value || 0,
+  };
+};
+
+export const createPromo = async (body: CreatePromoBody) => {
+  return prisma.promo.create({
+    data: {
+      ...body,
+      startDate: new Date(body.startDate),
+      endDate: new Date(body.endDate),
+    },
+  });
+};
+
+export const updatePromo = async (id: number, body: UpdatePromoBody) => {
+  const existing = await prisma.promo.findUnique({ where: { id } });
+  if (!existing) throw new NotFoundError("Promo tidak ditemukan");
+
+  return prisma.promo.update({
+    where: { id },
+    data: {
+      ...(body.code && { code: body.code }),
+      ...(body.name && { name: body.name }),
+      ...(body.type !== undefined && { type: body.type }),
+      ...(body.value !== undefined && { value: body.value }),
+      ...(body.minSpend !== undefined && { minSpend: body.minSpend }),
+      ...(body.usageLimit !== undefined && { usageLimit: body.usageLimit }),
+      ...(body.startDate !== undefined && {
+        startDate: new Date(body.startDate),
+      }),
+      ...(body.endDate !== undefined && { endDate: new Date(body.endDate) }),
+      ...(body.isActive !== undefined && { isActive: body.isActive }),
+    },
+  });
+};
+
+export const deletePromo = async (id: number) => {
+  const existing = await prisma.promo.findUnique({ where: { id } });
+  if (!existing) throw new NotFoundError("Promo tidak ditemukan");
+  return prisma.promo.delete({ where: { id } });
+};

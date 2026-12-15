@@ -11,27 +11,28 @@ const Hero = () => {
   return (
     <section className="container mx-auto min-h-[90vh] flex items-center lg:mt-0 overflow-hidden px-4 md:px-10">
       <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-12 lg:gap-8 xl:gap-16">
-        
         {/* --- BAGIAN TEKS --- */}
         <div className="flex w-full lg:w-[55%] xl:w-[60%] flex-col space-y-5 lg:space-y-6 mt-10 lg:mt-0 z-10">
           <h1 className="text-primary font-playfair font-extrabold text-6xl lg:text-7xl xl:text-8xl leading-[0.9] tracking-tight">
             COFFESY
           </h1>
-          
+
           <h2 className="text-foreground font-inter text-3xl lg:text-4xl xl:text-5xl font-bold">
             An online coffee store
           </h2>
-          
+
           <p className="max-w-3xl text-muted-foreground font-inter font-medium text-base lg:text-lg xl:text-xl tracking-tight leading-relaxed">
-            Straight to your doorstep. We don&apos;t roast our beans until we have
-            your order. Every order is roasted and shipped the same day.
+            Straight to your doorstep. We don&apos;t roast our beans until we
+            have your order. Every order is roasted and shipped the same day.
           </p>
-          
+
           {/* Tombol diperbesar agar seimbang dengan teks raksasa */}
           <div className="flex  flex-wrap gap-4 pt-2">
-            <Button className="bg-primary text-primary-foreground font-semibold rounded-2xl py-6 px-5 text-lg cursor-pointer hover:bg-primary/90 transition-colors duration-500 ease-out">
-              Explore our Products
-            </Button>
+            <Link href="/product">
+              <Button className="bg-primary text-primary-foreground font-semibold rounded-2xl py-6 px-5 text-lg cursor-pointer hover:bg-primary/90 transition-colors duration-500 ease-out">
+                Explore our Products
+              </Button>
+            </Link>
             {!isLoggedIn && !isLoading && (
               <Link href="/login">
                 <Button
@@ -43,20 +44,24 @@ const Hero = () => {
               </Link>
             )}
           </div>
-          
+
           <div className="flex gap-12 pt-4">
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-sm lg:text-base uppercase tracking-wider">
                 Our products
               </span>
-              <span className="text-foreground font-extrabold text-2xl lg:text-2xl">+1000</span>
+              <span className="text-foreground font-extrabold text-2xl lg:text-2xl">
+                +1000
+              </span>
             </div>
             <div className="border-l-2 border-border/50"></div>
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-sm lg:text-base uppercase tracking-wider">
                 Total sales
               </span>
-              <span className="text-foreground font-extrabold text-2xl lg:text-2xl">+340k</span>
+              <span className="text-foreground font-extrabold text-2xl lg:text-2xl">
+                +340k
+              </span>
             </div>
           </div>
         </div>
@@ -65,7 +70,6 @@ const Hero = () => {
         <div className="w-full lg:w-[45%] xl:w-[40%] flex justify-center lg:justify-end">
           {/* Wrapper gambar didorong hingga 800px di layar lebar */}
           <div className="relative w-[90%] sm:w-[80%] lg:w-full max-w-96 lg:max-w-2xl xl:max-w-4xl aspect-square flex items-center justify-center group shrink-0">
-            
             {/* Background Blobmaker SVG */}
             <div className="absolute inset-0 z-0 flex items-center justify-center">
               <svg
@@ -94,7 +98,6 @@ const Hero = () => {
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );

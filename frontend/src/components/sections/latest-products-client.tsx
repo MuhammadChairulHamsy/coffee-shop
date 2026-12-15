@@ -22,18 +22,15 @@ const LatestProductsClient = ({ products }: { products: Product[] }) => {
     try {
       setLoadingId(id);
 
-      // ✅ 2. OPTIMISTIC UPDATE: Ubah ikon hati di layar SEKARANG JUGA
       setLocalProducts((prev) =>
         prev.map((p) =>
           p.id === id ? { ...p, is_liked: !currentStatus } : p
         )
       );
 
-      // 3. Tembak Server Action ke Backend
       const result = await toggleProductLike(id, currentStatus);
 
       if (!result.success) {
-        // ❌ Jika gagal, kembalikan ikon ke keadaan semula
         setLocalProducts((prev) =>
           prev.map((p) =>
             p.id === id ? { ...p, is_liked: currentStatus } : p
@@ -44,7 +41,6 @@ const LatestProductsClient = ({ products }: { products: Product[] }) => {
         toast.success(currentStatus ? "Dihapus dari favorit" : "Ditambahkan ke favorit");
       }
     } catch (error) {
-      // ❌ Rollback jika ada error jaringan
       setLocalProducts((prev) =>
         prev.map((p) => (p.id === id ? { ...p, is_liked: currentStatus } : p))
       );

@@ -2,13 +2,6 @@ import { ApiError } from "@/lib/api-error";
 import type { CategoryStats } from "@/schemas/category.schema";
 export type { CategoryStats, ApiError };
 
-export type ListCategoriesQuery = {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sort?: string;
-};
-
 export type CategoryStatCardsProps  = {
   categories: CategoryStats[];
   isLoading?: boolean;

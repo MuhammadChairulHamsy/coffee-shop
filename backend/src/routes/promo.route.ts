@@ -1,0 +1,35 @@
+import { Router, type IRouter } from "express";
+import {
+  getPromos,
+  getPromoStats,
+  createPromo,
+  updatePromo,
+  deletePromo,
+} from "../controllers/promo.controller.js";
+import { requireAuth } from "../middlewares/require-auth.js";
+import { validate } from "../middlewares/validate.js";
+import {
+  createPromoBodySchema,
+  updatePromoBodySchema,
+  promoIdParamSchema,
+} from "../schemas/promo.schema.js";
+
+const router: IRouter = Router();
+
+router.get("/stats", requireAuth, getPromoStats);
+router.get("/", requireAuth, getPromos);
+router.post("/", requireAuth, validate({ body: createPromoBodySchema }), createPromo);
+router.patch(
+  "/:id",
+  requireAuth,
+  validate({ params: promoIdParamSchema, body: updatePromoBodySchema }),
+  updatePromo,
+);
+router.delete(
+  "/:id",
+  requireAuth,
+  validate({ params: promoIdParamSchema }),
+  deletePromo,
+);
+
+export { router as promoRouter };

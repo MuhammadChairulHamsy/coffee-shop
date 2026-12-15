@@ -99,3 +99,22 @@ model Products {
   @@index([is_special])
   @@index([createdAt])
 }
+
+model Promo {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique 
+  name         String
+  type         String   
+  value        Int     
+  minSpend     Int      @default(0)
+  usageLimit   Int      @default(0)
+  usedCount    Int      @default(0)
+  startDate    DateTime
+  endDate      DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([code])
+  @@index([isActive])
+}

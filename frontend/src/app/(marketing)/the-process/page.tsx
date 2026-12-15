@@ -230,7 +230,7 @@ export default function TheProcessPage() {
               </button>
             </div>
           </div>
-          
+
           {/* Cards Grid */}
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
             {SPECTRUM_DATA.map((roast) => (
@@ -336,10 +336,15 @@ export default function TheProcessPage() {
 
             {/* Tombol */}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button className="group cursor-pointer rounded-full bg-[#2B140C] px-6 py-5 text-sm font-semibold text-white hover:bg-[#3d1c11]">
-                Explore our products
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
+              <Link href="/product">
+                <Button
+                  size="lg"
+                  className="rounded-full mx-3 lg:mx-0 px-3 lg:px-8 font-semibold cursor-pointer"
+                >
+                  Explore our products
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link>
               <Button
                 variant="outline"
                 className="cursor-pointer rounded-full border-none bg-white px-6 py-5 text-sm font-semibold text-foreground shadow-sm hover:bg-neutral-50 dark:bg-neutral-800 dark:hover:bg-neutral-700"

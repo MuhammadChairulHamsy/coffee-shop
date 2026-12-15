@@ -3,7 +3,6 @@ import "./lib/env.js";
 import express, { type Express } from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
-import { router as productRouter } from "./routes/product.route.js";
 import { auth } from "./lib/auth.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { apiLimiter } from "./middlewares/rate-limit.js";
@@ -12,8 +11,10 @@ import { logger } from "./lib/logger.js";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
 import { env } from "./lib/env.js";
-import { categoryRouter } from "./routes/category.route.js";
 import { userRouter } from "./routes/user.route.js";
+import { router as productRouter } from "./routes/product.route.js";
+import { categoryRouter } from "./routes/category.route.js";
+import { promoRouter } from "./routes/promo.route.js";
 
 const app: Express = express();
 
@@ -42,6 +43,7 @@ app.get("/", (_req, res) => {
 app.use("/api/users", userRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
+app.use("/api/promos", promoRouter);
 
 // 4. Error handler PALING AKHIR
 app.use(errorHandler);

@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+export const categorySortEnum = z.enum([
+  "all",
+  "most-products",
+  "least-products",
+  "name-asc",
+]);
+
+export type CategorySort = z.infer<typeof categorySortEnum>;
+
+export const ListCategoriesQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  search: z.string().trim().optional(),
+  sort: categorySortEnum.optional().default("all"),
+})
+
+export type ListCategoriessQuery = z.infer<typeof ListCategoriesQuerySchema>;
+
 export const categoryStatsSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -11,15 +29,6 @@ export const categoryStatsSchema = z.object({
 });
 
 export type CategoryStats = z.infer<typeof categoryStatsSchema>;
-
-export const categorySortEnum = z.enum([
-  "all",
-  "most-products",
-  "least-products",
-  "name-asc",
-]);
-
-export type CategorySort = z.infer<typeof categorySortEnum>;
 
 export const paginatedCategoriesSchema = z.object({
   data: z.array(categoryStatsSchema),
