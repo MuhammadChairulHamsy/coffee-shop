@@ -7,7 +7,7 @@ import type {
 } from "../schemas/promo.schema.js";
 
 export const getAllPromos = async (params: ListPromosQuery) => {
-  const { page, limit, search, status } = params;
+  const { page, limit, search, status, type } = params;
   const skip = (page - 1) * limit;
 
   const where = {
@@ -20,6 +20,7 @@ export const getAllPromos = async (params: ListPromosQuery) => {
     ...(status !== "all" && {
       isActive: status === "active",
     }),
+     ...(type && type !== "all" && { type }),
   };
 
   const [data, total] = await prisma.$transaction([

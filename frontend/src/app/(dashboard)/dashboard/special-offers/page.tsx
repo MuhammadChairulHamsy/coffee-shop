@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, LayoutGrid, List, Download } from "lucide-react";
+import { Plus, LayoutGrid, List, Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -9,9 +9,16 @@ import { SearchBar } from "../components/search-bar";
 import { usePromoUI } from "@/hooks/use-promo-ui";
 import { PromoTable } from "../components/promos/promo-table";
 import { PromoStatCards } from "../components/promos/promo-stat-cards";
+import { FilterSelect } from "../components/filter-select";
+import {
+  PROMO_STATUS_OPTIONS,
+  PROMO_TYPE_OPTIONS,
+  PromoTypeFilter,
+} from "@/constants/promo-filters";
+import { PromoStatus } from "@/schemas/promo.schema";
 
 export default function SpecialOffersPage() {
-  const { stats, isLoading: isLoadingStats, } = usePromoStats();
+  const { stats, isLoading: isLoadingStats } = usePromoStats();
   const ui = usePromoUI();
 
   const debouncedSearch = useDebounce(ui.search, 300);
@@ -21,7 +28,7 @@ export default function SpecialOffersPage() {
     page: ui.page,
     limit: 10,
     search: debouncedSearch || undefined,
-    status: ui.statusFilter === "all" ? undefined : ui.statusFilter,
+    status: ui.statusFilter,
   });
 
   React.useEffect(() => {
@@ -56,10 +63,7 @@ export default function SpecialOffersPage() {
         </div>
       </div>
 
-      <PromoStatCards
-        stats={stats}
-        isLoading={isLoadingStats}
-      />
+      <PromoStatCards stats={stats} isLoading={isLoadingStats} />
 
       {/* Filter Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -71,13 +75,26 @@ export default function SpecialOffersPage() {
           />
         </div>
 
-        <div className="flex items-center rounded-lg border border-neutral-800 bg-[#1A1A1A] p-1">
-          <button className="rounded p-1.5 text-neutral-400 hover:text-white">
-            <List className="h-4 w-4" />
-          </button>
-          <button className="rounded bg-neutral-800 p-1.5 text-white">
-            <LayoutGrid className="h-4 w-4" />
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterSelect<PromoStatus | "all">
+            value={ui.statusFilter}
+            onValueChange={ui.setStatusFilter}
+            options={PROMO_STATUS_OPTIONS}
+          />
+          <FilterSelect<PromoTypeFilter>
+            value={ui.typeFilter}
+            onValueChange={ui.setTypeFilter}
+            options={PROMO_TYPE_OPTIONS}
+          />
+
+          <div>
+            <button className="rounded p-1.5 text-neutral-400 hover:text-white">
+              <List className="h-4 w-4" />
+            </button>
+            <button className="rounded bg-neutral-800 p-1.5 text-white">
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
 

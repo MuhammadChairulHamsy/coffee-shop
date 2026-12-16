@@ -6,7 +6,8 @@ export const listPromosQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().optional(),
-  status: promoStatusEnum.optional().default("all"),
+  status: promoStatusEnum.optional().optional(),
+  type: z.enum(["all", "PERCENTAGE", "FIXED"]).optional(),
 });
 
 export type ListPromosQuery = z.infer<typeof listPromosQuerySchema>;
