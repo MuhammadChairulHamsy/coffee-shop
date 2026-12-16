@@ -34,13 +34,13 @@ export function PromoStatCards({
   }
 
   // 3. Empty State
-  if (!stats || stats.totalUsage === 0) {
-    return (
-      <div className="flex h-32 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/50 text-sm text-neutral-500">
-        Belum ada data promo untuk diringkas.
-      </div>
-    );
-  }
+ if (!stats || (stats.activePromos === 0 && stats.totalUsage === 0)) {
+  return (
+    <div className="flex h-32 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/50 text-sm text-neutral-500">
+      Belum ada data promo untuk diringkas.
+    </div>
+  );
+}
 
   // 4. Data State
   return (
