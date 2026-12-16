@@ -1,6 +1,19 @@
 import type { Promo } from "@/schemas/promo.schema";
 import { ApiError } from "@/lib/api-error";
 
+
+export type PromoStatCardsProps = {
+  stats?: {
+    activePromos: number;
+    totalUsage: number;
+    totalDiscount: number;
+  };
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+};
+
+
 export type PromoTableProps = {
   promos: Promo[];
   meta?: { totalPages: number; total: number };

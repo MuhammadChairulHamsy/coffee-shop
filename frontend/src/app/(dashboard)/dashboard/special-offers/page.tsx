@@ -3,26 +3,17 @@
 import * as React from "react";
 import {
   Plus,
-  Search,
-  MoreVertical,
-  Pencil,
   LayoutGrid,
   List,
   Download,
-  Ticket,
-  TrendingUp,
-  Tag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatIDR } from "@/utils/format";
-import type { Promo } from "@/schemas/promo.schema";
 import { SearchBar } from "../components/search-bar";
 import { usePromoUI } from "@/hooks/use-promo-ui";
 import { PromoTable } from "../components/promos/promo-table";
+import { PromoStatCards } from "../components/promos/promo-stat-cards";
 
 export default function SpecialOffersPage() {
   const { stats, isLoading: isLoadingStats } = usePromoStats();
@@ -70,7 +61,7 @@ export default function SpecialOffersPage() {
         </div>
       </div>
 
-      <StatCards stats={stats} isLoading={isLoadingStats} />
+      <PromoStatCards stats={stats} isLoading={isLoadingStats} />
 
       {/* Filter Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -116,76 +107,6 @@ export default function SpecialOffersPage() {
       />
      
     
-    </div>
-  );
-}
-
-function StatCards({ stats, isLoading }: { stats: any; isLoading: boolean }) {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {/* Promo Aktif */}
-      <div className="rounded-2xl border border-neutral-800 bg-[#141414] p-5">
-        <div className="flex items-center justify-between text-xs text-neutral-400">
-          <span>PROMO AKTIF SAAT INI</span>
-          <Tag className="h-4 w-4 text-emerald-500" />
-        </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-24 animate-pulse bg-neutral-800" />
-          ) : (
-            <>
-              <h3 className="text-2xl font-bold text-white">
-                {stats?.activePromos ?? 0} Kampanye
-              </h3>
-              <p className="text-xs text-emerald-500 mt-1">+2 baru bulan ini</p>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Total Penggunaan */}
-      <div className="rounded-2xl border border-neutral-800 bg-[#141414] p-5">
-        <div className="flex items-center justify-between text-xs text-neutral-400">
-          <span>TOTAL PENGGUNAAN KUPON</span>
-          <Ticket className="h-4 w-4 text-orange-400" />
-        </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-24 animate-pulse bg-neutral-800" />
-          ) : (
-            <>
-              <h3 className="text-2xl font-bold text-white">
-                {stats?.totalUsage.toLocaleString("id-ID") ?? 0} Kali
-              </h3>
-              <p className="text-xs text-neutral-500 mt-1">
-                Tingkat konversi 18.4%
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Pendapatan dari Promo */}
-      <div className="rounded-2xl border border-neutral-800 bg-[#141414] p-5">
-        <div className="flex items-center justify-between text-xs text-neutral-400">
-          <span>PENDAPATAN DARI PROMO</span>
-          <TrendingUp className="h-4 w-4 text-emerald-500" />
-        </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-32 animate-pulse bg-neutral-800" />
-          ) : (
-            <>
-              <h3 className="text-2xl font-bold text-white">
-                {formatIDR(stats?.totalDiscount ?? 0)}
-              </h3>
-              <p className="text-xs text-emerald-500 mt-1">
-                +14.2% vs bulan lalu
-              </p>
-            </>
-          )}
-        </div>
-      </div>
     </div>
   );
 }
