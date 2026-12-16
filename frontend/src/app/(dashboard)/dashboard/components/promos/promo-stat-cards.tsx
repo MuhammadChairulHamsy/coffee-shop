@@ -1,10 +1,10 @@
 "use client";
 
-import { Tag, Ticket, TrendingUp } from "lucide-react";
+import { AlertCircle, Tag, Ticket, TrendingUp } from "lucide-react";
 import { formatIDR } from "@/utils/format";
 import { PromoStatCard } from "./promo-stat-card";
+import { PromoStatCardSkeleton } from "./promo-stat-card-skeleton";
 import { PromoStatCardsProps } from "@/types/promos";
-
 
 export function PromoStatCards({
   stats,
@@ -12,9 +12,39 @@ export function PromoStatCards({
   isError,
   error,
 }: PromoStatCardsProps) {
+  // 1. Loading State
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <PromoStatCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  // 2. Error State
+  if (isError) {
+    return (
+      <div className="flex h-32 items-center justify-center rounded-xl border border-rose-900/50 bg-rose-950/20 px-6 text-sm text-rose-400">
+        <AlertCircle className="mr-2 size-4" />
+        Gagal memuat ringkasan promo. {error?.message}
+      </div>
+    );
+  }
+
+  // 3. Empty State
+  if (!stats || stats.totalUsage === 0) {
+    return (
+      <div className="flex h-32 items-center justify-center rounded-xl border border-neutral-800 bg-neutral-900/50 text-sm text-neutral-500">
+        Belum ada data promo untuk diringkas.
+      </div>
+    );
+  }
+
+  // 4. Data State
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {/* 1. Promo Aktif */}
       <PromoStatCard
         label="PROMO AKTIF SAAT INI"
         icon={<Tag className="h-4 w-4 text-emerald-500" />}
@@ -23,8 +53,6 @@ export function PromoStatCards({
         subtitle="+2 baru bulan ini"
         subtitleColor="text-emerald-500"
       />
-
-      {/* 2. Total Penggunaan */}
       <PromoStatCard
         label="TOTAL PENGGUNAAN KUPON"
         icon={<Ticket className="h-4 w-4 text-orange-400" />}
@@ -33,8 +61,6 @@ export function PromoStatCards({
         subtitle="Tingkat konversi 18.4%"
         subtitleColor="text-neutral-500"
       />
-
-      {/* 3. Pendapatan dari Promo */}
       <PromoStatCard
         label="PENDAPATAN DARI PROMO"
         icon={<TrendingUp className="h-4 w-4 text-emerald-500" />}

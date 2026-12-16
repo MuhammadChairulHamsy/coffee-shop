@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, ShieldCheck, Clock, AlertCircle, User } from "lucide-react";
+import { Users, ShieldCheck, Clock, AlertCircle } from "lucide-react";
 import { UserStatCard } from "./user-stat-card";
 import { UserStatCardsProps } from "@/types/user";
 import { UserStatCardSkeleton } from "./user-stat-card-skeleton";

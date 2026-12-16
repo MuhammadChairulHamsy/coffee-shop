@@ -1,15 +1,6 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
-
-type StatCardProps = {
-  label: string;
-  icon: React.ReactNode;
-  isLoading: boolean;
-  value: string;
-  subtitle: string;
-  subtitleColor: string;
-};
+import { StatCardProps } from "@/types/promos";
 
 export function PromoStatCard({
   label,
@@ -27,16 +18,11 @@ export function PromoStatCard({
       </div>
       <div className="mt-3">
         {isLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-24 bg-neutral-800" />
-            <Skeleton className="h-3 w-32 bg-neutral-800" />
-          </div>
+          <div className="h-8 w-24 animate-pulse rounded bg-neutral-800" />
         ) : (
-          <>
-            <h3 className="text-2xl font-bold text-white">{value}</h3>
-            <p className={`mt-1 text-xs ${subtitleColor}`}>{subtitle}</p>
-          </>
+          <h3 className="text-2xl font-bold text-white">{value}</h3>
         )}
+        <p className={`mt-1 text-xs ${subtitleColor}`}>{subtitle}</p>
       </div>
     </div>
   );

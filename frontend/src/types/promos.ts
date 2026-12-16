@@ -13,6 +13,14 @@ export type PromoStatCardsProps = {
   error?: ApiError | null;
 };
 
+export type StatCardProps = {
+  label: string;
+  icon: React.ReactNode;
+  isLoading: boolean;
+  value: string;
+  subtitle: string;
+  subtitleColor: string;
+};
 
 export type PromoTableProps = {
   promos: Promo[];

@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Plus,
-  LayoutGrid,
-  List,
-  Download,
-} from "lucide-react";
+import { Plus, LayoutGrid, List, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -16,7 +11,7 @@ import { PromoTable } from "../components/promos/promo-table";
 import { PromoStatCards } from "../components/promos/promo-stat-cards";
 
 export default function SpecialOffersPage() {
-  const { stats, isLoading: isLoadingStats } = usePromoStats();
+  const { stats, isLoading: isLoadingStats, } = usePromoStats();
   const ui = usePromoUI();
 
   const debouncedSearch = useDebounce(ui.search, 300);
@@ -61,7 +56,10 @@ export default function SpecialOffersPage() {
         </div>
       </div>
 
-      <PromoStatCards stats={stats} isLoading={isLoadingStats} />
+      <PromoStatCards
+        stats={stats}
+        isLoading={isLoadingStats}
+      />
 
       {/* Filter Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -105,8 +103,6 @@ export default function SpecialOffersPage() {
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}
       />
-     
-    
     </div>
   );
 }
