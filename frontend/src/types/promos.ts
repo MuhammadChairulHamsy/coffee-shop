@@ -1,0 +1,16 @@
+import type { Promo } from "@/schemas/promo.schema";
+import { ApiError } from "@/lib/api-error";
+
+export type PromoTableProps = {
+  promos: Promo[];
+  meta?: { totalPages: number; total: number };
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+  page: number;
+  onPageChange: (page: number) => void;
+  selectedIds?: number[];
+  onSelectOne?: (id: number, checked: boolean) => void;
+  onSelectAll?: (checked: boolean) => void;
+  onRetry?: () => void;
+};

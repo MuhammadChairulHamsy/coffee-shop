@@ -6,9 +6,9 @@ import { Download, Loader2, PlusIcon, Trash2 } from "lucide-react";
 import { SearchBar } from "@//app/(dashboard)/dashboard/components/search-bar";
 import { FilterSelect } from "@/app/(dashboard)/dashboard/components/filter-select";
 import { ViewToggle } from "@/app/(dashboard)/dashboard/components/view-toggle";
-import ProductTable from "@/app/(dashboard)/dashboard/components/product/product-table";
-import { ProductFormDialog } from "@/app/(dashboard)/dashboard/components/product/product-form-dialog";
-import { ProductDeleteDialog } from "@/app/(dashboard)/dashboard/components/product/product-delete-dialog";
+import ProductTable from "@/app/(dashboard)/dashboard/components/products/product-table";
+import { ProductFormDialog } from "@/app/(dashboard)/dashboard/components/products/product-form-dialog";
+import { ProductDeleteDialog } from "@/app/(dashboard)/dashboard/components/products/product-delete-dialog";
 import { useProducts } from "@/hooks/use-products";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
@@ -17,10 +17,10 @@ import {
   SORT_OPTIONS,
 } from "@/constants/product-filters";
 import type { ProductSort, RoastProfile } from "@/schemas/product.schema";
-import { ProductGrid } from "../components/product/product-grid";
+import { ProductGrid } from "../components/products/product-grid";
 import { useProductUI } from "@/hooks/use-product-ui";
-import { BulkDeleteDialog } from "../components/product/bulk-delete-dialog";
-import { ProductGridSkeleton } from "../components/product/product-grid-skeleton";
+import { BulkDeleteDialog } from "../components/products/bulk-delete-dialog";
+import { ProductGridSkeleton } from "../components/products/product-grid-skeleton";
 
 export default function ProductsPage() {
   const ui = useProductUI();

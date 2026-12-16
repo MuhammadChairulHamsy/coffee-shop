@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { promoService } from "@/services/promo.service";
 import type { ListPromosQuery } from "@/schemas/promo.schema";
+import { toApiError } from "@/lib/api-error";
 
 export const promoKeys = {
   all: ["promos"] as const,
@@ -27,8 +28,13 @@ export function usePromos(params?: ListPromosQuery) {
   return {
     promos: query.data?.data ?? [],
     meta: query.data?.meta,
-    isLoading: query.isLoading,
-    isError: query.isError,
+    status: {
+      isLoading: query.isLoading,
+      isFetching: query.isFetching,
+      isError: query.isError,
+      isSuccess: query.isSuccess,
+    },
+     error: query.error ? toApiError(query.error) : null,
     refetch: query.refetch,
   };
 }

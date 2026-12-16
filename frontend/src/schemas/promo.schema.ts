@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const promoStatusEnum = z.enum(["all", "active", "scheduled", "end"]);
+
+export type PromoStatus = z.infer<typeof promoStatusEnum>;
+
 export const promoSchema = z.object({
   id: z.number(),
   code: z.string(),
