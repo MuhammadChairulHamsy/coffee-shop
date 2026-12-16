@@ -50,6 +50,7 @@ export function usePromoStats() {
     stats: query.data,
     isLoading: query.isLoading,
     isError: query.isError,
+     error: query.error ? toApiError(query.error) : null,
   };
 }
 

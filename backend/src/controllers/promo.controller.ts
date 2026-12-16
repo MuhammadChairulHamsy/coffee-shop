@@ -14,7 +14,7 @@ export const getPromos = async (
   try {
     const query = req.validated!.query as ListPromosQuery;
     const data = await promoService.getAllPromos(query);
-    res.status(200).json({ success: true, data });
+    res.status(200).json({ success: true, ...data });
   } catch (error) {
     next(error);
   }

@@ -31,12 +31,7 @@ export const promoStatsSchema = z.object({
 export type PromoStats = z.infer<typeof promoStatsSchema>;
 
 export const promoFormSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(3, "Kode minimal 3 karakter")
-    .max(50)
-    .toUpperCase(),
+  code: z.string().trim().min(3, "Kode minimal 3 karakter").max(50),
   name: z.string().trim().min(3, "Nama minimal 3 karakter").max(200),
   type: z.enum(["PERCENTAGE", "FIXED"]),
   value: z.coerce.number().int().positive("Nilai harus lebih dari 0"),
@@ -54,7 +49,7 @@ export const listPromosQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().optional(),
-  status: z.enum(["all", "active", "scheduled", "end"]).optional().optional(),
+  status: z.enum(["all", "active", "scheduled", "end"]).optional(),
   type: z.enum(["all", "PERCENTAGE", "FIXED"]).optional(),
 });
 

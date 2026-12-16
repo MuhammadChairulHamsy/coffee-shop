@@ -13,12 +13,18 @@ import { FilterSelect } from "../components/filter-select";
 import {
   PROMO_STATUS_OPTIONS,
   PROMO_TYPE_OPTIONS,
-  PromoTypeFilter,
+  type PromoTypeFilter,
 } from "@/constants/promo-filters";
 import { PromoStatus } from "@/schemas/promo.schema";
+import { PromoFormDialog } from "../components/promos/promo-form-dialog";
 
 export default function SpecialOffersPage() {
-  const { stats, isLoading: isLoadingStats } = usePromoStats();
+  const {
+    stats,
+    isLoading: isLoadingStats,
+    isError: isErrorStats,
+    error: errorStats,
+  } = usePromoStats();
   const ui = usePromoUI();
 
   const debouncedSearch = useDebounce(ui.search, 300);
@@ -29,12 +35,12 @@ export default function SpecialOffersPage() {
     limit: 10,
     search: debouncedSearch || undefined,
     status: ui.statusFilter,
+    type: ui.typeFilter,
   });
 
   React.useEffect(() => {
     ui.setPage(1);
-  }, [debouncedSearch, ui.statusFilter]);
-
+  }, [debouncedSearch, ui.statusFilter, ui.typeFilter]);
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -57,13 +63,24 @@ export default function SpecialOffersPage() {
           >
             <Download className="mr-2 h-4 w-4" /> Export Data
           </Button>
-          <Button className="bg-white text-black hover:bg-neutral-200">
+          <Button
+            onClick={() => {
+              ui.setEditingPromo(null);
+              ui.setIsFormOpen(true);
+            }}
+            className="bg-white text-black hover:bg-neutral-200"
+          >
             <Plus className="mr-2 h-4 w-4" /> Buat Promo Baru
           </Button>
         </div>
       </div>
 
-      <PromoStatCards stats={stats} isLoading={isLoadingStats} />
+      <PromoStatCards
+        stats={stats}
+        isLoading={isLoadingStats}
+        isError={isErrorStats}
+        error={errorStats}
+      />
 
       {/* Filter Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -87,7 +104,7 @@ export default function SpecialOffersPage() {
             options={PROMO_TYPE_OPTIONS}
           />
 
-          <div>
+          <div className="flex items-center rounded-lg border border-neutral-800 bg-[#1A1A1A] p-1">
             <button className="rounded p-1.5 text-neutral-400 hover:text-white">
               <List className="h-4 w-4" />
             </button>
@@ -119,6 +136,12 @@ export default function SpecialOffersPage() {
         selectedIds={ui.selectedIds}
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}
+      />
+
+      <PromoFormDialog
+        open={ui.isFormOpen}
+        onOpenChange={ui.setIsFormOpen}
+        promo={ui.editingPromo}
       />
     </div>
   );

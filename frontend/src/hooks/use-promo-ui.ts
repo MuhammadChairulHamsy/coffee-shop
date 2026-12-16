@@ -72,6 +72,7 @@ export function usePromoUI() {
     // Dialog State
     isFormOpen, setIsFormOpen,
     editingPromo,
+    setEditingPromo,
     isDeleteOpen, setIsDeleteOpen,
     deletingPromo,
     isBulkDeleteOpen, setIsBulkDeleteOpen,

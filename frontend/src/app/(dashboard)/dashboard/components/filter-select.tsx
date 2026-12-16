@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 interface FilterSelectProps<T extends string> {
   value: T;
   onValueChange: (value: T) => void;
-  options: { value: T; label: string }[];
+  options: readonly { value: T; label: string }[];
   icon?: React.ReactNode;
   placeholder?: string;
   className?: string;
