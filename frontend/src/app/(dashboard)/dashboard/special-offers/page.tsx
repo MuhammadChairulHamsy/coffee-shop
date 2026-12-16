@@ -26,7 +26,7 @@ export default function SpecialOffersPage() {
 
   React.useEffect(() => {
     ui.setPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, ui.statusFilter]);
 
   return (
     <div className="space-y-6">
