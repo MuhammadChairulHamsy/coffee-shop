@@ -5,6 +5,7 @@ import {
   createPromo,
   updatePromo,
   deletePromo,
+  deleteManyPromos,
 } from "../controllers/promo.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -31,6 +32,9 @@ router.patch(
   validate({ params: promoIdParamSchema, body: updatePromoBodySchema }),
   updatePromo,
 );
+
+router.delete("/bulk", requireAuth, deleteManyPromos);
+
 router.delete(
   "/:id",
   requireAuth,

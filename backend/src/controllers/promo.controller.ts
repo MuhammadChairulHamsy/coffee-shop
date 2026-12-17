@@ -75,3 +75,31 @@ export const deletePromo = async (
     next(error);
   }
 };
+
+export const deleteManyPromos = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Tidak ada ID promo yang dipilih",
+      });
+    }
+
+    await promoService.deleteManyPromos(ids);
+
+    return res.status(200).json({
+      success: true,
+      message: `${ids.length} promo berhasil dihapus`,
+    });
+  } catch (error) {
+    next(error);
+    return;
+  }
+};
+

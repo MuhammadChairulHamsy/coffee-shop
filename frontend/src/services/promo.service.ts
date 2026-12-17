@@ -27,4 +27,9 @@ export const promoService = {
   delete: async (id: number) => {
     await apiClient.delete(`/promos/${id}`);
   },
+   deleteMany: async (ids: number[]): Promise<void> => {
+    await apiClient.delete("/promos/bulk", {
+      data: { ids },
+    });
+  },
 };

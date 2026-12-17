@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, LayoutGrid, List, Download, RefreshCw } from "lucide-react";
+import { Plus, LayoutGrid, List, Download, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -18,6 +18,7 @@ import {
 import { PromoStatus } from "@/schemas/promo.schema";
 import { PromoFormDialog } from "../components/promos/promo-form-dialog";
 import { PromoDeleteDialog } from "../components/promos/promo-delete-dialog";
+import { BulkDeleteDialog } from "../components/promos/bulk-delete-dialog";
 
 export default function SpecialOffersPage() {
   const {
@@ -42,6 +43,7 @@ export default function SpecialOffersPage() {
   React.useEffect(() => {
     ui.setPage(1);
   }, [debouncedSearch, ui.statusFilter, ui.typeFilter]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -116,6 +118,24 @@ export default function SpecialOffersPage() {
         </div>
       </div>
 
+       {ui.selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {ui.selectedIds.length} Promo dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
         <span>
           Menampilkan {promos.length} promos
@@ -153,6 +173,14 @@ export default function SpecialOffersPage() {
         onOpenChange={(open) => {
           ui.setIsDeleteOpen(open);
         }}
+      />
+
+       <BulkDeleteDialog
+        open={ui.isBulkDeleteOpen}
+        onOpenChange={ui.setIsBulkDeleteOpen}
+        count={ui.selectedIds.length}
+        onConfirm={() => ui.executeBulkDelete(refetch)}
+        isPending={ui.isDeleting}
       />
     </div>
   );

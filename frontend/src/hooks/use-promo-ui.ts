@@ -3,6 +3,8 @@
 import * as React from "react";
 import type { Promo, PromoStatus } from "@/schemas/promo.schema";
 import type { PromoTypeFilter } from "@/constants/promo-filters";
+import { promoService } from "@/services/promo.service";
+import { toast } from "sonner";
 
 export function usePromoUI() {
   const [search, setSearch] = React.useState("");
@@ -33,6 +35,25 @@ export function usePromoUI() {
     },
     []
   );
+
+    const executeBulkDelete = async (refetch: () => void) => {
+    try {
+      setIsDeleting(true);
+
+      await promoService.deleteMany(selectedIds);
+
+      toast.success(`${selectedIds.length} promo berhasil dihapus`);
+
+      setSelectedIds([]);
+      setIsBulkDeleteOpen(false);
+      refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal menghapus promo");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   // ✅ Handler Reset (sama persis dengan Users)
   const handleReset = React.useCallback(() => {
@@ -81,7 +102,8 @@ export function usePromoUI() {
     // Handlers
     handleSelectOne,
     handleSelectAll,
-    handleReset, // ✅
+    executeBulkDelete,
+    handleReset,
     handleCreate,
     handleEdit,
     handleDelete,

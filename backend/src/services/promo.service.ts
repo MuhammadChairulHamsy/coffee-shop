@@ -20,7 +20,7 @@ export const getAllPromos = async (params: ListPromosQuery) => {
     ...(status !== "all" && {
       isActive: status === "active",
     }),
-     ...(type && type !== "all" && { type }),
+    ...(type && type !== "all" && { type }),
   };
 
   const [data, total] = await prisma.$transaction([
@@ -94,4 +94,12 @@ export const deletePromo = async (id: number) => {
   const existing = await prisma.promo.findUnique({ where: { id } });
   if (!existing) throw new NotFoundError("Promo tidak ditemukan");
   return prisma.promo.delete({ where: { id } });
+};
+
+export const deleteManyPromos = async (ids: number[]) => {
+  return prisma.promo.deleteMany({
+    where: {
+      id: { in: ids },
+    },
+  });
 };
