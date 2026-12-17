@@ -103,3 +103,22 @@ export const deleteManyPromos = async (ids: number[]) => {
     },
   });
 };
+
+export const getAllPromosForExport = async () => {
+  return prisma.promo.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      type: true,     
+      value: true,
+      minSpend: true,
+      usageLimit: true,
+      usedCount: true,  
+      startDate: true,
+      endDate: true,
+      isActive: true,
+    },
+  });
+};

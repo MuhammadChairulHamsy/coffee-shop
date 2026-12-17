@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, LayoutGrid, List, Download, RefreshCw, Trash2 } from "lucide-react";
+import { Plus, LayoutGrid, List, Download, RefreshCw, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -61,10 +61,16 @@ export default function SpecialOffersPage() {
         </div>
         <div className="flex gap-2">
           <Button
-            variant="outline"
-            className="border-neutral-800 bg-transparent text-neutral-300"
+           onClick={ui.handleExport}
+            disabled={ui.isExporting}
+            className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
-            <Download className="mr-2 h-4 w-4" /> Export Data
+            {ui.isExporting ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 size-4" />
+            )}
+            {ui.isExporting ? "Mengekspor..." : "Export Data"}
           </Button>
           <Button
             onClick={() => {

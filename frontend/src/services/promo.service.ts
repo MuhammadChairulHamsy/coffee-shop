@@ -32,4 +32,10 @@ export const promoService = {
       data: { ids },
     });
   },
+    exportPromos: async (): Promise<Blob> => {
+    const  response = await apiClient.get("/promos/export", {
+      responseType: "blob",
+    });
+    return response.data;
+  },
 };

@@ -3,6 +3,15 @@ import * as userService from "../services/user.service.js";
 import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "../schemas/user.schema.js";
 import { generateCSV } from "@/utils/csv.js";
 
+export const getUserStats = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const stats = await userService.getUserStats();
+    res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getUsers = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = req.validated!.query as ListUsersQuery;
@@ -71,15 +80,6 @@ export const deleteManyUsers = async (
   }
 };
 
-export const getUserStats = async (_req: Request, res: Response, next: NextFunction) => {
-  try {
-    const stats = await userService.getUserStats();
-    res.status(200).json({ success: true, data: stats });
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const exportUsers = async (
   req: Request,
   res: Response,
@@ -113,7 +113,7 @@ export const exportUsers = async (
     res.setHeader("Content-Type", "text/csv");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="Data_Pengguna_Coffeo_${new Date().toISOString().split("T")[0]}.csv"`
+      `attachment; filename="Data_Pengguna_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`
     );
 
     // 6. Kirim file

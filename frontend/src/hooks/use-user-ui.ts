@@ -45,6 +45,26 @@ export function useUserUI() {
     setIsSuspendOpen(true);
   }, []);
 
+    const handleExport = async () => {
+    try {
+      setIsExporting(true);
+
+      // 1. Ambil data dari API
+      const blob = await userService.exportUsers();
+
+      // 2. Download menggunakan utility helper
+      const filename = `Data_Pengguna_Coffeo_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
+
+      toast.success("Data user berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export:", error);
+      toast.error("Gagal mengunduh data pengguna.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const handleBulkDeleteClick = () => {
     setIsBulkDeleteOpen(true);
   };
@@ -89,26 +109,6 @@ export function useUserUI() {
     setDeletingUser(user);
     setIsDeleteOpen(true);
   }, []);
-
-  const handleExport = async () => {
-    try {
-      setIsExporting(true);
-
-      // 1. Ambil data dari API
-      const blob = await userService.exportUsers();
-
-      // 2. Download menggunakan utility helper
-      const filename = `Data_Pengguna_Coffeo_${getTodayDateString()}.csv`;
-      downloadBlob(blob, filename);
-
-      toast.success("Data user berhasil diekspor");
-    } catch (error) {
-      console.error("Gagal export:", error);
-      toast.error("Gagal mengunduh data pengguna.");
-    } finally {
-      setIsExporting(false);
-    }
-  };
 
   return {
     search,

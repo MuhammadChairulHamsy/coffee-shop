@@ -5,6 +5,7 @@ import type {
   ListPromosQuery,
   UpdatePromoBody,
 } from "../schemas/promo.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const getPromos = async (
   req: Request,
@@ -100,6 +101,54 @@ export const deleteManyPromos = async (
   } catch (error) {
     next(error);
     return;
+  }
+};
+
+export const exportPromos = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const promos = await promoService.getAllPromosForExport();
+
+    const formattedPromos = promos.map((p) => ({
+      id: p.id,
+      code: p.code,
+      name: p.name,
+      type: p.type === "PERCENTAGE" ? "Persentase" : "Nominal",
+      value: p.value,
+      minSpend: p.minSpend,
+      usageLimit: p.usageLimit,
+      usedCount: p.usedCount,
+      startDate: new Date(p.startDate).toLocaleDateString("id-ID"),
+      endDate: new Date(p.endDate).toLocaleDateString("id-ID"),
+      isActive: p.isActive ? "Aktif" : "Nonaktif",
+    }));
+
+    const csv = generateCSV(formattedPromos, [
+      { key: "id", title: "ID Promo" },               // ✅ Diperbaiki
+      { key: "code", title: "Kode Promo" },
+      { key: "name", title: "Nama Kampanye" },
+      { key: "type", title: "Tipe Diskon" },
+      { key: "value", title: "Nilai Potongan" },
+      { key: "minSpend", title: "Min. Belanja" },
+      { key: "usageLimit", title: "Batas Penggunaan" },
+      { key: "usedCount", title: "Sudah Terpakai" },
+      { key: "startDate", title: "Tanggal Mulai" },    // ✅ Diperbaiki
+      { key: "endDate", title: "Tanggal Selesai" },
+      { key: "isActive", title: "Status" },
+    ]);
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Data_Promo_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`,
+    );
+
+    res.status(200).send("\uFEFF" + csv);
+  } catch (error) {
+    next(error);
   }
 };
 

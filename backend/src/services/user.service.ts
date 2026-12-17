@@ -2,6 +2,36 @@ import { prisma } from "@/lib/prisma.js";
 import { ConflictError, NotFoundError } from "@/lib/errors.js"; 
 import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "@/schemas/user.schema.js";
 
+export const getUserStats = async () => {
+  const [totalUsers, internalStaff, activeUsers, pendingVerification] =
+    await prisma.$transaction([
+      // 1. Total Semua Pengguna
+      prisma.user.count(),
+      
+      // 2. Total Staff Internal
+      prisma.user.count({
+        where: { role: { in: ["admin", "staff", "user"] } },
+      }),
+      
+      // 3. Pelanggan Aktif (Status active)
+      prisma.user.count({
+        where: { status: "active" },
+      }),
+      
+      // 4. Menunggu Verifikasi (Status pending)
+      prisma.user.count({
+        where: { status: "pending" },
+      }),
+    ]);
+
+  return {
+    totalUsers,
+    internalStaff,
+    activeUsers,
+    pendingVerification,
+  };
+};
+
 export const getAllUsers = async (params: ListUsersQuery) => {
   const { page, limit, search, role } = params;
   const skip = (page - 1) * limit;
@@ -101,36 +131,6 @@ export const deleteManyUsers = async (ids: string[]) => {
       id: { in: ids },
     },
   });
-};
-
-export const getUserStats = async () => {
-  const [totalUsers, internalStaff, activeUsers, pendingVerification] =
-    await prisma.$transaction([
-      // 1. Total Semua Pengguna
-      prisma.user.count(),
-      
-      // 2. Total Staff Internal
-      prisma.user.count({
-        where: { role: { in: ["admin", "staff", "user"] } },
-      }),
-      
-      // 3. Pelanggan Aktif (Status active)
-      prisma.user.count({
-        where: { status: "active" },
-      }),
-      
-      // 4. Menunggu Verifikasi (Status pending)
-      prisma.user.count({
-        where: { status: "pending" },
-      }),
-    ]);
-
-  return {
-    totalUsers,
-    internalStaff,
-    activeUsers,
-    pendingVerification,
-  };
 };
 
 export const getAllUsersForExport = async () => {

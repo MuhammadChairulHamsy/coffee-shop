@@ -6,6 +6,7 @@ import {
   updatePromo,
   deletePromo,
   deleteManyPromos,
+  exportPromos,
 } from "../controllers/promo.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -41,5 +42,7 @@ router.delete(
   validate({ params: promoIdParamSchema }),
   deletePromo,
 );
+
+router.get("/export", requireAuth, exportPromos);
 
 export { router as promoRouter };

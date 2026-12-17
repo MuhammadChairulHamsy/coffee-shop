@@ -5,10 +5,13 @@ import type { Promo, PromoStatus } from "@/schemas/promo.schema";
 import type { PromoTypeFilter } from "@/constants/promo-filters";
 import { promoService } from "@/services/promo.service";
 import { toast } from "sonner";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
 
 export function usePromoUI() {
   const [search, setSearch] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState<PromoStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = React.useState<PromoStatus | "all">(
+    "all",
+  );
   const [typeFilter, setTypeFilter] = React.useState<PromoTypeFilter>("all");
   const [page, setPage] = React.useState(1);
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
@@ -25,7 +28,7 @@ export function usePromoUI() {
   // Handlers Selection
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
     setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((x) => x !== id)
+      checked ? [...prev, id] : prev.filter((x) => x !== id),
     );
   }, []);
 
@@ -33,10 +36,30 @@ export function usePromoUI() {
     (promos: Promo[], checked: boolean) => {
       setSelectedIds(checked ? promos.map((p) => p.id) : []);
     },
-    []
+    [],
   );
 
-    const executeBulkDelete = async (refetch: () => void) => {
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+
+      // 1. Ambil data dari API
+      const blob = await promoService.exportPromos();
+
+      // 2. Download menggunakan utility helper
+      const filename = `Data_Promo_Coffesy_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
+
+      toast.success("Data Promo berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export:", error);
+      toast.error("Gagal mengunduh data promo.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const executeBulkDelete = async (refetch: () => void) => {
     try {
       setIsDeleting(true);
 
@@ -85,23 +108,31 @@ export function usePromoUI() {
 
   return {
     // Filter State
-    search, setSearch,
-    statusFilter, setStatusFilter,
-    typeFilter, setTypeFilter,
-    page, setPage,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    typeFilter,
+    setTypeFilter,
+    page,
+    setPage,
     selectedIds,
     // Dialog State
-    isFormOpen, setIsFormOpen,
+    isFormOpen,
+    setIsFormOpen,
     editingPromo,
     setEditingPromo,
-    isDeleteOpen, setIsDeleteOpen,
+    isDeleteOpen,
+    setIsDeleteOpen,
     deletingPromo,
-    isBulkDeleteOpen, setIsBulkDeleteOpen,
+    isBulkDeleteOpen,
+    setIsBulkDeleteOpen,
     isDeleting,
     isExporting,
     // Handlers
     handleSelectOne,
     handleSelectAll,
+    handleExport,
     executeBulkDelete,
     handleReset,
     handleCreate,
