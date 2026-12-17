@@ -1,9 +1,5 @@
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -23,13 +19,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  promoFormSchema,
-  type PromoFormInput,
-  type PromoFormOutput,
-  type Promo,
-} from "@/schemas/promo.schema";
-import { useCreatePromo, useUpdatePromo } from "@/hooks/use-promo";
+
+import { usePromoForm } from "@/hooks/use-promo-form";
+import { Promo } from "@/schemas/promo.schema";
 
 type PromoFormDialogProps = {
   open: boolean;
@@ -42,71 +34,11 @@ export function PromoFormDialog({
   onOpenChange,
   promo,
 }: PromoFormDialogProps) {
-  const isEdit = Boolean(promo);
-  const createMutation = useCreatePromo();
-  const updateMutation = useUpdatePromo();
-
-  const form = useForm<PromoFormInput, any, PromoFormOutput>({
-    resolver: zodResolver(promoFormSchema),
-    defaultValues: {
-      code: "",
-      name: "",
-      type: "PERCENTAGE",
-      value: 0,
-      minSpend: 0,
-      usageLimit: 0,
-      startDate: "",
-      endDate: "",
-      isActive: true,
-    },
-  });
-
-  // Reset form saat dialog dibuka
-  React.useEffect(() => {
-    if (open) {
-      form.reset({
-        code: promo?.code ?? "",
-        name: promo?.name ?? "",
-        type: promo?.type ?? "PERCENTAGE",
-        value: promo?.value ?? 0,
-        minSpend: promo?.minSpend ?? 0,
-        usageLimit: promo?.usageLimit ?? 0,
-        startDate: promo?.startDate
-          ? new Date(promo.startDate).toISOString().split("T")[0]
-          : "",
-        endDate: promo?.endDate
-          ? new Date(promo.endDate).toISOString().split("T")[0]
-          : "",
-        isActive: promo?.isActive ?? true,
-      });
-    }
-  }, [open, promo, form]);
-
-  const isPending = createMutation.isPending || updateMutation.isPending;
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    try {
-      const payload = {
-        ...values,
-        // Konversi string tanggal ke ISO Date
-        startDate: new Date(values.startDate).toISOString(),
-        endDate: new Date(values.endDate).toISOString(),
-      };
-
-      if (isEdit && promo) {
-        await updateMutation.mutateAsync({ id: promo.id, payload });
-        toast.success("Promo berhasil diperbarui");
-      } else {
-        await createMutation.mutateAsync(payload);
-        toast.success("Promo berhasil dibuat");
-      }
-      onOpenChange(false);
-    } catch (error: any) {
-      toast.error(error.message || "Gagal menyimpan promo");
-    }
-  });
-
-  return (
+   const { form, isEdit, isPending, onSubmit } = usePromoForm({
+    open,
+    promo,
+    onSuccess: () => onOpenChange(false),
+  });  return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
@@ -259,7 +191,6 @@ export function PromoFormDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >
