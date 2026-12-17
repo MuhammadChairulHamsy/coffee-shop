@@ -3,7 +3,7 @@
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Pencil, MoreVertical } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatIDR } from "@/utils/format";
 import type { Promo } from "@/schemas/promo.schema";
@@ -11,6 +11,7 @@ import type { Promo } from "@/schemas/promo.schema";
 type PromoRowProps = {
   promo: Promo;
   onEdit: (promo: Promo) => void;
+  onDelete: (promo: Promo) => void;
   isSelected?: boolean;
   onSelectOne?: (id: number, checked: boolean) => void;
 };
@@ -18,6 +19,7 @@ type PromoRowProps = {
 export function PromoRow({
   promo,
   onEdit,
+  onDelete,
   isSelected,
   onSelectOne,
 }: PromoRowProps) {
@@ -146,10 +148,11 @@ export function PromoRow({
           </Button>
           <Button
             variant="ghost"
+            onClick={() => onDelete(promo)}
             size="icon"
             className="h-7 w-7 text-neutral-400 hover:text-white"
           >
-            <MoreVertical className="h-4 w-4" />
+            <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       </TableCell>

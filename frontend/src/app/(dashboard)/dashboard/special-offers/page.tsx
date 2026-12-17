@@ -17,6 +17,7 @@ import {
 } from "@/constants/promo-filters";
 import { PromoStatus } from "@/schemas/promo.schema";
 import { PromoFormDialog } from "../components/promos/promo-form-dialog";
+import { PromoDeleteDialog } from "../components/promos/promo-delete-dialog";
 
 export default function SpecialOffersPage() {
   const {
@@ -134,6 +135,7 @@ export default function SpecialOffersPage() {
         page={ui.page}
         onPageChange={ui.setPage}
         onEdit={ui.handleEdit}
+        onDelete={ui.handleDelete}
         selectedIds={ui.selectedIds}
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}
@@ -143,6 +145,14 @@ export default function SpecialOffersPage() {
         open={ui.isFormOpen}
         onOpenChange={ui.setIsFormOpen}
         promo={ui.editingPromo}
+      />
+
+      <PromoDeleteDialog
+        promo={ui.deletingPromo}
+        open={ui.isDeleteOpen}
+        onOpenChange={(open) => {
+          ui.setIsDeleteOpen(open);
+        }}
       />
     </div>
   );

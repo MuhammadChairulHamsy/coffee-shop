@@ -31,6 +31,7 @@ export type PromoTableProps = {
   page: number;
   onPageChange: (page: number) => void;
   onEdit: (promo: Promo) => void;
+  onDelete: (promo: Promo) => void;
   selectedIds?: number[];
   onSelectOne?: (id: number, checked: boolean) => void;
   onSelectAll?: (checked: boolean) => void;

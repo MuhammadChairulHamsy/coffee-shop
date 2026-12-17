@@ -24,6 +24,7 @@ export function PromoTable({
   page,
   onPageChange,
   onEdit,
+  onDelete,
   selectedIds = [],
   onSelectOne,
   onSelectAll,
@@ -131,6 +132,7 @@ export function PromoTable({
                 key={promo.id}
                 promo={promo}
                 onEdit={onEdit}
+                onDelete={onDelete}
                 isSelected={selectedIds.includes(promo.id)}
                 onSelectOne={onSelectOne}
               />
