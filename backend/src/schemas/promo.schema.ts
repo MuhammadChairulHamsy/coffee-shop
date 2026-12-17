@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const promoStatusEnum = z.enum(["all", "active", "scheduled", "end"]);
+export const promoStatusEnum = z.enum(["all", "active", "terjadwal", "berakhir"]);
 
 export const listPromosQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),

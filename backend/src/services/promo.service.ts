@@ -5,22 +5,45 @@ import type {
   CreatePromoBody,
   UpdatePromoBody,
 } from "../schemas/promo.schema.js";
+import type { Prisma } from "@/generated/prisma/client.js";
 
 export const getAllPromos = async (params: ListPromosQuery) => {
   const { page, limit, search, status, type } = params;
   const skip = (page - 1) * limit;
+  const now = new Date();
 
-  const where = {
+  /* ---------- Where: Filter Tanggal ---------- */
+  let statusFilter: Prisma.PromoWhereInput = {};
+
+  if (status === "active") {
+    statusFilter = {
+      isActive: true,
+      startDate: { lte: now },  
+      endDate: { gte: now },    
+    };
+  } else if (status === "terjadwal") {
+    statusFilter = {
+      isActive: true,
+      startDate: { gt: now },   
+    };
+  } else if (status === "berakhir") {
+    statusFilter = {
+      OR: [
+        { isActive: false },     
+        { endDate: { lt: now } }
+      ],
+    };
+  }
+
+  const where: Prisma.PromoWhereInput = {
     ...(search && {
       OR: [
-        { code: { contains: search, mode: "insensitive" as const } },
-        { name: { contains: search, mode: "insensitive" as const } },
+        { code: { contains: search, mode: "insensitive" } },
+        { name: { contains: search, mode: "insensitive" } },
       ],
     }),
-    ...(status !== "all" && {
-      isActive: status === "active",
-    }),
     ...(type && type !== "all" && { type }),
+    ...statusFilter, // ✅ Gabungkan filter tanggal
   };
 
   const [data, total] = await prisma.$transaction([
@@ -42,7 +65,7 @@ export const getAllPromos = async (params: ListPromosQuery) => {
       totalPages: Math.ceil(total / limit),
     },
   };
-};
+};;
 
 export const getPromoStats = async () => {
   const [activePromos, totalUsage, totalDiscount] = await prisma.$transaction([
