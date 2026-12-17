@@ -10,11 +10,17 @@ import type { Promo } from "@/schemas/promo.schema";
 
 type PromoRowProps = {
   promo: Promo;
+  onEdit: (promo: Promo) => void;
   isSelected?: boolean;
   onSelectOne?: (id: number, checked: boolean) => void;
 };
 
-export function PromoRow({ promo, isSelected, onSelectOne }: PromoRowProps) {
+export function PromoRow({
+  promo,
+  onEdit,
+  isSelected,
+  onSelectOne,
+}: PromoRowProps) {
   const usagePercent =
     promo.usageLimit > 0
       ? Math.min(100, Math.round((promo.usedCount / promo.usageLimit) * 100))
@@ -133,6 +139,7 @@ export function PromoRow({ promo, isSelected, onSelectOne }: PromoRowProps) {
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => onEdit(promo)}
             className="h-7 w-7 text-neutral-400 hover:text-white"
           >
             <Pencil className="h-3.5 w-3.5" />

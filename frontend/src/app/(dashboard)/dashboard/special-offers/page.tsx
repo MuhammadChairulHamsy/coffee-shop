@@ -133,6 +133,7 @@ export default function SpecialOffersPage() {
         onRetry={refetch}
         page={ui.page}
         onPageChange={ui.setPage}
+        onEdit={ui.handleEdit}
         selectedIds={ui.selectedIds}
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}

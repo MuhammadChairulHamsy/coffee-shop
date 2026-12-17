@@ -30,6 +30,7 @@ export type PromoTableProps = {
   error?: ApiError | null;
   page: number;
   onPageChange: (page: number) => void;
+  onEdit: (promo: Promo) => void;
   selectedIds?: number[];
   onSelectOne?: (id: number, checked: boolean) => void;
   onSelectAll?: (checked: boolean) => void;

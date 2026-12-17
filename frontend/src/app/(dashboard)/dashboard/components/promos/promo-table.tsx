@@ -23,6 +23,7 @@ export function PromoTable({
   error = null,
   page,
   onPageChange,
+  onEdit,
   selectedIds = [],
   onSelectOne,
   onSelectAll,
@@ -74,7 +75,10 @@ export function PromoTable({
           {/* 1. Loading */}
           {isLoading && (
             <TableRow>
-              <TableCell colSpan={8} className="py-10 text-center text-neutral-500">
+              <TableCell
+                colSpan={8}
+                className="py-10 text-center text-neutral-500"
+              >
                 Memuat data promo...
               </TableCell>
             </TableRow>
@@ -93,7 +97,12 @@ export function PromoTable({
                     {error?.message || "Terjadi kesalahan"}
                   </p>
                   {onRetry && (
-                    <Button variant="outline" size="sm" onClick={onRetry} className="mt-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={onRetry}
+                      className="mt-2"
+                    >
                       Coba lagi
                     </Button>
                   )}
@@ -105,7 +114,10 @@ export function PromoTable({
           {/* 3. Empty */}
           {!isLoading && !isError && promos.length === 0 && (
             <TableRow>
-              <TableCell colSpan={8} className="py-10 text-center text-neutral-500">
+              <TableCell
+                colSpan={8}
+                className="py-10 text-center text-neutral-500"
+              >
                 Tidak ada promo ditemukan.
               </TableCell>
             </TableRow>
@@ -118,6 +130,7 @@ export function PromoTable({
               <PromoRow
                 key={promo.id}
                 promo={promo}
+                onEdit={onEdit}
                 isSelected={selectedIds.includes(promo.id)}
                 onSelectOne={onSelectOne}
               />
