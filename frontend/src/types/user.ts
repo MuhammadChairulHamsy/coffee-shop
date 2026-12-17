@@ -38,3 +38,16 @@ export type UserTableProps = {
   onSelectAll: (checked: boolean) => void;
   onRetry?: () => void;
 };
+
+
+export type UseUserFormProps = {
+  open: boolean;
+  user?: User | null;
+  onSuccess: () => void;
+};
+
+export type UserFormDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user?: User | null; 
+};

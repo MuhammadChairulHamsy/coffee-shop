@@ -1,10 +1,5 @@
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -23,19 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
-import { toApiError } from "@/lib/api-error";
-import type { User } from "@/schemas/user.schema"; 
 import { useUserForm } from "@/hooks/use-user-form";
+import { UserFormDialogProps } from "@/types/user";
 
-type UserFormDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  user?: User | null; 
-};
-
-export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps) {
-   const { form, isEdit, isPending, onSubmit } = useUserForm({
+export function UserFormDialog({
+  open,
+  onOpenChange,
+  user,
+}: UserFormDialogProps) {
+  const { form, isEdit, isPending, onSubmit } = useUserForm({
     open,
     user,
     onSuccess: () => onOpenChange(false),
@@ -45,7 +36,9 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Pengguna" : "Tambah Pengguna Baru"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit Pengguna" : "Tambah Pengguna Baru"}
+          </DialogTitle>
           <DialogDescription>
             {isEdit
               ? "Perbarui informasi pengguna di bawah ini."
@@ -58,7 +51,9 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
             <Label>Nama Lengkap</Label>
             <Input placeholder="Budi Santoso" {...form.register("name")} />
             {form.formState.errors.name && (
-              <p className="text-xs text-rose-500">{form.formState.errors.name.message}</p>
+              <p className="text-xs text-rose-500">
+                {form.formState.errors.name.message}
+              </p>
             )}
           </div>
 
@@ -72,7 +67,9 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
               className={isEdit ? "bg-neutral-900 opacity-50" : ""}
             />
             {form.formState.errors.email && (
-              <p className="text-xs text-rose-500">{form.formState.errors.email.message}</p>
+              <p className="text-xs text-rose-500">
+                {form.formState.errors.email.message}
+              </p>
             )}
           </div>
 
@@ -117,7 +114,11 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
             Batal
           </Button>
           <Button onClick={onSubmit} disabled={isPending}>
-            {isPending ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Pengguna"}
+            {isPending
+              ? "Menyimpan..."
+              : isEdit
+                ? "Simpan Perubahan"
+                : "Simpan Pengguna"}
           </Button>
         </DialogFooter>
       </DialogContent>

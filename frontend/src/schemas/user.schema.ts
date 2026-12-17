@@ -30,6 +30,8 @@ export const createUserBodySchema = z.object({
 
 export type CreateUserPayload = z.infer<typeof createUserBodySchema>;
 export type UpdateUserPayload = Partial<CreateUserPayload>;
+export const userFormSchema = createUserBodySchema.omit({ emailVerified: true });
+export type UserFormValues = z.infer<typeof userFormSchema>;
 
 export const paginatedUsersSchema = z.object({
   data: z.array(userSchema),
