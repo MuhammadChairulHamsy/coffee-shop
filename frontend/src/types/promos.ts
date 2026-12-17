@@ -37,3 +37,15 @@ export type PromoTableProps = {
   onSelectAll?: (checked: boolean) => void;
   onRetry?: () => void;
 };
+  
+export type UsePromoFormProps = {
+  open: boolean;
+  promo?: Promo | null;
+  onSuccess: () => void;
+};
+
+export type PromoFormDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  promo?: Promo | null; 
+};

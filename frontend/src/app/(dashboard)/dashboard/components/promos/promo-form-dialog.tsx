@@ -19,15 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 import { usePromoForm } from "@/hooks/use-promo-form";
-import { Promo } from "@/schemas/promo.schema";
-
-type PromoFormDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  promo?: Promo | null; 
-};
+import { PromoFormDialogProps } from "@/types/promos";
 
 export function PromoFormDialog({
   open,

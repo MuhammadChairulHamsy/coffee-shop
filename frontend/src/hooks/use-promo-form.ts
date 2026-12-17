@@ -8,16 +8,10 @@ import {
   promoFormSchema,
   type PromoFormInput,
   type PromoFormOutput,
-  type Promo,
 } from "@/schemas/promo.schema";
 import { useCreatePromo, useUpdatePromo } from "@/hooks/use-promo";
 import { toApiError } from "@/lib/api-error";
-
-type UsePromoFormProps = {
-  open: boolean;
-  promo?: Promo | null;
-  onSuccess: () => void;
-};
+import { UsePromoFormProps } from "@/types/promos";
 
 export function usePromoForm({ open, promo, onSuccess }: UsePromoFormProps) {
   const isEdit = Boolean(promo);
