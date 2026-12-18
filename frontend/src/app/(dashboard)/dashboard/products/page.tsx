@@ -79,25 +79,6 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {/* Floating Bulk Action Bar */}
-      {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
-          <span className="text-sm text-emerald-400 font-medium">
-            {selectedIds.length} product dipilih
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={ui.handleBulkDeleteClick}
-              className="h-8 cursor-pointer"
-            >
-              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
-            </Button>
-          </div>
-        </div>
-      )}
-
       {/* Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative max-w-md flex-1">
@@ -123,6 +104,26 @@ export default function ProductsPage() {
           <ViewToggle value={ui.view} onChange={ui.setView} />
         </div>
       </div>
+
+        {/* Floating Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {selectedIds.length} product dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Info count */}
       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
         <span>
@@ -131,6 +132,7 @@ export default function ProductsPage() {
         </span>
         {status.isFetching && <span>· Memuat…</span>}
       </div>
+      
       {ui.view === "list" ? (
         <ProductTable
           products={products}

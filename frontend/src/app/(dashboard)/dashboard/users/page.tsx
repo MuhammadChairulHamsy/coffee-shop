@@ -71,25 +71,6 @@ export default function UsersPage() {
       {/* Stat Cards */}
       <UserStatCards stats={stats} isLoading={isLoadingStats} />
 
-      {/* Floating Bulk Action Bar */}
-      {ui.selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
-          <span className="text-sm text-emerald-400 font-medium">
-            {ui.selectedIds.length} pengguna dipilih
-          </span>
-          <div className="flex gap-2">
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={ui.handleBulkDeleteClick}
-              className="h-8 cursor-pointer"
-            >
-              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
-            </Button>
-          </div>
-        </div>
-      )}
-
       {/* Filter Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full max-w-md flex-1">
@@ -122,6 +103,25 @@ export default function UsersPage() {
           </Button>
         </div>
       </div>
+
+      {/* Floating Bulk Action Bar */}
+      {ui.selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {ui.selectedIds.length} pengguna dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
         <span>

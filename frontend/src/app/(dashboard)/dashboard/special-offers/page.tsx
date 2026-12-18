@@ -1,7 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Plus, LayoutGrid, List, Download, RefreshCw, Trash2, Loader2 } from "lucide-react";
+import {
+  Plus,
+  LayoutGrid,
+  List,
+  Download,
+  RefreshCw,
+  Trash2,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -19,6 +27,9 @@ import { PromoStatus } from "@/schemas/promo.schema";
 import { PromoFormDialog } from "../components/promos/promo-form-dialog";
 import { PromoDeleteDialog } from "../components/promos/promo-delete-dialog";
 import { BulkDeleteDialog } from "../components/promos/bulk-delete-dialog";
+import { ViewToggle } from "../components/view-toggle";
+import { PromoGrid } from "../components/promos/promo-grid";
+import { PromoGridSkeleton } from "../components/promos/promo-grid-skeleton";
 
 export default function SpecialOffersPage() {
   const {
@@ -61,7 +72,7 @@ export default function SpecialOffersPage() {
         </div>
         <div className="flex gap-2">
           <Button
-           onClick={ui.handleExport}
+            onClick={ui.handleExport}
             disabled={ui.isExporting}
             className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
@@ -113,18 +124,11 @@ export default function SpecialOffersPage() {
             options={PROMO_TYPE_OPTIONS}
           />
 
-          <div className="flex items-center rounded-lg border border-neutral-800 bg-[#1A1A1A] p-1">
-            <button className="rounded p-1.5 text-neutral-400 hover:text-white">
-              <List className="h-4 w-4" />
-            </button>
-            <button className="rounded bg-neutral-800 p-1.5 text-white">
-              <LayoutGrid className="h-4 w-4" />
-            </button>
-          </div>
+          <ViewToggle value={ui.view} onChange={ui.setView} />
         </div>
       </div>
 
-       {ui.selectedIds.length > 0 && (
+      {ui.selectedIds.length > 0 && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
           <span className="text-sm text-emerald-400 font-medium">
             {ui.selectedIds.length} Promo dipilih
@@ -151,21 +155,44 @@ export default function SpecialOffersPage() {
       </div>
 
       {/* 3. DATA TABLE */}
-      <PromoTable
-        promos={promos}
-        meta={meta}
-        isLoading={status.isLoading}
-        isError={status.isError}
-        error={error}
-        onRetry={refetch}
-        page={ui.page}
-        onPageChange={ui.setPage}
-        onEdit={ui.handleEdit}
-        onDelete={ui.handleDelete}
-        selectedIds={ui.selectedIds}
-        onSelectOne={ui.handleSelectOne}
-        onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}
-      />
+      {ui.view === "list" ? (
+        <PromoTable
+          promos={promos}
+          meta={meta}
+          isLoading={status.isLoading}
+          isError={status.isError}
+          error={error}
+          onRetry={refetch}
+          page={ui.page}
+          onPageChange={ui.setPage}
+          onEdit={ui.handleEdit}
+          onDelete={ui.handleDelete}
+          selectedIds={ui.selectedIds}
+          onSelectOne={ui.handleSelectOne}
+          onSelectAll={(checked) => ui.handleSelectAll(promos, checked)}
+        />
+      ) : (
+        <>
+          {status.isLoading && <PromoGridSkeleton />}
+          {!status.isLoading && status.isError && error && (
+            <div className="flex h-32 items-center justify-center text-rose-400">
+              Gagal memuat data: {error.message}
+            </div>
+          )}
+          {!status.isLoading && !status.isError && promos.length === 0 && (
+            <div className="flex h-32 items-center justify-center text-neutral-500">
+              Tidak ada promo ditemukan.
+            </div>
+          )}
+          {!status.isLoading && !status.isError && promos.length > 0 && (
+            <PromoGrid
+              promos={promos}
+              onEdit={ui.handleEdit}
+              onDelete={ui.handleDelete}
+            />
+          )}
+        </>
+      )}
 
       <PromoFormDialog
         open={ui.isFormOpen}
@@ -181,7 +208,7 @@ export default function SpecialOffersPage() {
         }}
       />
 
-       <BulkDeleteDialog
+      <BulkDeleteDialog
         open={ui.isBulkDeleteOpen}
         onOpenChange={ui.setIsBulkDeleteOpen}
         count={ui.selectedIds.length}

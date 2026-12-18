@@ -103,7 +103,6 @@ export function PromoTable({
       {/* Pagination Footer */}
       <div className="flex flex-col gap-3 border-t border-neutral-800 p-4 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-neutral-500">
-          {/* ✅ Perbaiki teks dan gunakan meta.total jika ada */}
           Menampilkan {promos.length} dari {meta?.total ?? 0} promo
         </span>
         <DataPagination

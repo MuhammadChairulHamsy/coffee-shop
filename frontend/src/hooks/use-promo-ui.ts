@@ -6,12 +6,14 @@ import type { PromoTypeFilter } from "@/constants/promo-filters";
 import { promoService } from "@/services/promo.service";
 import { toast } from "sonner";
 import { downloadBlob, getTodayDateString } from "@/utils/download";
+import { ViewMode } from "@/types/ui";
 
 export function usePromoUI() {
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<PromoStatus | "all">(
     "all",
   );
+  const [view, setView] = React.useState<ViewMode>("list");
   const [typeFilter, setTypeFilter] = React.useState<PromoTypeFilter>("all");
   const [page, setPage] = React.useState(1);
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
@@ -110,6 +112,8 @@ export function usePromoUI() {
     // Filter State
     search,
     setSearch,
+    view,
+    setView,
     statusFilter,
     setStatusFilter,
     typeFilter,
