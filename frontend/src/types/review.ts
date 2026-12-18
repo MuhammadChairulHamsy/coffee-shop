@@ -1,13 +1,38 @@
-export type Review = {
-  id: number;
-  customer: string;
-  location: string;
-  initials: string;
-  product: string;
-  detail: string;
-  rating: number;
-  comment: string;
-  date: string;
-  status: string;
-  statusColor: string;
+import type { ApiError } from "@/lib/api-error";
+import type { Review } from "@/schemas/review.schema";
+
+export type ReviewTableProps = {
+  reviews: Review[];
+  meta?: { page: number; limit: number; total: number; totalPages: number };
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+  page: number;
+  onPageChange: (page: number) => void;
+  onDelete?: (review: Review) => void;
+  selectedIds?: number[];
+  onSelectOne?: (id: number, checked: boolean) => void;
+  onSelectAll?: (checked: boolean) => void;
+  onReply?: (review: Review) => void;
+  onRetry?: () => void;
+};
+
+export type ReviewStatCardsProps = {
+  stats?: {
+    averageRating: number;
+    totalReviews: number;
+    pendingReplies: number;
+  };
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+};
+
+export type ReviewStatCardProps = {
+  title: string;
+  value: string | number;
+  sub: string;
+  icon: React.ReactNode;
+  isWarning?: boolean;
+  isLoading?: boolean;
 };
