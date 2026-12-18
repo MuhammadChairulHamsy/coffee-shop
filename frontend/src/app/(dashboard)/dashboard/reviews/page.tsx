@@ -10,10 +10,12 @@ import {} from "../components/reviews/review-stat-cards";
 import {
   REVIEW_STATUS_OPTIONS,
   REVIEW_SORT_OPTIONS,
+  REVIEW_RATING_OPTIONS,
 } from "@/constants/review-filters";
 import { FilterSelect } from "../components/filter-select";
 import { ReviewTable } from "../components/reviews/review-table";
 import { ReviewStatCards } from "../components/reviews/review-stat-cards";
+import { SearchBar } from "../components/search-bar";
 
 export default function ReviewsPage() {
   const ui = useReviewUI();
@@ -63,30 +65,36 @@ export default function ReviewsPage() {
       <ReviewStatCards stats={stats} isLoading={isLoadingStats} />
 
       {/* Filter Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
-          <input
-            type="text"
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full max-w-md flex-1">
+          <SearchBar
             value={ui.search}
-            onChange={(e) => ui.setSearch(e.target.value)}
+            onChange={ui.setSearch}
             placeholder="Cari nama pelanggan, produk kopi, atau isi ulasan..."
-            className="h-10 w-full rounded-lg border border-neutral-800 bg-[#0A0A0A] pl-9 pr-4 text-sm text-neutral-200 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none focus:ring-1 focus:ring-neutral-600"
           />
         </div>
 
         <div className="flex flex-wrap gap-2">
           <FilterSelect
-            value={ui.sortFilter}
-            onValueChange={ui.setSortFilter}
-            options={REVIEW_SORT_OPTIONS}
-            indicator="sort"
+            value={ui.ratingFilter}
+            onValueChange={ui.setRatingFilter}
+            options={REVIEW_RATING_OPTIONS}
+            indicator="chevron"
+            className="h-10 rounded-lg border-neutral-800 bg-[#0A0A0A] text-xs"
           />
           <FilterSelect
             value={ui.statusFilter}
             onValueChange={ui.setStatusFilter}
             options={REVIEW_STATUS_OPTIONS}
             indicator="chevron"
+            className="h-10 rounded-lg border-neutral-800 bg-[#0A0A0A] text-xs"
+          />
+          <FilterSelect
+            value={ui.sortFilter}
+            onValueChange={ui.setSortFilter}
+            options={REVIEW_SORT_OPTIONS}
+            indicator="sort"
+            className="h-10 rounded-lg border-neutral-800 bg-[#0A0A0A] text-xs"
           />
         </div>
       </div>
