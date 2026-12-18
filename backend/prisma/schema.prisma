@@ -118,3 +118,20 @@ model Promo {
   @@index([code])
   @@index([isActive])
 }
+
+model Review {
+  id          Int      @id @default(autoincrement())
+  customerName String
+  customerEmail String
+  productName  String
+  rating      Int     
+  comment     String
+  status      String   @default("published") 
+  isReplied   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([rating])
+  @@index([createdAt])
+}
