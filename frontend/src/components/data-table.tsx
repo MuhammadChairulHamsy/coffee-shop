@@ -528,7 +528,7 @@ function TableCellViewer({ item }: { item: Order }) {
           <div className="space-y-2">
             <div className="flex justify-between text-xs">
               <span className="text-card-foreground">Produk:</span>
-              <span className="font-medium">{item.product} (x{item.quantity})</span>
+              <span className="font-medium">{item.products} (x{item.quantity})</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-card-foreground">Metode Pembayaran:</span>
