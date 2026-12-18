@@ -178,11 +178,11 @@ const columns = columnHelper.columns([
       </div>
     ),
   }),
-  columnHelper.accessor("product", {
+  columnHelper.accessor("products", {
     header: "Produk",
     cell: ({ row }) => (
       <span className="font-medium text-sm text-card-foreground">
-        {row.original.product} <span className="text-xs text-card-foreground">x{row.original.quantity}</span>
+        {row.original.products} <span className="text-xs text-card-foreground">x{row.original.quantity}</span>
       </span>
     ),
   }),

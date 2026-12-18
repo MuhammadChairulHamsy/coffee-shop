@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
 import { Coffee } from "lucide-react";
 import Image from "next/image";
@@ -18,20 +19,23 @@ const LoginPage = () => {
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <LoginForm />
+            {/* ✅ Bungkus LoginForm dengan Suspense */}
+            <Suspense fallback={<div className="text-sm text-muted-foreground">Memuat...</div>}>
+              <LoginForm />
+            </Suspense>
           </div>
         </div>
       </div>
       <div className="border-l-2 relative hidden bg-background lg:block">
-      <Image
-        src="/image/Sign-in.webp"
-        unoptimized
-        priority
-        width={400}
-        height={400}
-        alt="Hero Coffee"
-        className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-      />
+        <Image
+          src="/image/Sign-in.webp"
+          unoptimized
+          priority
+          width={400}
+          height={400}
+          alt="Hero Coffee"
+          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+        />
       </div>
     </div>
   );

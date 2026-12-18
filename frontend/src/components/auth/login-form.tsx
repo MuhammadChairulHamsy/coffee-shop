@@ -2,28 +2,33 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { signIn } from "@/lib/auth-client"; // Import dari klien Better Auth
+import { signIn } from "@/lib/auth-client"; 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const [isLoading, setIsLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // ✅ Ambil URL tujuan dari query ?redirect=
+  const redirectTo = searchParams.get("redirect") || "/";
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);
     try {
       await signIn.social({
         provider: "google",
-        callbackURL: "http://localhost:3000"
+        callbackURL: `${window.location.origin}${redirectTo}`,
       });
     } catch (error) {
-      console.error("Gagal login dengan Google", error);
+      console.error("Gagal login with Google", error);
       setIsLoading(false);
     }
   };
-
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <div className="flex flex-col items-center gap-1 text-center">

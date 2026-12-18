@@ -18,18 +18,19 @@ import {
 import { signOut } from "@/lib/auth-client";
 import { AuthUser } from "@/types/auth";
 import { EllipsisVerticalIcon, LogOutIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export function NavUser({ user }: { user: AuthUser }) {
   const { isMobile } = useSidebar();
   const router = useRouter();
+   const pathname = usePathname();
 
   const userInitial = user.name?.charAt(0).toUpperCase() ?? "U";
 
   const handleLogout = async () => {
     try {
       await signOut();
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
       router.refresh();
     } catch (error) {
       console.error("Gagal logout:", error);
