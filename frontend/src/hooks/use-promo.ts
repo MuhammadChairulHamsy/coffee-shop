@@ -34,7 +34,7 @@ export function usePromos(params?: ListPromosQuery) {
       isError: query.isError,
       isSuccess: query.isSuccess,
     },
-     error: query.error ? toApiError(query.error) : null,
+    error: query.error ? toApiError(query.error) : null,
     refetch: query.refetch,
   };
 }
@@ -50,7 +50,7 @@ export function usePromoStats() {
     stats: query.data,
     isLoading: query.isLoading,
     isError: query.isError,
-     error: query.error ? toApiError(query.error) : null,
+    error: query.error ? toApiError(query.error) : null,
   };
 }
 

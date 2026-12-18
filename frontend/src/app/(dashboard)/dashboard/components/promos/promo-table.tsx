@@ -14,6 +14,9 @@ import { PromoRow } from "./promo-row";
 import { DataPagination } from "@/components/data-pagination";
 import { PromoTableProps } from "@/types/promos";
 import { Button } from "@/components/ui/button";
+import { PromoTableSkeleton } from "./promo-table-skeleton";
+import { PromoErrorState } from "./promo-error-state";
+import { PromoEmptyState } from "./promo-empty-state";
 
 export function PromoTable({
   promos,
@@ -73,56 +76,13 @@ export function PromoTable({
         </TableHeader>
 
         <TableBody className="divide-y divide-neutral-800/60">
-          {/* 1. Loading */}
-          {isLoading && (
-            <TableRow>
-              <TableCell
-                colSpan={8}
-                className="py-10 text-center text-neutral-500"
-              >
-                Memuat data promo...
-              </TableCell>
-            </TableRow>
+          {isLoading && <PromoTableSkeleton />}
+
+          {!isLoading && isError && error && (
+            <PromoErrorState error={error} onRetry={onRetry} />
           )}
 
-          {/* 2. Error */}
-          {!isLoading && isError && (
-            <TableRow>
-              <TableCell colSpan={8} className="py-10 text-center">
-                <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                  <AlertCircle className="size-5 text-rose-400" />
-                  <p className="text-sm font-medium text-rose-400">
-                    Gagal memuat data promo
-                  </p>
-                  <p className="text-xs text-neutral-500">
-                    {error?.message || "Terjadi kesalahan"}
-                  </p>
-                  {onRetry && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={onRetry}
-                      className="mt-2"
-                    >
-                      Coba lagi
-                    </Button>
-                  )}
-                </div>
-              </TableCell>
-            </TableRow>
-          )}
-
-          {/* 3. Empty */}
-          {!isLoading && !isError && promos.length === 0 && (
-            <TableRow>
-              <TableCell
-                colSpan={8}
-                className="py-10 text-center text-neutral-500"
-              >
-                Tidak ada promo ditemukan.
-              </TableCell>
-            </TableRow>
-          )}
+          {!isLoading && !isError && promos.length === 0 && <PromoEmptyState />}
 
           {/* 4. Data */}
           {!isLoading &&
