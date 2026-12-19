@@ -17,6 +17,7 @@ import { ReviewTable } from "../components/reviews/review-table";
 import { ReviewStatCards } from "../components/reviews/review-stat-cards";
 import { SearchBar } from "../components/search-bar";
 import { BulkDeleteDialog } from "../components/reviews/bulk-delete-dialog";
+import { ReviewDeleteDialog } from "../components/reviews/review-delete-dialog";
 
 export default function ReviewsPage() {
   const ui = useReviewUI();
@@ -52,11 +53,11 @@ export default function ReviewsPage() {
         </div>
         <div className="flex flex-row gap-2">
           <Button
-          onClick={ui.handleExport}
+            onClick={ui.handleExport}
             disabled={ui.isExporting}
             className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
-             {ui.isExporting ? (
+            {ui.isExporting ? (
               <Loader2 className="mr-2 size-4 animate-spin" />
             ) : (
               <Download className="mr-2 size-4" />
@@ -107,7 +108,7 @@ export default function ReviewsPage() {
         </div>
       </div>
 
-       {ui.selectedIds.length > 0 && (
+      {ui.selectedIds.length > 0 && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
           <span className="text-sm text-emerald-400 font-medium">
             {ui.selectedIds.length} Promo dipilih
@@ -148,7 +149,15 @@ export default function ReviewsPage() {
         onSelectAll={(checked) => ui.handleSelectAll(reviews, checked)}
       />
 
-       <BulkDeleteDialog
+      <ReviewDeleteDialog
+        review={ui.deletingReview}
+        open={ui.isDeleteOpen}
+        onOpenChange={(open) => {
+          ui.setIsDeleteOpen(open);
+        }}
+      />
+
+      <BulkDeleteDialog
         open={ui.isBulkDeleteOpen}
         onOpenChange={ui.setIsBulkDeleteOpen}
         count={ui.selectedIds.length}
