@@ -10,6 +10,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { cn } from "@/lib/utils";
 
 type DataPaginationProps = {
   currentPage: number;
@@ -26,71 +27,76 @@ export function DataPagination({
 }: DataPaginationProps) {
   if (totalPages <= 1) return null;
 
-  // Fungsi untuk menentukan halaman mana saja yang ditampilkan (termasuk logika Ellipsis)
-  const getPageNumbers = () => {
-    const pages: (number | "ellipsis")[] = [];
-    
-    if (totalPages <= 7) {
-      // Jika halaman sedikit, tampilkan semua
-      for (let i = 1; i <= totalPages; i++) pages.push(i);
-    } else {
-      // Jika halaman banyak, tampilkan halaman awal, akhir, dan sekitar halaman aktif
-      pages.push(1);
-      
-      if (currentPage > 3) pages.push("ellipsis");
-      
-      const start = Math.max(2, currentPage - 1);
-      const end = Math.min(totalPages - 1, currentPage + 1);
-      
-      for (let i = start; i <= end; i++) pages.push(i);
-      
-      if (currentPage < totalPages - 2) pages.push("ellipsis");
-      
-      pages.push(totalPages);
+  /* ---------- Logika Nomor Halaman ala Shadcn ---------- */
+  const getPageNumbers = (): (number | "ellipsis")[] => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
-    
-    return pages;
+
+    if (currentPage <= 3) {
+      return [1, 2, 3, "ellipsis", totalPages];
+    }
+
+    if (currentPage >= totalPages - 2) {
+      return [1, "ellipsis", totalPages - 2, totalPages - 1, totalPages];
+    }
+
+    return [
+      1,
+      "ellipsis",
+      currentPage - 1,
+      currentPage,
+      currentPage + 1,
+      "ellipsis",
+      totalPages,
+    ];
   };
 
   return (
     <Pagination className={className}>
-      <PaginationContent>
-        {/* Tombol Previous */}
+      <PaginationContent className="gap-1">
+        {/* Previous */}
         <PaginationItem>
           <PaginationPrevious
-            href={`page=${currentPage - 1}`}
+            href="#"
             onClick={(e) => {
               e.preventDefault();
               if (currentPage > 1) onPageChange(currentPage - 1);
             }}
-            className={
-              currentPage <= 1
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer"
-            }
+            className={cn(
+              "text-sm font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white",
+              currentPage <= 1 && "pointer-events-none opacity-50",
+            )}
           />
         </PaginationItem>
 
-        {/* Nomor Halaman & Ellipsis */}
+        {/* Page Numbers & Ellipsis */}
         {getPageNumbers().map((page, index) => {
           if (page === "ellipsis") {
             return (
               <PaginationItem key={`ellipsis-${index}`}>
-                <PaginationEllipsis />
+                <PaginationEllipsis className="text-neutral-500" />
               </PaginationItem>
             );
           }
-          
+
+          const isActive = currentPage === page;
+
           return (
             <PaginationItem key={page}>
               <PaginationLink
-                href={`?page=${page}`}
-                isActive={currentPage === page}
+                href="#"
+                isActive={isActive}
                 onClick={(e) => {
                   e.preventDefault();
                   onPageChange(page);
                 }}
-                className="text-card-foreground cursor-pointer"
+                className={cn(
+                  "size-9 rounded-lg text-sm font-medium transition-colors",
+                  isActive
+                    ? "border border-neutral-700 bg-neutral-800 text-white"
+                    : "border border-transparent text-neutral-400 hover:bg-neutral-800 hover:text-white",
+                )}
               >
                 {page}
               </PaginationLink>
@@ -98,19 +104,18 @@ export function DataPagination({
           );
         })}
 
-        {/* Tombol Next */}
+        {/* Next */}
         <PaginationItem>
           <PaginationNext
-            href={`?page=${currentPage + 1}`}
+            href="#"
             onClick={(e) => {
               e.preventDefault();
               if (currentPage < totalPages) onPageChange(currentPage + 1);
             }}
-            className={
-              currentPage >= totalPages
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer"
-            }
+            className={cn(
+              "text-sm font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white",
+              currentPage >= totalPages && "pointer-events-none opacity-50",
+            )}
           />
         </PaginationItem>
       </PaginationContent>

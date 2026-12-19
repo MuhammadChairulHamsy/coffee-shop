@@ -23,7 +23,7 @@ export default function ReviewsPage() {
 
   const { reviews, meta, status, error, refetch } = useReviews({
     page: ui.page,
-    limit: 10,
+    limit: 1,
     search: debouncedSearch || undefined,
     status: ui.statusFilter === "all" ? undefined : ui.statusFilter,
     sort: ui.sortFilter,
