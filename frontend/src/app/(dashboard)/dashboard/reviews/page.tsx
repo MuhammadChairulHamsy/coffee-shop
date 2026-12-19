@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Plus, Search } from "lucide-react";
+import { Download, Loader2, Plus, Search } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useReviews, useReviewStats } from "@/hooks/use-reviews";
 import { useReviewUI } from "@/hooks/use-review-ui";
@@ -23,7 +23,7 @@ export default function ReviewsPage() {
 
   const { reviews, meta, status, error, refetch } = useReviews({
     page: ui.page,
-    limit: 1,
+    limit: 10,
     search: debouncedSearch || undefined,
     status: ui.statusFilter === "all" ? undefined : ui.statusFilter,
     sort: ui.sortFilter,
@@ -51,10 +51,16 @@ export default function ReviewsPage() {
         </div>
         <div className="flex flex-row gap-2">
           <Button
-            variant="outline"
+          onClick={ui.handleExport}
+            disabled={ui.isExporting}
             className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
-            <Download className="mr-2 size-4" /> Export Ulasan
+             {ui.isExporting ? (
+              <Loader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 size-4" />
+            )}
+            {ui.isExporting ? "Mengekspor..." : "Export Ulasan"}
           </Button>
           <Button className="cursor-pointer bg-white text-black hover:bg-neutral-200">
             <Plus className="mr-2 size-4" /> Moderasi Ulasan

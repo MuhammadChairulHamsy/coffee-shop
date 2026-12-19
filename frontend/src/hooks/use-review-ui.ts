@@ -7,6 +7,9 @@ import type {
   ReviewRatingFilter,
   ReviewSortFilter,
 } from "@/constants/review-filters";
+import { reviewService } from "@/services/review.service";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
+import { toast } from "sonner";
 
 export function useReviewUI() {
   const [search, setSearch] = React.useState("");
@@ -26,6 +29,8 @@ export function useReviewUI() {
     null,
   );
 
+  const [isExporting, setIsExporting] = React.useState(false);
+
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
     setSelectedIds((prev) =>
       checked ? [...prev, id] : prev.filter((x) => x !== id),
@@ -38,6 +43,21 @@ export function useReviewUI() {
     },
     [],
   );
+
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+      const blob = await reviewService.exportReviews();
+      const filename = `Data_Review_Coffesy_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
+      toast.success("Data review berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export:", error);
+      toast.error("Gagal mengunduh data review.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleDelete = React.useCallback((review: Review) => {
     setDeletingReview(review);
@@ -69,6 +89,8 @@ export function useReviewUI() {
     handleReset,
     handleDelete,
     isDeleteOpen,
+    isExporting,
+    handleExport,
     setIsDeleteOpen,
     deletingReview,
   };

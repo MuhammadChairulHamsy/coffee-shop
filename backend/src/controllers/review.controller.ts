@@ -4,6 +4,7 @@ import type {
   ListReviewsQuery,
   UpdateReviewStatusBody,
 } from "../schemas/review.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const getReviews = async (
   req: Request,
@@ -60,3 +61,48 @@ export const deleteReview = async (
     next(error);
   }
 };
+
+export const exportReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const reviews = await reviewService.getAllReviewsForExport();
+
+    const formattedReviews = reviews.map((r) => ({
+      id: r.id,
+      customerName: r.customerName,
+      customerEmail: r.customerEmail,
+      productName: r.productName,
+      rating: r.rating,
+      comment: r.comment,
+      status: r.status === "published" ? "Dipublikasikan" : "Disembunyikan",
+      isReplied: r.isReplied ? "Sudah" : "Belum",
+      createdAt: new Date(r.createdAt).toLocaleDateString("id-ID"),
+    }));
+
+    const csv = generateCSV(formattedReviews, [
+      { key: "id", title: "ID Ulasan" },
+      { key: "customerName", title: "Nama Pelanggan" },
+      { key: "customerEmail", title: "Email Pelanggan" },
+      { key: "productName", title: "Produk Kopi" },
+      { key: "rating", title: "Rating (1-5)" },
+      { key: "comment", title: "Ulasan" },
+      { key: "status", title: "Status" },
+      { key: "isReplied", title: "Sudah Dibalas" },
+      { key: "createdAt", title: "Tanggal" },
+    ]);
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Data_Review_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`,
+    );
+
+    res.status(200).send("\uFEFF" + csv);
+  } catch (error) {
+    next(error);
+  }
+};
+

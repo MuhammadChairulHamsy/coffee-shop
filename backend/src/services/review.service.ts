@@ -25,11 +25,15 @@ export const getAllReviews = async (params: ListReviewsQuery) => {
 
   const orderBy: Prisma.ReviewOrderByWithRelationInput = (() => {
     switch (sort) {
-      case "oldest": return { createdAt: "asc" };
-      case "rating-desc": return { rating: "desc" };
-      case "rating-asc": return { rating: "asc" };
+      case "oldest":
+        return { createdAt: "asc" };
+      case "rating-desc":
+        return { rating: "desc" };
+      case "rating-asc":
+        return { rating: "asc" };
       case "newest":
-      default: return { createdAt: "desc" };
+      default:
+        return { createdAt: "desc" };
     }
   })();
 
@@ -85,4 +89,21 @@ export const deleteReview = async (id: number) => {
   const existing = await prisma.review.findUnique({ where: { id } });
   if (!existing) throw new NotFoundError("Ulasan tidak ditemukan");
   return prisma.review.delete({ where: { id } });
+};
+
+export const getAllReviewsForExport = async () => {
+  return prisma.review.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      customerName: true,
+      customerEmail: true,
+      productName: true,
+      rating: true,
+      comment: true,
+      status: true,
+      isReplied: true,
+      createdAt: true,
+    },
+  });
 };

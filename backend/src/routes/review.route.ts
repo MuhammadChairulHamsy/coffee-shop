@@ -4,6 +4,7 @@ import {
   getReviewStats,
   updateReviewStatus,
   deleteReview,
+  exportReviews,
 } from "../controllers/review.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -34,5 +35,7 @@ router.delete(
   validate({ params: reviewIdParamSchema }),
   deleteReview,
 );
+
+router.get("/export", requireAuth, exportReviews);
 
 export { router as reviewRouter };
