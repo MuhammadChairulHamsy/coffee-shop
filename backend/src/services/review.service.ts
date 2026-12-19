@@ -91,6 +91,14 @@ export const deleteReview = async (id: number) => {
   return prisma.review.delete({ where: { id } });
 };
 
+export const deleteManyReviews = async (ids: number[]) => {
+  return prisma.review.deleteMany({
+    where: {
+      id: { in: ids },
+    },
+  });
+};
+
 export const getAllReviewsForExport = async () => {
   return prisma.review.findMany({
     orderBy: { createdAt: "desc" },

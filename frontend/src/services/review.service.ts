@@ -21,6 +21,11 @@ export const reviewService = {
   delete: async (id: number): Promise<void> => {
     await apiClient.delete(`/reviews/${id}`);
   },
+   deleteMany: async (ids: number[]): Promise<void> => {
+    await apiClient.delete("/reviews/bulk", {
+      data: { ids },
+    });
+  },
   exportReviews: async (): Promise<Blob> => {
     const response = await apiClient.get("/reviews/export", {
       responseType: "blob",

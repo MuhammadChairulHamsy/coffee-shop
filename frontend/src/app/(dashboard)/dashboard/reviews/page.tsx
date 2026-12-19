@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, Plus, Search } from "lucide-react";
+import { Download, Loader2, Plus, Search, Trash2 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useReviews, useReviewStats } from "@/hooks/use-reviews";
 import { useReviewUI } from "@/hooks/use-review-ui";
@@ -16,6 +16,7 @@ import { FilterSelect } from "../components/filter-select";
 import { ReviewTable } from "../components/reviews/review-table";
 import { ReviewStatCards } from "../components/reviews/review-stat-cards";
 import { SearchBar } from "../components/search-bar";
+import { BulkDeleteDialog } from "../components/reviews/bulk-delete-dialog";
 
 export default function ReviewsPage() {
   const ui = useReviewUI();
@@ -106,6 +107,32 @@ export default function ReviewsPage() {
         </div>
       </div>
 
+       {ui.selectedIds.length > 0 && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-900/50 bg-emerald-950/30 p-3 px-4 animate-in fade-in slide-in-from-top-2">
+          <span className="text-sm text-emerald-400 font-medium">
+            {ui.selectedIds.length} Promo dipilih
+          </span>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={ui.handleBulkDeleteClick}
+              className="h-8 cursor-pointer"
+            >
+              <Trash2 className="mr-2 size-3.5" /> Hapus Terpilih
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center gap-2 text-xs text-sidebar-foreground">
+        <span>
+          Menampilkan {reviews.length} reviews
+          {ui.selectedIds.length > 0 && ` · ${ui.selectedIds.length} dipilih`}
+        </span>
+        {status.isFetching && <span>· Memuat…</span>}
+      </div>
+
       {/* Table */}
       <ReviewTable
         reviews={reviews}
@@ -119,6 +146,14 @@ export default function ReviewsPage() {
         selectedIds={ui.selectedIds}
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(reviews, checked)}
+      />
+
+       <BulkDeleteDialog
+        open={ui.isBulkDeleteOpen}
+        onOpenChange={ui.setIsBulkDeleteOpen}
+        count={ui.selectedIds.length}
+        onConfirm={() => ui.executeBulkDelete(refetch)}
+        isPending={ui.isDeleting}
       />
     </div>
   );

@@ -62,6 +62,33 @@ export const deleteReview = async (
   }
 };
 
+export const deleteManyReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Tidak ada ID review yang dipilih",
+      });
+    }
+
+    await reviewService.deleteManyReviews(ids);
+
+    return res.status(200).json({
+      success: true,
+      message: `${ids.length} review berhasil dihapus`,
+    });
+  } catch (error) {
+    next(error);
+    return;
+  }
+};
+
 export const exportReviews = async (
   req: Request,
   res: Response,

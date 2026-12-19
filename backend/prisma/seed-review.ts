@@ -77,27 +77,36 @@ const reviews = [
 ];
 
 async function main() {
-  console.log("🌱 Mulai seeding ulasan...");
+  console.log("🌱 Seeding ulasan (idempotent)...\n");
 
-  // Cek apakah sudah ada data
-  const existingCount = await prisma.review.count();
-  if (existingCount > 0) {
-    console.log(`⚠️  Sudah ada ${existingCount} ulasan. Skip seeding.`);
-    console.log("   Kalau mau reset + seed ulang, jalankan:");
-    console.log("   pnpm prisma migrate reset\n");
-    return;
+  let added = 0;
+  let skipped = 0;
+
+  for (const review of reviews) {
+    // Cek apakah data sudah ada (berdasarkan email + produk)
+    const exists = await prisma.review.findFirst({
+      where: {
+        customerEmail: review.customerEmail,
+        productName: review.productName,
+      },
+    });
+
+    if (exists) {
+      skipped++;
+      continue;
+    }
+
+    await prisma.review.create({ data: review });
+    added++;
+    console.log(`✅ + ${review.customerName} - ${review.productName}`);
   }
 
-  const result = await prisma.review.createMany({
-    data: reviews,
-  });
-
-  console.log(`✅ Berhasil menambahkan ${result.count} ulasan!\n`);
+  console.log(`\n🎉 Selesai: ${added} ditambahkan, ${skipped} dilewati.`);
 }
 
 main()
   .catch((e) => {
-    console.error("❌ Seeding gagal:", e);
+    console.error("❌ Gagal:", e);
     process.exit(1);
   })
   .finally(async () => {

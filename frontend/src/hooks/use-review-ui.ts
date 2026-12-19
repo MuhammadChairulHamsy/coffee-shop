@@ -25,10 +25,12 @@ export function useReviewUI() {
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
 
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+  
   const [deletingReview, setDeletingReview] = React.useState<Review | null>(
     null,
   );
-
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+   const [isDeleting, setIsDeleting] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
 
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
@@ -58,6 +60,29 @@ export function useReviewUI() {
       setIsExporting(false);
     }
   };
+
+  const executeBulkDelete = async (refetch: () => void) => {
+    try {
+      setIsDeleting(true);
+
+      await reviewService.deleteMany(selectedIds);
+
+      toast.success(`${selectedIds.length} review berhasil dihapus`);
+
+      setSelectedIds([]);
+      setIsBulkDeleteOpen(false);
+      refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("Gagal menghapus promo");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleBulkDeleteClick = React.useCallback(() => {
+    setIsBulkDeleteOpen(true);
+  }, []);
 
   const handleDelete = React.useCallback((review: Review) => {
     setDeletingReview(review);
@@ -89,8 +114,13 @@ export function useReviewUI() {
     handleReset,
     handleDelete,
     isDeleteOpen,
+    isBulkDeleteOpen,
+    setIsBulkDeleteOpen,
+    isDeleting,
     isExporting,
     handleExport,
+    executeBulkDelete,
+    handleBulkDeleteClick,
     setIsDeleteOpen,
     deletingReview,
   };

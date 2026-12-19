@@ -5,6 +5,7 @@ import {
   updateReviewStatus,
   deleteReview,
   exportReviews,
+  deleteManyReviews,
 } from "../controllers/review.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -29,6 +30,9 @@ router.patch(
   validate({ params: reviewIdParamSchema, body: updateReviewStatusSchema }),
   updateReviewStatus,
 );
+
+router.delete("/bulk", requireAuth, deleteManyReviews);
+
 router.delete(
   "/:id",
   requireAuth,
