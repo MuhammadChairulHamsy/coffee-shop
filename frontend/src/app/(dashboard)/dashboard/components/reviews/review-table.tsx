@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ReviewRow } from "./review-row";
 import { DataPagination } from "@/components/data-pagination";
 import type { ReviewTableProps } from "@/types/review";
+import { ReviewTableSkeleton } from "./review-table-skeleton";
 
 export function ReviewTable({
   reviews,
@@ -68,25 +69,26 @@ export function ReviewTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading ? (
-            <TableRow>
-              <TableCell colSpan={8} className="h-32 text-center text-neutral-500">
-                Memuat ulasan...
-              </TableCell>
-            </TableRow>
-          ) : isError ? (
+          {isLoading && <ReviewTableSkeleton />}
+
+          {!isLoading && isError && (
             <TableRow>
               <TableCell colSpan={8} className="h-32 text-center text-rose-400">
                 Gagal memuat data: {error?.message}
               </TableCell>
             </TableRow>
-          ) : reviews.length === 0 ? (
+          )}
+
+          {!isLoading && !isError && reviews.length === 0 && (
             <TableRow>
               <TableCell colSpan={8} className="h-32 text-center text-neutral-500">
                 Tidak ada ulasan ditemukan.
               </TableCell>
             </TableRow>
-          ) : (
+          )}
+
+          {!isLoading &&
+            !isError &&
             reviews.map((review) => (
               <ReviewRow
                 key={review.id}
@@ -95,8 +97,7 @@ export function ReviewTable({
                 onSelectOne={onSelectOne}
                 onDelete={onDelete}
               />
-            ))
-          )}
+            ))}
         </TableBody>
       </Table>
 
