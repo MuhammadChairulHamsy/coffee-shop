@@ -27,6 +27,7 @@ export default function ReviewsPage() {
     search: debouncedSearch || undefined,
     status: ui.statusFilter === "all" ? undefined : ui.statusFilter,
     sort: ui.sortFilter,
+    rating: ui.ratingFilter === "all" ? undefined : Number(ui.ratingFilter),
   });
 
   const { stats, isLoading: isLoadingStats } = useReviewStats();
