@@ -181,6 +181,7 @@ export default function ReviewsPage() {
         review={ui.detailingReview}
         open={ui.isDetailOpen}
         onOpenChange={ui.setIsDetailOpen}
+        onDeleted={() => refetch()}
       />
       <ReviewDeleteDialog
         review={ui.deletingReview}
