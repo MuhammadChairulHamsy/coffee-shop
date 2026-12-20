@@ -9,8 +9,8 @@ import { PaymentSettings } from "../components/settings/payment-settings";
 import { ShippingSettings } from "../components/settings/shipping-settings";
 import { NotificationSettings } from "../components/settings/notification-settings";
 import { SecuritySettings } from "../components/settings/security-settings";
-import { StoreStatusCard } from "@/components/settings/store-status-card";
-import { IntegrationsCard } from "@/components/settings/integrations-card";
+import { StoreStatusCard } from "../components/settings/store-status-card";
+import { IntegrationsCard } from "../components/settings/integrations-card";
 
 const INTEGRATIONS = [
   { name: "Midtrans", sub: "Payment Gateway" },
