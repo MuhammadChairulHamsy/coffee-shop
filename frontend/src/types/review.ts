@@ -3,17 +3,17 @@ import type { Review } from "@/schemas/review.schema";
 
 export type ReviewTableProps = {
   reviews: Review[];
-  meta?: { page: number; limit: number; total: number; totalPages: number };
+  meta?: { totalPages: number; total: number };
   isLoading: boolean;
   isError?: boolean;
   error?: ApiError | null;
   page: number;
   onPageChange: (page: number) => void;
-  onDelete?: (review: Review) => void;
+  onReply?: (review: Review) => void;
+  onDetail?: (review: Review) => void;
   selectedIds?: number[];
   onSelectOne?: (id: number, checked: boolean) => void;
   onSelectAll?: (checked: boolean) => void;
-  onReply?: (review: Review) => void;
   onRetry?: () => void;
 };
 

@@ -38,3 +38,8 @@ export const updateReviewStatusSchema = z.object({
 });
 
 export type UpdateReviewStatusBody = z.infer<typeof updateReviewStatusSchema>;
+
+export const replyReviewSchema = z.object({
+  replyMessage: z.string().trim().min(1, "Balasan tidak boleh kosong").max(1000),
+});
+export type ReplyReviewBody = z.infer<typeof replyReviewSchema>;

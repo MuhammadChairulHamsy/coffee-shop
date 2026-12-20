@@ -12,6 +12,21 @@ export const reviewKeys = {
   stats: () => [...reviewKeys.all, "stats"] as const,
 };
 
+export function useReviewStats() {
+  const query = useQuery({
+    queryKey: reviewKeys.stats(),
+    queryFn: reviewService.getStats,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return {
+    stats: query.data,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error ? toApiError(query.error) : null,
+  };
+}
+
 export function useReviews(params?: ListReviewsQuery) {
   const query = useQuery({
     queryKey: reviewKeys.list(params),
@@ -33,19 +48,15 @@ export function useReviews(params?: ListReviewsQuery) {
   };
 }
 
-export function useReviewStats() {
-  const query = useQuery({
-    queryKey: reviewKeys.stats(),
-    queryFn: reviewService.getStats,
-    staleTime: 5 * 60 * 1000,
+export function useUpdateReviewStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: number; status: "published" | "hidden" }) =>
+      reviewService.updateStatus(id, status),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: reviewKeys.all });
+    },
   });
-
-  return {
-    stats: query.data,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error ? toApiError(query.error) : null,
-  };
 }
 
 export function useDeleteReview() {

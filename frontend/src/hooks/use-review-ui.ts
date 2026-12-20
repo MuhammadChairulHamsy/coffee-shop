@@ -23,14 +23,17 @@ export function useReviewUI() {
   const [page, setPage] = React.useState(1);
 
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
-
+  const [isModerateOpen, setIsModerateOpen] = React.useState(false);
+  const [moderatingReview, setModeratingReview] = React.useState<Review | null>(
+    null,
+  );
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
-  
+
   const [deletingReview, setDeletingReview] = React.useState<Review | null>(
     null,
   );
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
-   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [isDeleting, setIsDeleting] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
 
   const handleSelectOne = React.useCallback((id: number, checked: boolean) => {
@@ -84,17 +87,14 @@ export function useReviewUI() {
     setIsBulkDeleteOpen(true);
   }, []);
 
+  const handleModerate = React.useCallback((review: Review) => {
+    setModeratingReview(review);
+    setIsModerateOpen(true);
+  }, []);
+
   const handleDelete = React.useCallback((review: Review) => {
     setDeletingReview(review);
     setIsDeleteOpen(true);
-  }, []);
-
-  const handleReset = React.useCallback(() => {
-    setSearch("");
-    setStatusFilter("all");
-    setRatingFilter("all");
-    setSortFilter("newest");
-    setPage(1);
   }, []);
 
   return {
@@ -111,7 +111,9 @@ export function useReviewUI() {
     selectedIds,
     handleSelectOne,
     handleSelectAll,
-    handleReset,
+    isModerateOpen,
+    setIsModerateOpen,
+    moderatingReview,
     handleDelete,
     isDeleteOpen,
     isBulkDeleteOpen,
@@ -121,6 +123,7 @@ export function useReviewUI() {
     handleExport,
     executeBulkDelete,
     handleBulkDeleteClick,
+    handleModerate,
     setIsDeleteOpen,
     deletingReview,
   };

@@ -7,7 +7,10 @@ export const reviewSchema = z.object({
   id: z.number(),
   customerName: z.string(),
   customerEmail: z.string().email(),
+  customerLocation: z.string().optional(),
   productName: z.string(),
+  productVariant: z.string().optional(),
+  productWeight: z.string().optional(),
   rating: z.number().int().min(1).max(5),
   comment: z.string(),
   status: reviewStatusEnum,
@@ -33,7 +36,7 @@ export const listReviewsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().optional(),
   status: reviewStatusEnum.optional(),
-  rating: z.coerce.number().int().min(1).max(5).optional(), 
+  rating: z.coerce.number().int().min(1).max(5).optional(),
   sort: z.enum(["rating-desc", "rating-asc", "newest", "oldest"]).optional(),
 });
 

@@ -16,7 +16,6 @@ import { ReviewTableSkeleton } from "./review-table-skeleton";
 import { ReviewErrorState } from "./review-error-state";
 import { ReviewEmptyState } from "./review-empty-state";
 
-
 export function ReviewTable({
   reviews,
   meta,
@@ -25,13 +24,15 @@ export function ReviewTable({
   error,
   page,
   onPageChange,
+  onModerate,
   onDelete,
   selectedIds = [],
   onSelectOne,
   onSelectAll,
-  onRetry
+  onRetry,
 }: ReviewTableProps) {
-  const allSelected = reviews.length > 0 && selectedIds.length === reviews.length;
+  const allSelected =
+    reviews.length > 0 && selectedIds.length === reviews.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
 
   return (
@@ -76,10 +77,12 @@ export function ReviewTable({
           {isLoading && <ReviewTableSkeleton />}
 
           {!isLoading && isError && error && (
-            <ReviewErrorState error={error} onRetry={onRetry}/>
+            <ReviewErrorState error={error} onRetry={onRetry} />
           )}
 
-           {!isLoading && !isError && reviews.length === 0 && <ReviewEmptyState />}
+          {!isLoading && !isError && reviews.length === 0 && (
+            <ReviewEmptyState />
+          )}
 
           {!isLoading &&
             !isError &&
@@ -89,6 +92,7 @@ export function ReviewTable({
                 review={review}
                 isSelected={selectedIds.includes(review.id)}
                 onSelectOne={onSelectOne}
+                onModerate={onModerate}
                 onDelete={onDelete}
               />
             ))}

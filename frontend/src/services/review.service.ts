@@ -12,16 +12,20 @@ export const reviewService = {
     const { data } = await apiClient.get("/reviews", { params });
     return paginatedReviewsSchema.parse(data);
   },
-
   getStats: async (): Promise<ReviewStats> => {
     const { data } = await apiClient.get("/reviews/stats");
     return reviewStatsSchema.parse(data.data);
   },
-
+  updateStatus: async (
+    id: number,
+    status: "published" | "hidden",
+  ): Promise<void> => {
+    await apiClient.patch(`/reviews/${id}/status`, { status });
+  },
   delete: async (id: number): Promise<void> => {
     await apiClient.delete(`/reviews/${id}`);
   },
-   deleteMany: async (ids: number[]): Promise<void> => {
+  deleteMany: async (ids: number[]): Promise<void> => {
     await apiClient.delete("/reviews/bulk", {
       data: { ids },
     });

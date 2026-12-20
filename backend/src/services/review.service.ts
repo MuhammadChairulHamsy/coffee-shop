@@ -4,6 +4,7 @@ import type { Prisma } from "../generated/prisma/index.js";
 import type {
   ListReviewsQuery,
   UpdateReviewStatusBody,
+  ReplyReviewBody,
 } from "../schemas/review.schema.js";
 
 export const getAllReviews = async (params: ListReviewsQuery) => {
@@ -25,36 +26,22 @@ export const getAllReviews = async (params: ListReviewsQuery) => {
 
   const orderBy: Prisma.ReviewOrderByWithRelationInput = (() => {
     switch (sort) {
-      case "oldest":
-        return { createdAt: "asc" };
-      case "rating-desc":
-        return { rating: "desc" };
-      case "rating-asc":
-        return { rating: "asc" };
+      case "oldest": return { createdAt: "asc" };
+      case "rating-desc": return { rating: "desc" };
+      case "rating-asc": return { rating: "asc" };
       case "newest":
-      default:
-        return { createdAt: "desc" };
+      default: return { createdAt: "desc" };
     }
   })();
 
   const [data, total] = await prisma.$transaction([
-    prisma.review.findMany({
-      where,
-      orderBy,
-      skip,
-      take: limit,
-    }),
+    prisma.review.findMany({ where, orderBy, skip, take: limit }),
     prisma.review.count({ where }),
   ]);
 
   return {
     data,
-    meta: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    },
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
   };
 };
 
@@ -72,23 +59,45 @@ export const getReviewStats = async () => {
   };
 };
 
-export const updateReviewStatus = async (
-  id: number,
-  body: UpdateReviewStatusBody,
-) => {
+export const updateReviewStatus = async (id: number, body: UpdateReviewStatusBody) => {
   const existing = await prisma.review.findUnique({ where: { id } });
   if (!existing) throw new NotFoundError("Ulasan tidak ditemukan");
-
-  return prisma.review.update({
-    where: { id },
-    data: { status: body.status },
-  });
+  return prisma.review.update({ where: { id }, data: { status: body.status } });
 };
 
 export const deleteReview = async (id: number) => {
   const existing = await prisma.review.findUnique({ where: { id } });
   if (!existing) throw new NotFoundError("Ulasan tidak ditemukan");
   return prisma.review.delete({ where: { id } });
+};
+
+export const replyReview = async (id: number, body: ReplyReviewBody) => {
+  const existing = await prisma.review.findUnique({ where: { id } });
+  if (!existing) throw new NotFoundError("Ulasan tidak ditemukan");
+
+  return prisma.review.update({
+    where: { id },
+    data: {
+      replyMessage: body.replyMessage,
+      isReplied: true,
+      repliedAt: new Date(),
+    },
+  });
+};
+
+/**
+ * Moderasi otomatis: sembunyikan ulasan dengan rating < threshold
+ */
+export const autoModerateReviews = async (threshold = 3) => {
+  const result = await prisma.review.updateMany({
+    where: {
+      rating: { lt: threshold },
+      status: "published",
+    },
+    data: { status: "hidden" },
+  });
+
+  return { hiddenCount: result.count };
 };
 
 export const deleteManyReviews = async (ids: number[]) => {
@@ -106,11 +115,15 @@ export const getAllReviewsForExport = async () => {
       id: true,
       customerName: true,
       customerEmail: true,
+      customerLocation: true,
       productName: true,
+      productVariant: true,
+      productWeight: true,
       rating: true,
       comment: true,
       status: true,
       isReplied: true,
+      replyMessage: true,
       createdAt: true,
     },
   });

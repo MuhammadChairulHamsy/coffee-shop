@@ -120,16 +120,21 @@ model Promo {
 }
 
 model Review {
-  id          Int      @id @default(autoincrement())
-  customerName String
-  customerEmail String
-  productName  String
-  rating      Int     
-  comment     String
-  status      String   @default("published") 
-  isReplied   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               Int      @id @default(autoincrement())
+  customerName     String
+  customerEmail    String
+  customerLocation String?  
+  productName      String
+  productVariant   String? 
+  productWeight    String?  
+  rating           Int
+  comment          String
+  status           String   @default("published")
+  isReplied        Boolean  @default(false)
+  replyMessage     String? 
+  repliedAt        DateTime? 
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([status])
   @@index([rating])

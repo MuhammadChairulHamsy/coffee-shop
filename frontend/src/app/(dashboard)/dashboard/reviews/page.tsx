@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Download, Loader2, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useReviews, useReviewStats } from "@/hooks/use-reviews";
 import { useReviewUI } from "@/hooks/use-review-ui";
@@ -18,6 +18,7 @@ import { ReviewStatCards } from "../components/reviews/review-stat-cards";
 import { SearchBar } from "../components/search-bar";
 import { BulkDeleteDialog } from "../components/reviews/bulk-delete-dialog";
 import { ReviewDeleteDialog } from "../components/reviews/review-delete-dialog";
+import { ReviewModerateDialog } from "../components/reviews/review-moderate-dialog";
 
 export default function ReviewsPage() {
   const ui = useReviewUI();
@@ -64,8 +65,11 @@ export default function ReviewsPage() {
             )}
             {ui.isExporting ? "Mengekspor..." : "Export Ulasan"}
           </Button>
-          <Button className="cursor-pointer bg-white text-black hover:bg-neutral-200">
-            <Plus className="mr-2 size-4" /> Moderasi Ulasan
+          <Button
+            onClick={handleAutoModerate}
+            className="cursor-pointer bg-white text-black hover:bg-neutral-200"
+          >
+            <Sparkles className="mr-2 size-4" /> Moderasi Otomatis
           </Button>
         </div>
       </div>
@@ -149,6 +153,11 @@ export default function ReviewsPage() {
         onSelectAll={(checked) => ui.handleSelectAll(reviews, checked)}
       />
 
+      <ReviewModerateDialog
+        review={ui.moderatingReview}
+        open={ui.isModerateOpen}
+        onOpenChange={ui.setIsModerateOpen}
+      />
       <ReviewDeleteDialog
         review={ui.deletingReview}
         open={ui.isDeleteOpen}

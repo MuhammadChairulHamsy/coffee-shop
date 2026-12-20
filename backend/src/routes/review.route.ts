@@ -6,11 +6,14 @@ import {
   deleteReview,
   exportReviews,
   deleteManyReviews,
+  autoModerateReviews,
+  replyReview,
 } from "../controllers/review.controller.js";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
 import {
   listReviewsQuerySchema,
+  replyReviewSchema,
   reviewIdParamSchema,
   updateReviewStatusSchema,
 } from "../schemas/review.schema.js";
@@ -18,6 +21,9 @@ import {
 const router: IRouter = Router();
 
 router.get("/stats", requireAuth, getReviewStats);
+router.get("/export", requireAuth, exportReviews);
+router.post("/auto-moderate", requireAuth, autoModerateReviews);
+
 router.get(
   "/",
   requireAuth,
@@ -31,6 +37,13 @@ router.patch(
   updateReviewStatus,
 );
 
+router.patch(
+  "/:id/reply",
+  requireAuth,
+  validate({ params: reviewIdParamSchema, body: replyReviewSchema }),
+  replyReview,
+);
+
 router.delete("/bulk", requireAuth, deleteManyReviews);
 
 router.delete(
@@ -39,7 +52,5 @@ router.delete(
   validate({ params: reviewIdParamSchema }),
   deleteReview,
 );
-
-router.get("/export", requireAuth, exportReviews);
 
 export { router as reviewRouter };
