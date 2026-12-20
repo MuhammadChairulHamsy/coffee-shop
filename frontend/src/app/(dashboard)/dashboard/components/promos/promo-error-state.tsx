@@ -16,12 +16,12 @@ const getTitle = (status: number | null): string => {
   }
 };
 
-type UserErrorStateProps = {
+type PromoErrorStateProps = {
   error: ApiError;
   onRetry?: () => void;
 };
 
-export function PromoErrorState({ error, onRetry }: UserErrorStateProps) {
+export function PromoErrorState({ error, onRetry }: PromoErrorStateProps) {
   const router = useRouter();
   const title = getTitle(error.status);
 

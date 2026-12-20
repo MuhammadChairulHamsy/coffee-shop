@@ -13,6 +13,9 @@ import { ReviewRow } from "./review-row";
 import { DataPagination } from "@/components/data-pagination";
 import type { ReviewTableProps } from "@/types/review";
 import { ReviewTableSkeleton } from "./review-table-skeleton";
+import { ReviewErrorState } from "./review-error-state";
+import { ReviewEmptyState } from "./review-empty-state";
+
 
 export function ReviewTable({
   reviews,
@@ -26,6 +29,7 @@ export function ReviewTable({
   selectedIds = [],
   onSelectOne,
   onSelectAll,
+  onRetry
 }: ReviewTableProps) {
   const allSelected = reviews.length > 0 && selectedIds.length === reviews.length;
   const someSelected = selectedIds.length > 0 && !allSelected;
@@ -71,21 +75,11 @@ export function ReviewTable({
         <TableBody>
           {isLoading && <ReviewTableSkeleton />}
 
-          {!isLoading && isError && (
-            <TableRow>
-              <TableCell colSpan={8} className="h-32 text-center text-rose-400">
-                Gagal memuat data: {error?.message}
-              </TableCell>
-            </TableRow>
+          {!isLoading && isError && error && (
+            <ReviewErrorState error={error} onRetry={onRetry}/>
           )}
 
-          {!isLoading && !isError && reviews.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={8} className="h-32 text-center text-neutral-500">
-                Tidak ada ulasan ditemukan.
-              </TableCell>
-            </TableRow>
-          )}
+           {!isLoading && !isError && reviews.length === 0 && <ReviewEmptyState />}
 
           {!isLoading &&
             !isError &&
