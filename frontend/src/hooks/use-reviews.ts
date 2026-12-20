@@ -59,6 +59,23 @@ export function useUpdateReviewStatus() {
   });
 }
 
+export function useReplyReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, replyMessage }: { id: number; replyMessage: string }) =>
+      reviewService.reply(id, replyMessage),
+    onSuccess: () => qc.invalidateQueries({ queryKey: reviewKeys.all }),
+  });
+}
+
+export function useAutoModerateReviews() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (threshold: number) => reviewService.autoModerate(threshold),
+    onSuccess: () => qc.invalidateQueries({ queryKey: reviewKeys.all }),
+  });
+}
+
 export function useDeleteReview() {
   const qc = useQueryClient();
   return useMutation({

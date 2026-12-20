@@ -24,8 +24,8 @@ export function ReviewTable({
   error,
   page,
   onPageChange,
-  onModerate,
-  onDelete,
+  onReply,
+  onDetail,
   selectedIds = [],
   onSelectOne,
   onSelectAll,
@@ -92,8 +92,8 @@ export function ReviewTable({
                 review={review}
                 isSelected={selectedIds.includes(review.id)}
                 onSelectOne={onSelectOne}
-                onModerate={onModerate}
-                onDelete={onDelete}
+                onReply={onReply}
+                onDetail={onDetail}
               />
             ))}
         </TableBody>

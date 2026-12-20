@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useReviews, useReviewStats } from "@/hooks/use-reviews";
+import { useAutoModerateReviews, useReviews, useReviewStats } from "@/hooks/use-reviews";
 import { useReviewUI } from "@/hooks/use-review-ui";
 import {} from "../components/reviews/review-stat-cards";
 import {
@@ -18,7 +18,9 @@ import { ReviewStatCards } from "../components/reviews/review-stat-cards";
 import { SearchBar } from "../components/search-bar";
 import { BulkDeleteDialog } from "../components/reviews/bulk-delete-dialog";
 import { ReviewDeleteDialog } from "../components/reviews/review-delete-dialog";
-import { ReviewModerateDialog } from "../components/reviews/review-moderate-dialog";
+import { ReviewReplyDialog } from "../components/reviews/review-reply-dialog";
+import { ReviewDetailDialog } from "../components/reviews/review-detail-dialog";
+import { toast } from "sonner";
 
 export default function ReviewsPage() {
   const ui = useReviewUI();
@@ -34,10 +36,22 @@ export default function ReviewsPage() {
   });
 
   const { stats, isLoading: isLoadingStats } = useReviewStats();
+   const autoModerateMutation = useAutoModerateReviews();
 
   React.useEffect(() => {
     ui.setPage(1);
-  }, [debouncedSearch, ui.statusFilter, ui.sortFilter]);
+  }, [debouncedSearch,  ui.statusFilter, ui.sortFilter, ui.ratingFilter]);
+
+   const handleAutoModerate = async () => {
+    if (!window.confirm("Sembunyikan semua ulasan dengan rating di bawah 3?")) return;
+    try {
+      const result = await autoModerateMutation.mutateAsync(3);
+      toast.success(`${result.hiddenCount} ulasan berhasil disembunyikan`);
+      refetch();
+    } catch (error) {
+      toast.error("Gagal menjalankan moderasi otomatis");
+    }
+  };
 
   return (
     <div className="space-y-6 pb-10">
@@ -53,9 +67,10 @@ export default function ReviewsPage() {
           </p>
         </div>
         <div className="flex flex-row gap-2">
-          <Button
+         <Button
             onClick={ui.handleExport}
             disabled={ui.isExporting}
+            variant="outline"
             className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
             {ui.isExporting ? (
@@ -67,9 +82,11 @@ export default function ReviewsPage() {
           </Button>
           <Button
             onClick={handleAutoModerate}
+            disabled={autoModerateMutation.isPending}
             className="cursor-pointer bg-white text-black hover:bg-neutral-200"
           >
-            <Sparkles className="mr-2 size-4" /> Moderasi Otomatis
+            <Sparkles className="mr-2 size-4" />
+            {autoModerateMutation.isPending ? "Memproses..." : "Moderasi Otomatis"}
           </Button>
         </div>
       </div>
@@ -140,23 +157,30 @@ export default function ReviewsPage() {
 
       {/* Table */}
       <ReviewTable
-        reviews={reviews}
+         reviews={reviews}
         meta={meta}
         isLoading={status.isLoading}
         isError={status.isError}
         error={error}
         page={ui.page}
         onPageChange={ui.setPage}
-        onDelete={ui.handleDelete}
+        onReply={ui.handleReply}
+        onDetail={ui.handleDetail}
         selectedIds={ui.selectedIds}
         onSelectOne={ui.handleSelectOne}
         onSelectAll={(checked) => ui.handleSelectAll(reviews, checked)}
+        onRetry={refetch}
       />
 
-      <ReviewModerateDialog
-        review={ui.moderatingReview}
-        open={ui.isModerateOpen}
-        onOpenChange={ui.setIsModerateOpen}
+      <ReviewReplyDialog
+        review={ui.replyingReview}
+        open={ui.isReplyOpen}
+        onOpenChange={ui.setIsReplyOpen}
+      />
+      <ReviewDetailDialog
+        review={ui.detailingReview}
+        open={ui.isDetailOpen}
+        onOpenChange={ui.setIsDetailOpen}
       />
       <ReviewDeleteDialog
         review={ui.deletingReview}

@@ -7,13 +7,16 @@ export const reviewSchema = z.object({
   id: z.number(),
   customerName: z.string(),
   customerEmail: z.string().email(),
-  customerLocation: z.string().optional(),
+  customerLocation: z.string().nullable().optional(),
   productName: z.string(),
-  productVariant: z.string().optional(),
-  productWeight: z.string().optional(),
+  productVariant: z.string().nullable().optional(),
+  productWeight: z.string().nullable().optional(),
   rating: z.number().int().min(1).max(5),
   comment: z.string(),
   status: reviewStatusEnum,
+  isReplied: z.boolean(),
+  replyMessage: z.string().nullable().optional(),
+  repliedAt: z.string().nullable().optional(),
   createdAt: z.string(),
 });
 
@@ -39,7 +42,6 @@ export const listReviewsQuerySchema = z.object({
   rating: z.coerce.number().int().min(1).max(5).optional(),
   sort: z.enum(["rating-desc", "rating-asc", "newest", "oldest"]).optional(),
 });
-
 export type ListReviewsQuery = z.infer<typeof listReviewsQuerySchema>;
 
 export const reviewStatsSchema = z.object({
@@ -47,5 +49,9 @@ export const reviewStatsSchema = z.object({
   totalReviews: z.number(),
   pendingReplies: z.number(),
 });
-
 export type ReviewStats = z.infer<typeof reviewStatsSchema>;
+
+export const replyReviewBodySchema = z.object({
+  replyMessage: z.string().trim().min(1, "Balasan tidak boleh kosong").max(1000),
+});
+export type ReplyReviewBody = z.infer<typeof replyReviewBodySchema>;

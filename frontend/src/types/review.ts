@@ -3,7 +3,7 @@ import type { Review } from "@/schemas/review.schema";
 
 export type ReviewTableProps = {
   reviews: Review[];
-  meta?: { totalPages: number; total: number };
+  meta?: { page: number; limit: number; total: number; totalPages: number };
   isLoading: boolean;
   isError?: boolean;
   error?: ApiError | null;

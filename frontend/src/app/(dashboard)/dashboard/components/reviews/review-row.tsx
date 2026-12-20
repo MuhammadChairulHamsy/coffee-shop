@@ -119,7 +119,7 @@ export function ReviewRow({
             onClick={() => onReply?.(review)}
             className="h-8 cursor-pointer border-neutral-800 bg-transparent text-xs text-neutral-300 hover:bg-neutral-800"
           >
-            Balas
+            {review.isReplied ? "Lihat Balasan" : "Balas"}
           </Button>
           <Button
             variant="outline"

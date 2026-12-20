@@ -21,12 +21,17 @@ export function useReviewUI() {
   const [sortFilter, setSortFilter] =
     React.useState<ReviewSortFilter>("newest");
   const [page, setPage] = React.useState(1);
-
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
-  const [isModerateOpen, setIsModerateOpen] = React.useState(false);
-  const [moderatingReview, setModeratingReview] = React.useState<Review | null>(
+
+  const [isReplyOpen, setIsReplyOpen] = React.useState(false);
+  const [replyingReview, setReplyingReview] = React.useState<Review | null>(
     null,
   );
+  const [isDetailOpen, setIsDetailOpen] = React.useState(false);
+  const [detailingReview, setDetailingReview] = React.useState<Review | null>(
+    null,
+  );
+
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
 
   const [deletingReview, setDeletingReview] = React.useState<Review | null>(
@@ -87,9 +92,14 @@ export function useReviewUI() {
     setIsBulkDeleteOpen(true);
   }, []);
 
-  const handleModerate = React.useCallback((review: Review) => {
-    setModeratingReview(review);
-    setIsModerateOpen(true);
+  const handleReply = React.useCallback((review: Review) => {
+    setReplyingReview(review);
+    setIsReplyOpen(true);
+  }, []);
+
+  const handleDetail = React.useCallback((review: Review) => {
+    setDetailingReview(review);
+    setIsDetailOpen(true);
   }, []);
 
   const handleDelete = React.useCallback((review: Review) => {
@@ -111,9 +121,13 @@ export function useReviewUI() {
     selectedIds,
     handleSelectOne,
     handleSelectAll,
-    isModerateOpen,
-    setIsModerateOpen,
-    moderatingReview,
+    isReplyOpen,
+    setReplyingReview,
+    setIsReplyOpen,
+    setIsDetailOpen,
+    replyingReview,
+    isDetailOpen,
+    detailingReview,
     handleDelete,
     isDeleteOpen,
     isBulkDeleteOpen,
@@ -123,7 +137,8 @@ export function useReviewUI() {
     handleExport,
     executeBulkDelete,
     handleBulkDeleteClick,
-    handleModerate,
+    handleReply,
+    handleDetail,
     setIsDeleteOpen,
     deletingReview,
   };
