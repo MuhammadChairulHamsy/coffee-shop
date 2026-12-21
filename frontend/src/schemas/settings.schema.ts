@@ -1,30 +1,30 @@
 import { z } from "zod";
 
 export const storeSettingsSchema = z.object({
-  // Brand
-  storeName: z.string().trim().min(2, "Nama toko minimal 2 karakter"),
-  tagline: z.string().trim().optional(),
-  logoUrl: z.string().url().optional().nullable(),
-  email: z.string().email("Format email tidak valid"),
-  phone: z.string().trim().min(8, "Nomor telepon minimal 8 digit"),
-
-  // Address
-  address: z.string().trim().min(10, "Alamat minimal 10 karakter"),
-  operationalHours: z.string().trim().optional(),
+  id: z.number(),
+  storeName: z.string(),
+  tagline: z.string().nullable(),
+  logoUrl: z.string().nullable(),
+  email: z.string().email(),
+  phone: z.string(),
+  address: z.string(),
+  operationalHours: z.string().nullable(),
   timezone: z.enum(["wib", "wita", "wit"]),
-
-  // Currency & Tax
   currency: z.enum(["idr", "usd"]),
-  taxPercent: z.coerce.number().min(0).max(100),
-  priceFormat: z.string().optional(),
-
-  // Status
-  onlineStore: z.boolean().default(true),
+  taxPercent: z.number(),
+  priceFormat: z.string().nullable(),
+  onlineStore: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
 });
 
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;
 
-export const storeSettingsFormSchema = storeSettingsSchema.partial();
+export const storeSettingsFormSchema = storeSettingsSchema.partial().omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 export type StoreSettingsFormValues = z.infer<typeof storeSettingsFormSchema>;
 
