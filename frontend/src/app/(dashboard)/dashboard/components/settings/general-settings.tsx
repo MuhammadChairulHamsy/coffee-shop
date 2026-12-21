@@ -1,5 +1,7 @@
 "use client";
 
+import type { z } from "zod";
+import { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,8 +15,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Store, MapPin, CreditCard, Image as ImageIcon, UploadCloud } from "lucide-react";
 import { SettingsCard } from "./settings-card";
+import type { StoreSettingsFormInput } from "@/schemas/settings.schema";
 
-export function GeneralSettings() {
+type GeneralSettingsProps = {
+  form: UseFormReturn<StoreSettingsFormInput, any, any>;
+};
+export function GeneralSettings({ form }: GeneralSettingsProps) {
+  const errors = form.formState.errors;
+
   return (
     <div className="space-y-6">
       {/* Brand */}
@@ -36,27 +44,55 @@ export function GeneralSettings() {
                 </span>
               </div>
             </div>
-            <Button variant="secondary" size="sm" className="cursor-pointer bg-neutral-800 text-neutral-200 hover:bg-neutral-700">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="cursor-pointer bg-neutral-800 text-neutral-200 hover:bg-neutral-700"
+            >
               <UploadCloud className="mr-2 size-3.5" /> Unggah Logo
             </Button>
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Nama Toko</Label>
-            <Input defaultValue="Coffesy Roastery" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+            <Input
+              {...form.register("storeName")}
+              className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+            />
+            {errors.storeName && (
+              <p className="text-xs text-rose-400">{errors.storeName.message}</p>
+            )}
           </div>
+
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Tagline</Label>
-            <Input defaultValue="Artisanal Specialty Coffee & Micro-lot" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+            <Input
+              {...form.register("tagline")}
+              className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+            />
           </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Email Kontak</Label>
-              <Input defaultValue="hello@coffesy.id" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+              <Input
+                {...form.register("email")}
+                className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+              />
+              {errors.email && (
+                <p className="text-xs text-rose-400">{errors.email.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Nomor Telepon</Label>
-              <Input defaultValue="+62 812-3456-7890" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+              <Input
+                {...form.register("phone")}
+                className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+              />
+              {errors.phone && (
+                <p className="text-xs text-rose-400">{errors.phone.message}</p>
+              )}
             </div>
           </div>
         </div>
@@ -72,18 +108,32 @@ export function GeneralSettings() {
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Alamat Lengkap</Label>
             <Textarea
-              defaultValue="Jl. Kemang Raya No. 45, Jakarta Selatan"
+              {...form.register("address")}
               className="min-h-20 resize-none border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
             />
+            {errors.address && (
+              <p className="text-xs text-rose-400">{errors.address.message}</p>
+            )}
           </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Jam Operasional</Label>
-              <Input defaultValue="Senin - Minggu, 08:00 - 20:00 WIB" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+              <Input
+                {...form.register("operationalHours")}
+                className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Zona Waktu</Label>
-              <Select defaultValue="wib">
+              <Select
+                value={form.watch("timezone")}
+                onValueChange={(value) =>
+                  form.setValue("timezone", value as "wib" | "wita" | "wit", {
+                    shouldValidate: true,
+                  })
+                }
+              >
                 <SelectTrigger className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200">
                   <SelectValue />
                 </SelectTrigger>
@@ -107,7 +157,14 @@ export function GeneralSettings() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Mata Uang Default</Label>
-            <Select defaultValue="idr">
+            <Select
+              value={form.watch("currency")}
+              onValueChange={(value) =>
+                form.setValue("currency", value as "idr" | "usd", {
+                  shouldValidate: true,
+                })
+              }
+            >
               <SelectTrigger className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200">
                 <SelectValue />
               </SelectTrigger>
@@ -119,11 +176,21 @@ export function GeneralSettings() {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">PPN / Pajak (%)</Label>
-            <Input defaultValue="11%" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+            <Input
+              type="number"
+              {...form.register("taxPercent")}
+              className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+            />
+            {errors.taxPercent && (
+              <p className="text-xs text-rose-400">{errors.taxPercent.message}</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Format Harga</Label>
-            <Input defaultValue="Rp 150.000" className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200" />
+            <Input
+              {...form.register("priceFormat")}
+              className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
+            />
           </div>
         </div>
       </SettingsCard>

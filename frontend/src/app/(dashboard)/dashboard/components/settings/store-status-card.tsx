@@ -1,10 +1,17 @@
 "use client";
 
+import type { z } from "zod";
+import { UseFormReturn } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { SettingsCard } from "./settings-card";
-import type { StoreStatusCardProps } from "@/types/settings";
+import type { StoreSettingsFormInput } from "@/schemas/settings.schema";
 
-export function StoreStatusCard({ onlineStore, onToggle }: StoreStatusCardProps) {
+type StoreStatusCardProps = {
+  form: UseFormReturn<StoreSettingsFormInput, any, any>;
+};
+export function StoreStatusCard({ form }: StoreStatusCardProps) {
+  const onlineStore = form.watch("onlineStore");
+
   return (
     <SettingsCard title="Status Toko">
       <div className="flex items-start justify-between">
@@ -23,7 +30,9 @@ export function StoreStatusCard({ onlineStore, onToggle }: StoreStatusCardProps)
         </div>
         <Switch
           checked={onlineStore}
-          onCheckedChange={onToggle}
+          onCheckedChange={(checked) =>
+            form.setValue("onlineStore", checked, { shouldDirty: true })
+          }
           className="data-[state=checked]:bg-emerald-500"
         />
       </div>

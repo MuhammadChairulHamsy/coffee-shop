@@ -11,6 +11,8 @@ import { NotificationSettings } from "../components/settings/notification-settin
 import { SecuritySettings } from "../components/settings/security-settings";
 import { StoreStatusCard } from "../components/settings/store-status-card";
 import { IntegrationsCard } from "../components/settings/integrations-card";
+import { useSettingsForm } from "@/hooks/use-settings-form";
+import { Loader2 } from "lucide-react";
 
 const INTEGRATIONS = [
   { name: "Midtrans", sub: "Payment Gateway" },
@@ -21,10 +23,20 @@ const INTEGRATIONS = [
 
 export default function SettingsPage() {
   const ui = useSettingsUI();
+  const {
+    form,
+    isLoading,
+    isError,
+    error,
+    isPending,
+    isDirty,
+    onSubmit,
+    handleReset,
+  } = useSettingsForm();
 
   const renderTabContent = () => {
     switch (ui.activeTab) {
-      case "umum": return <GeneralSettings />;
+      case "umum": return <GeneralSettings form={form} />;
       case "pembayaran": return <PaymentSettings />;
       case "pengiriman": return <ShippingSettings />;
       case "notifikasi": return <NotificationSettings />;
@@ -33,22 +45,58 @@ export default function SettingsPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex h-[60vh] items-center justify-center text-neutral-400">
+        <Loader2 className="mr-2 size-4 animate-spin" /> Memuat pengaturan...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex h-[60vh] flex-col items-center justify-center gap-2 text-rose-400">
+        <p className="text-sm font-medium">Gagal memuat pengaturan</p>
+        <p className="text-xs text-neutral-500">{error?.message}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-50">Pengaturan Toko</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-50">
+            Pengaturan Toko
+          </h1>
           <p className="text-sm text-neutral-400">
             Konfigurasi profil rostery, operasional pengiriman, metode pembayaran, dan notifikasi sistem.
           </p>
         </div>
         <div className="flex flex-row gap-2">
-          <Button variant="outline" className="cursor-pointer border-neutral-800 bg-[#0A0A0A] text-neutral-300 hover:bg-neutral-800">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleReset}
+            disabled={!isDirty || isPending}
+            className="cursor-pointer border-neutral-800 bg-[#0A0A0A] text-neutral-300 hover:bg-neutral-800"
+          >
             Batal
           </Button>
-          <Button className="cursor-pointer bg-white text-black hover:bg-neutral-200">
-            Simpan Perubahan
+          <Button
+            type="button"
+            onClick={onSubmit}
+            disabled={!isDirty || isPending}
+            className="cursor-pointer bg-white text-black hover:bg-neutral-200"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 size-4 animate-spin" /> Menyimpan...
+              </>
+            ) : (
+              "Simpan Perubahan"
+            )}
           </Button>
         </div>
       </div>
@@ -74,17 +122,11 @@ export default function SettingsPage() {
 
       {/* Content Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Kolom Kiri (2/3) */}
         <div className="space-y-6 lg:col-span-2">
           {renderTabContent()}
         </div>
-
-        {/* Kolom Kanan (1/3) */}
         <div className="space-y-6 lg:col-span-1">
-          <StoreStatusCard
-            onlineStore={ui.onlineStore}
-            onToggle={ui.setOnlineStore}
-          />
+          <StoreStatusCard form={form} />
           <IntegrationsCard integrations={INTEGRATIONS} />
         </div>
       </div>
