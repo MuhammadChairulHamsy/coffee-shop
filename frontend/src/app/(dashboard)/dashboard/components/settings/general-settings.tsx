@@ -1,7 +1,6 @@
 "use client";
 
-import type { z } from "zod";
-import { UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,14 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Store, MapPin, CreditCard, Image as ImageIcon, UploadCloud } from "lucide-react";
+import { Store, MapPin, CreditCard } from "lucide-react";
 import { SettingsCard } from "./settings-card";
+import { LogoUpload } from "./logo-upload";
 import type { StoreSettingsFormInput } from "@/schemas/settings.schema";
 
 type GeneralSettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
 };
+
 export function GeneralSettings({ form }: GeneralSettingsProps) {
   const errors = form.formState.errors;
 
@@ -32,28 +32,18 @@ export function GeneralSettings({ form }: GeneralSettingsProps) {
         icon={<Store className="size-4" />}
       >
         <div className="space-y-6">
-          <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
-            <div className="flex items-center gap-4">
-              <div className="flex size-12 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800">
-                <ImageIcon className="size-5 text-neutral-500" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-neutral-200">Logo Toko</span>
-                <span className="text-[10px] text-neutral-500">
-                  PNG, JPG, atau SVG. Maksimal 2MB (disarankan 512x512px).
-                </span>
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="cursor-pointer bg-neutral-800 text-neutral-200 hover:bg-neutral-700"
-            >
-              <UploadCloud className="mr-2 size-3.5" /> Unggah Logo
-            </Button>
-          </div>
+          {/* ✅ Logo Upload */}
+          <LogoUpload
+            value={form.watch("logoUrl") ?? null}
+            onChange={(url) =>
+              form.setValue("logoUrl", url ?? "", {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+          />
 
+          {/* Nama Toko */}
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Nama Toko</Label>
             <Input
@@ -65,6 +55,7 @@ export function GeneralSettings({ form }: GeneralSettingsProps) {
             )}
           </div>
 
+          {/* Tagline */}
           <div className="space-y-1.5">
             <Label className="text-xs text-neutral-400">Tagline</Label>
             <Input
@@ -73,6 +64,7 @@ export function GeneralSettings({ form }: GeneralSettingsProps) {
             />
           </div>
 
+          {/* Email & Phone */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Email Kontak</Label>
