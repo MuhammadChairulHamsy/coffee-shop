@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import * as settingsService from "../services/settings.service.js";
-import type { UpdateSettingsBody } from "../schemas/settings.schema.js";
+import * as settingsService from "../services/setting.service.js";
+import type { UpdateSettingsBody } from "../schemas/setting.schema.js";
 
 export const getSettings = async (
   _req: Request,

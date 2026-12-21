@@ -16,7 +16,7 @@ import { router as productRouter } from "./routes/product.route.js";
 import { categoryRouter } from "./routes/category.route.js";
 import { promoRouter } from "./routes/promo.route.js";
 import { reviewRouter } from "./routes/review.route.js";
-import { settingsRouter } from "./routes/settings.route.js";
+import { settingsRouter } from "./routes/setting.route.js";
 import { uploadRouter } from "./routes/upload.route.js";
 
 const app: Express = express();

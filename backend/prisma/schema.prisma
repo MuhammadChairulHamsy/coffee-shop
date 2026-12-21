@@ -143,18 +143,55 @@ model Review {
 
 model StoreSettings {
   id                Int      @id @default(1)
+
+  // Brand
   storeName         String   @default("Coffesy")
   tagline           String?
   logoUrl           String?
   email             String   @default("hello@coffesy.id")
   phone             String   @default("+62 812-3456-7890")
-  address           String   @default("Jl. Sukun, Sumatra Utara")
+
+  // Address
+ address           String   @default("Jl. Sukun, Sumatra Utara")
   operationalHours  String?
   timezone          String   @default("wib")
+
+  // Currency & Tax
   currency          String   @default("idr")
   taxPercent        Int      @default(11)
   priceFormat       String?
+
+  // Status
   onlineStore       Boolean  @default(true)
+
+  // Payment
+  paymentGateways   String[] @default(["midtrans", "qris"])
+  allowCod          Boolean  @default(false)
+  allowBankTransfer Boolean  @default(true)
+
+  // Shipping
+  activeCouriers    String[] @default(["jne", "gosend"])
+  defaultWeightG    Int      @default(250)
+  defaultLengthCm   Int      @default(15)
+  defaultWidthCm    Int      @default(10)
+  pickupCity        String   @default("Jakarta Selatan")
+  pickupPostalCode  String   @default("12730")
+  pickupAddress     String   @default("Jl. Kemang Raya No. 45")
+
+  // Notification
+  notifyEmailNewOrder   Boolean  @default(true)
+  notifyEmailPayment    Boolean  @default(true)
+  notifyEmailLowStock   Boolean  @default(true)
+  notifyEmailNewReview  Boolean  @default(true)
+  notifyPushUrgentOrder Boolean  @default(true)
+  notifyPushLowRating   Boolean  @default(true)
+  whatsappNumber        String?
+
+  // Security
+  twoFactorEnabled      Boolean  @default(false)
+  sessionTimeoutMinutes Int      @default(60)
+  autoLogoutEnabled     Boolean  @default(true)
+
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
