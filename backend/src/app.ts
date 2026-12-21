@@ -16,6 +16,7 @@ import { router as productRouter } from "./routes/product.route.js";
 import { categoryRouter } from "./routes/category.route.js";
 import { promoRouter } from "./routes/promo.route.js";
 import { reviewRouter } from "./routes/review.route.js";
+import { settingsRouter } from "./routes/settings.route.js";
 
 const app: Express = express();
 
@@ -46,6 +47,7 @@ app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/promos", promoRouter);
 app.use("/api/reviews", reviewRouter);
+app.use("/api/settings", settingsRouter);
 
 // 4. Error handler PALING AKHIR
 app.use(errorHandler);
