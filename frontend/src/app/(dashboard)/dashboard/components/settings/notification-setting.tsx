@@ -13,33 +13,11 @@ import {
 import { Mail, MessageSquare, Smartphone } from "lucide-react";
 import { SettingsCard } from "./setting-card";
 import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
+import { EMAIL_NOTIFICATIONS } from "@/constants/setting-options";
 
 type NotificationSettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
 };
-
-const EMAIL_NOTIFICATIONS = [
-  {
-    key: "notifyEmailNewOrder",
-    label: "Pesanan Baru",
-    desc: "Setiap ada pesanan masuk",
-  },
-  {
-    key: "notifyEmailPayment",
-    label: "Pembayaran Berhasil",
-    desc: "Konfirmasi pembayaran pelanggan",
-  },
-  {
-    key: "notifyEmailLowStock",
-    label: "Stok Menipis",
-    desc: "Jika stok produk < 10",
-  },
-  {
-    key: "notifyEmailNewReview",
-    label: "Ulasan Baru",
-    desc: "Pelanggan menulis ulasan",
-  },
-] as const;
 
 export function NotificationSettings({ form }: NotificationSettingsProps) {
   return (

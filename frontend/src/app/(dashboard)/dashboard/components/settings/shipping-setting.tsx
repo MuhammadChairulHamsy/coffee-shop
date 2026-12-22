@@ -7,18 +7,12 @@ import { Switch } from "@/components/ui/switch";
 import { Truck, Package, MapPin } from "lucide-react";
 import { SettingsCard } from "./setting-card";
 import type{ StoreSettingsFormInput } from "@/schemas/setting.schema";
+import { COURIERS } from "@/constants/setting-options";
 
 
 type ShippingSettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
 };
-
-const COURIERS = [
-  { id: "jne", name: "JNE", desc: "Reguler, YES, OKE" },
-  { id: "gosend", name: "GoSend", desc: "Same-Day & Instant" },
-  { id: "jnt", name: "J&T Express", desc: "Reguler & Cargo" },
-  { id: "sicepat", name: "SiCepat", desc: "Reguler, BEST, Halu" },
-] as const;
 
 export function ShippingSettings({ form }: ShippingSettingsProps) {
   const errors = form.formState.errors;

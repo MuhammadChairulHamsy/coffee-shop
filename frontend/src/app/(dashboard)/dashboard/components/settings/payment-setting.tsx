@@ -2,24 +2,14 @@
 
 import type { UseFormReturn } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
-import { CreditCard, Wallet, Banknote, QrCode } from "lucide-react";
+import { CreditCard, Banknote } from "lucide-react";
 import { SettingsCard } from "./setting-card";
 import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
+import { PAYMENT_GATEWAYS } from "@/constants/setting-options";
 
 type PaymentSettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
 };
-
-const PAYMENT_GATEWAYS = [
-  {
-    id: "midtrans",
-    name: "Midtrans",
-    desc: "Payment Gateway",
-    icon: CreditCard,
-  },
-  { id: "qris", name: "QRIS", desc: "Pembayaran Instan", icon: QrCode },
-  { id: "xendit", name: "Xendit", desc: "Payment Gateway", icon: Wallet },
-] as const;
 
 export function PaymentSettings({ form }: PaymentSettingsProps) {
   const gateways = form.watch("paymentGateways") ?? [];

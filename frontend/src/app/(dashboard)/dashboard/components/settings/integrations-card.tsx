@@ -4,24 +4,11 @@ import type { UseFormReturn } from "react-hook-form";
 import { CheckCircle2 } from "lucide-react";
 import { SettingsCard } from "./setting-card";
 import { StoreSettingsFormInput } from "@/schemas/setting.schema";
-
+import { COURIERS, PAYMENT_GATEWAYS } from "@/constants/setting-options";
 
 type IntegrationsCardProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
 };
-
-const PAYMENT_GATEWAYS = [
-  { id: "midtrans", name: "Midtrans", sub: "Payment Gateway" },
-  { id: "qris", name: "QRIS", sub: "Pembayaran Instan" },
-  { id: "xendit", name: "Xendit", sub: "Payment Gateway" },
-] as const;
-
-const COURIERS = [
-  { id: "jne", name: "JNE", sub: "Kurir Reguler & YES" },
-  { id: "gosend", name: "GoSend", sub: "Pengiriman Same-Day" },
-  { id: "jnt", name: "J&T Express", sub: "Reguler & Cargo" },
-  { id: "sicepat", name: "SiCepat", sub: "Reguler, BEST, Halu" },
-] as const;
 
 export function IntegrationsCard({ form }: IntegrationsCardProps) {
   const paymentGateways = form.watch("paymentGateways") ?? [];
@@ -43,7 +30,8 @@ export function IntegrationsCard({ form }: IntegrationsCardProps) {
       }
     >
       <p className="mb-4 text-xs text-neutral-400">
-        Gerbang pembayaran dan layanan pengiriman yang aktif di halaman checkout.
+        Gerbang pembayaran dan layanan pengiriman yang aktif di halaman
+        checkout.
       </p>
 
       {integrations.length === 0 ? (
@@ -65,7 +53,9 @@ export function IntegrationsCard({ form }: IntegrationsCardProps) {
                   <span className="text-xs font-semibold text-neutral-200">
                     {item.name}
                   </span>
-                  <span className="text-[9px] text-neutral-500">{item.sub}</span>
+                  <span className="text-[9px] text-neutral-500">
+                    {item.sub}
+                  </span>
                 </div>
               </div>
               <span className="flex items-center gap-1 text-[9px] font-bold text-emerald-500">
