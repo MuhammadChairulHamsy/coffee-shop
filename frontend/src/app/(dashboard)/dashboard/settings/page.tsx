@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsUI } from "@/hooks/use-setting-ui";
 import { SETTINGS_TABS } from "@/constants/settings-tabs";
@@ -15,6 +14,7 @@ import { SettingTabConfirmDialog } from "../components/settings/setting-tab-conf
 import { useSettingsForm } from "@/hooks/use-setting-form";
 import { Loader2 } from "lucide-react";
 import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
+import { SettingPageSkeleton } from "../components/settings/setting-page-skeleton";
 
 export default function SettingsPage() {
   const {
@@ -44,12 +44,8 @@ export default function SettingsPage() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex h-[60vh] items-center justify-center text-neutral-400">
-        <Loader2 className="mr-2 size-4 animate-spin" /> Memuat pengaturan...
-      </div>
-    );
+   if (isLoading) {
+    return <SettingPageSkeleton />;
   }
 
   if (isError) {
