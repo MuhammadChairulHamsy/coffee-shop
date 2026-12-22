@@ -4,11 +4,11 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsUI } from "@/hooks/use-setting-ui";
 import { SETTINGS_TABS } from "@/constants/settings-tabs";
-import { GeneralSettings } from "../components/settings/general-settings";
-import { PaymentSettings } from "../components/settings/payment-settings";
-import { ShippingSettings } from "../components/settings/shipping-settings";
-import { NotificationSettings } from "../components/settings/notification-settings";
-import { SecuritySettings } from "../components/settings/security-settings";
+import { GeneralSettings } from "../components/settings/general-setting";
+import { PaymentSettings } from "../components/settings/payment-setting";
+import { ShippingSettings } from "../components/settings/shipping-setting";
+import { NotificationSettings } from "../components/settings/notification-setting";
+import { SecuritySettings } from "../components/settings/security-setting";
 import { StoreStatusCard } from "../components/settings/store-status-card";
 import { IntegrationsCard } from "../components/settings/integrations-card";
 import { useSettingsForm } from "@/hooks/use-setting-form";
@@ -37,10 +37,10 @@ export default function SettingsPage() {
   const renderTabContent = () => {
     switch (ui.activeTab) {
       case "umum": return <GeneralSettings form={form} />;
-      case "pembayaran": return <PaymentSettings />;
-      case "pengiriman": return <ShippingSettings />;
-      case "notifikasi": return <NotificationSettings />;
-      case "keamanan": return <SecuritySettings />;
+      case "pembayaran": return <PaymentSettings form={form} />;
+      case "pengiriman": return <ShippingSettings form={form} />;
+      case "notifikasi": return <NotificationSettings form={form} />;
+      case "keamanan": return <SecuritySettings form={form} />;
       default: return null;
     }
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import type { UseFormReturn } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Lock, Shield, Key, Clock, LogOut } from "lucide-react";
-import { SettingsCard } from "./settings-card";
+import { Lock, Shield, Key, Clock } from "lucide-react";
+import { StoreSettingsFormInput } from "@/schemas/setting.schema";
+import { SettingsCard } from "./setting-card";
 
-export function SecuritySettings() {
+
+type SecuritySettingsProps = {
+  form: UseFormReturn<StoreSettingsFormInput, any, any>;
+};
+
+export function SecuritySettings({ form }: SecuritySettingsProps) {
+  const errors = form.formState.errors;
+
   return (
     <div className="space-y-6">
       {/* Password */}
@@ -24,34 +32,17 @@ export function SecuritySettings() {
         icon={<Lock className="size-4" />}
       >
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs text-neutral-400">Kata Sandi Lama</Label>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-400">Kata Sandi Baru</Label>
-              <Input
-                type="password"
-                placeholder="••••••••"
-                className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-400">Konfirmasi Kata Sandi</Label>
-              <Input
-                type="password"
-                placeholder="••••••••"
-                className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
-              />
-            </div>
-          </div>
-          <Button size="sm" className="cursor-pointer bg-white text-black hover:bg-neutral-200">
-            Perbarui Kata Sandi
+          <p className="text-xs text-neutral-500">
+            Kata sandi dikelola melalui layanan autentikasi (Better Auth).
+            Gunakan menu profil untuk mengganti password.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
+          >
+            Buka Pengaturan Akun
           </Button>
         </div>
       </SettingsCard>
@@ -66,24 +57,19 @@ export function SecuritySettings() {
           <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-neutral-200">
-                Autentikasi Aplikasi
+                Aktifkan 2FA
               </span>
               <span className="text-xs text-neutral-500">
-                Gunakan Google Authenticator / Authy
+                Wajibkan kode verifikasi saat login
               </span>
             </div>
-            <Switch className="data-[state=checked]:bg-emerald-500" />
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-neutral-200">
-                Kode SMS
-              </span>
-              <span className="text-xs text-neutral-500">
-                Kode dikirim ke nomor terdaftar
-              </span>
-            </div>
-            <Switch className="data-[state=checked]:bg-emerald-500" />
+            <Switch
+              checked={form.watch("twoFactorEnabled")}
+              onCheckedChange={(checked) =>
+                form.setValue("twoFactorEnabled", checked, { shouldDirty: true })
+              }
+              className="data-[state=checked]:bg-emerald-500"
+            />
           </div>
         </div>
       </SettingsCard>
@@ -96,8 +82,18 @@ export function SecuritySettings() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs text-neutral-400">Batas Waktu Sesi (menit)</Label>
-            <Select defaultValue="60">
+            <Label className="text-xs text-neutral-400">
+              Batas Waktu Sesi (menit)
+            </Label>
+            <Select
+              value={String(form.watch("sessionTimeoutMinutes"))}
+              onValueChange={(value) =>
+                form.setValue("sessionTimeoutMinutes", Number(value), {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            >
               <SelectTrigger className="w-40 border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200">
                 <SelectValue />
               </SelectTrigger>
@@ -108,7 +104,13 @@ export function SecuritySettings() {
                 <SelectItem value="720">12 jam</SelectItem>
               </SelectContent>
             </Select>
+            {errors.sessionTimeoutMinutes && (
+              <p className="text-xs text-rose-400">
+                {errors.sessionTimeoutMinutes.message}
+              </p>
+            )}
           </div>
+
           <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
             <div className="flex items-center gap-3">
               <Clock className="size-4 text-neutral-400" />
@@ -121,15 +123,14 @@ export function SecuritySettings() {
                 </span>
               </div>
             </div>
-            <Switch defaultChecked className="data-[state=checked]:bg-emerald-500" />
+            <Switch
+              checked={form.watch("autoLogoutEnabled")}
+              onCheckedChange={(checked) =>
+                form.setValue("autoLogoutEnabled", checked, { shouldDirty: true })
+              }
+              className="data-[state=checked]:bg-emerald-500"
+            />
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
-          >
-            <LogOut className="mr-2 size-4" /> Logout Semua Perangkat
-          </Button>
         </div>
       </SettingsCard>
     </div>

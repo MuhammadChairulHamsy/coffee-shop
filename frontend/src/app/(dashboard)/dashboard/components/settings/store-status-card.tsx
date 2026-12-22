@@ -3,7 +3,7 @@
 import type { z } from "zod";
 import { UseFormReturn } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
-import { SettingsCard } from "./settings-card";
+import { SettingsCard } from "./setting-card";
 import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
 
 type StoreStatusCardProps = {

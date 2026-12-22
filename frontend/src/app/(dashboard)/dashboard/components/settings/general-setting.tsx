@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Store, MapPin, CreditCard } from "lucide-react";
-import { SettingsCard } from "./settings-card";
+import { SettingsCard } from "./setting-card";
 import { LogoUpload } from "./logo-upload";
 import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
 

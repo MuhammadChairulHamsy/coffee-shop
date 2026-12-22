@@ -1,5 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
-import { SettingsCard } from "./settings-card";
+import { SettingsCard } from "./setting-card";
 import type { IntegrationsCardProps } from "@/types/settings";
 
 export function IntegrationsCard({ integrations }: IntegrationsCardProps) {
