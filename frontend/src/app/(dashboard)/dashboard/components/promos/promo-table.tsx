@@ -3,17 +3,14 @@
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
-import { AlertCircle } from "lucide-react";
 import { PromoRow } from "./promo-row";
 import { DataPagination } from "@/components/data-pagination";
 import { PromoTableProps } from "@/types/promos";
-import { Button } from "@/components/ui/button";
 import { PromoTableSkeleton } from "./promo-table-skeleton";
 import { PromoErrorState } from "./promo-error-state";
 import { PromoEmptyState } from "./promo-empty-state";

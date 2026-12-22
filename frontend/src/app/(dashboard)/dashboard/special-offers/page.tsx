@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Plus,
-  Download,
-  Trash2,
-  Loader2,
-} from "lucide-react";
+import { Plus, Download, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromos, usePromoStats } from "@/hooks/use-promo";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -27,6 +22,8 @@ import { BulkDeleteDialog } from "../components/promos/bulk-delete-dialog";
 import { ViewToggle } from "../components/view-toggle";
 import { PromoGrid } from "../components/promos/promo-grid";
 import { PromoGridSkeleton } from "../components/promos/promo-grid-skeleton";
+import { PromoErrorState } from "../components/promos/promo-error-state";
+import { PromoEmptyState } from "../components/promos/promo-empty-state";
 
 export default function SpecialOffersPage() {
   const {
@@ -172,14 +169,11 @@ export default function SpecialOffersPage() {
         <>
           {status.isLoading && <PromoGridSkeleton />}
           {!status.isLoading && status.isError && error && (
-            <div className="flex h-32 items-center justify-center text-rose-400">
-              Gagal memuat data: {error.message}
-            </div>
+            <PromoErrorState error={error} onRetry={refetch} variant="grid" />
           )}
+
           {!status.isLoading && !status.isError && promos.length === 0 && (
-            <div className="flex h-32 items-center justify-center text-neutral-500">
-              Tidak ada promo ditemukan.
-            </div>
+            <PromoEmptyState variant="grid" />
           )}
           {!status.isLoading && !status.isError && promos.length > 0 && (
             <PromoGrid
