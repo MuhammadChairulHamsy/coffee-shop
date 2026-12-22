@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsUI } from "@/hooks/use-setting-ui";
 import { SETTINGS_TABS } from "@/constants/settings-tabs";
@@ -127,7 +126,7 @@ export default function SettingsPage() {
         </div>
         <div className="space-y-6 lg:col-span-1">
           <StoreStatusCard form={form} />
-          <IntegrationsCard integrations={INTEGRATIONS} />
+          <IntegrationsCard form={form} />
         </div>
       </div>
     </div>
