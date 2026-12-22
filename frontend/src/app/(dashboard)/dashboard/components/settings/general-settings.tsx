@@ -14,7 +14,7 @@ import {
 import { Store, MapPin, CreditCard } from "lucide-react";
 import { SettingsCard } from "./settings-card";
 import { LogoUpload } from "./logo-upload";
-import type { StoreSettingsFormInput } from "@/schemas/settings.schema";
+import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
 
 type GeneralSettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;

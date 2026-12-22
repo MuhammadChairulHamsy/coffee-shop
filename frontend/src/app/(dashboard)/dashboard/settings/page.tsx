@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { useSettingsUI } from "@/hooks/use-settings-ui";
+import { useSettingsUI } from "@/hooks/use-setting-ui";
 import { SETTINGS_TABS } from "@/constants/settings-tabs";
 import { GeneralSettings } from "../components/settings/general-settings";
 import { PaymentSettings } from "../components/settings/payment-settings";
@@ -11,7 +11,7 @@ import { NotificationSettings } from "../components/settings/notification-settin
 import { SecuritySettings } from "../components/settings/security-settings";
 import { StoreStatusCard } from "../components/settings/store-status-card";
 import { IntegrationsCard } from "../components/settings/integrations-card";
-import { useSettingsForm } from "@/hooks/use-settings-form";
+import { useSettingsForm } from "@/hooks/use-setting-form";
 import { Loader2 } from "lucide-react";
 
 const INTEGRATIONS = [

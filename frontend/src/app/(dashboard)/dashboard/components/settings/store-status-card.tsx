@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { UseFormReturn } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { SettingsCard } from "./settings-card";
-import type { StoreSettingsFormInput } from "@/schemas/settings.schema";
+import type { StoreSettingsFormInput } from "@/schemas/setting.schema";
 
 type StoreStatusCardProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;

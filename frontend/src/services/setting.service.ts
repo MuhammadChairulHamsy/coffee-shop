@@ -1,5 +1,5 @@
 import { apiClient } from "@/utils/api";
-import { storeSettingsSchema, type StoreSettings } from "@/schemas/settings.schema";
+import { storeSettingsSchema, type StoreSettings } from "@/schemas/setting.schema";
 
 export const settingsService = {
   get: async (): Promise<StoreSettings> => {

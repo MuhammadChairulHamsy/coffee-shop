@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { settingsService } from "@/services/settings.service";
+import { settingsService } from "@/services/setting.service";
 import { toApiError } from "@/lib/api-error";
-import type { StoreSettings } from "@/schemas/settings.schema";
+import type { StoreSettings } from "@/schemas/setting.schema";
 
 export const settingsKeys = {
   all: ["settings"] as const,
