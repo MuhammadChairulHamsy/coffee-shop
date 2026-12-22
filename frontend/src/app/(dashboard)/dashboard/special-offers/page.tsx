@@ -3,10 +3,7 @@
 import * as React from "react";
 import {
   Plus,
-  LayoutGrid,
-  List,
   Download,
-  RefreshCw,
   Trash2,
   Loader2,
 } from "lucide-react";

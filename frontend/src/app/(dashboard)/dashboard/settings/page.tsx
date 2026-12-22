@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useSettingsUI } from "@/hooks/use-setting-ui";
 import { SETTINGS_TABS } from "@/constants/settings-tabs";
@@ -10,18 +11,12 @@ import { NotificationSettings } from "../components/settings/notification-settin
 import { SecuritySettings } from "../components/settings/security-setting";
 import { StoreStatusCard } from "../components/settings/store-status-card";
 import { IntegrationsCard } from "../components/settings/integrations-card";
+import { SettingTabConfirmDialog } from "../components/settings/setting-tab-confirm-dialog";
 import { useSettingsForm } from "@/hooks/use-setting-form";
 import { Loader2 } from "lucide-react";
-
-const INTEGRATIONS = [
-  { name: "Midtrans", sub: "Payment Gateway" },
-  { name: "QRIS", sub: "Pembayaran Instan" },
-  { name: "JNE", sub: "Kurir Reguler & YES" },
-  { name: "GoSend", sub: "Pengiriman Same-Day" },
-];
+import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
 
 export default function SettingsPage() {
-  const ui = useSettingsUI();
   const {
     form,
     isLoading,
@@ -32,6 +27,11 @@ export default function SettingsPage() {
     onSubmit,
     handleReset,
   } = useSettingsForm();
+
+  const ui = useSettingsUI({ onReset: handleReset, isDirty });
+
+  // ✅ Warning browser saat tutup tab / refresh
+  useUnsavedChangesWarning(isDirty);
 
   const renderTabContent = () => {
     switch (ui.activeTab) {
@@ -106,7 +106,7 @@ export default function SettingsPage() {
           {SETTINGS_TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => ui.setActiveTab(tab.id)}
+              onClick={() => ui.handleTabClick(tab.id)}
               className={`whitespace-nowrap pb-3 text-sm font-medium transition-colors ${
                 ui.activeTab === tab.id
                   ? "border-b-2 border-white text-white"
@@ -129,6 +129,14 @@ export default function SettingsPage() {
           <IntegrationsCard form={form} />
         </div>
       </div>
+
+      <SettingTabConfirmDialog
+        open={ui.confirmOpen}
+        onOpenChange={ui.handleCancelSwitch}
+        onConfirm={ui.handleConfirmSwitch}
+        onCancel={ui.handleCancelSwitch}
+        isPending={isPending}
+      />
     </div>
   );
 }
