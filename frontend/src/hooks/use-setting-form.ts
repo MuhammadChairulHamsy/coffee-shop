@@ -99,7 +99,7 @@ const toFormValues = (settings: StoreSettings): StoreSettingsFormInput => ({
 /* ---------- Hook ---------- */
 
 export function useSettingsForm() {
-  const { settings, isLoading, isError, error } = useSettings();
+  const { settings, isLoading, isError, error, refetch } = useSettings();
   const updateMutation = useUpdateSettings();
 
   const form = useForm<StoreSettingsFormInput, any, StoreSettingsFormOutput>({
@@ -148,5 +148,6 @@ export function useSettingsForm() {
     isDirty: form.formState.isDirty,
     onSubmit,
     handleReset,
+    refetch
   };
 }

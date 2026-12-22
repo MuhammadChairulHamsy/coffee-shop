@@ -15,6 +15,7 @@ import { useSettingsForm } from "@/hooks/use-setting-form";
 import { Loader2 } from "lucide-react";
 import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
 import { SettingPageSkeleton } from "../components/settings/setting-page-skeleton";
+import { SettingErrorState } from "../components/settings/setting-error-state";
 
 export default function SettingsPage() {
   const {
@@ -26,6 +27,7 @@ export default function SettingsPage() {
     isDirty,
     onSubmit,
     handleReset,
+    refetch,
   } = useSettingsForm();
 
   const ui = useSettingsUI({ onReset: handleReset, isDirty });
@@ -35,26 +37,27 @@ export default function SettingsPage() {
 
   const renderTabContent = () => {
     switch (ui.activeTab) {
-      case "umum": return <GeneralSettings form={form} />;
-      case "pembayaran": return <PaymentSettings form={form} />;
-      case "pengiriman": return <ShippingSettings form={form} />;
-      case "notifikasi": return <NotificationSettings form={form} />;
-      case "keamanan": return <SecuritySettings form={form} />;
-      default: return null;
+      case "umum":
+        return <GeneralSettings form={form} />;
+      case "pembayaran":
+        return <PaymentSettings form={form} />;
+      case "pengiriman":
+        return <ShippingSettings form={form} />;
+      case "notifikasi":
+        return <NotificationSettings form={form} />;
+      case "keamanan":
+        return <SecuritySettings form={form} />;
+      default:
+        return null;
     }
   };
 
-   if (isLoading) {
+  if (isLoading) {
     return <SettingPageSkeleton />;
   }
 
-  if (isError) {
-    return (
-      <div className="flex h-[60vh] flex-col items-center justify-center gap-2 text-rose-400">
-        <p className="text-sm font-medium">Gagal memuat pengaturan</p>
-        <p className="text-xs text-neutral-500">{error?.message}</p>
-      </div>
-    );
+  if (isError && error) {
+    return <SettingErrorState error={error} onRetry={refetch} />;
   }
 
   return (
@@ -66,7 +69,8 @@ export default function SettingsPage() {
             Pengaturan Toko
           </h1>
           <p className="text-sm text-neutral-400">
-            Konfigurasi profil rostery, operasional pengiriman, metode pembayaran, dan notifikasi sistem.
+            Konfigurasi profil rostery, operasional pengiriman, metode
+            pembayaran, dan notifikasi sistem.
           </p>
         </div>
         <div className="flex flex-row gap-2">
@@ -117,9 +121,7 @@ export default function SettingsPage() {
 
       {/* Content Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {renderTabContent()}
-        </div>
+        <div className="space-y-6 lg:col-span-2">{renderTabContent()}</div>
         <div className="space-y-6 lg:col-span-1">
           <StoreStatusCard form={form} />
           <IntegrationsCard form={form} />
