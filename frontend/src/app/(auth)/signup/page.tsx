@@ -1,5 +1,6 @@
 import { SignupForm } from "@/components/auth/signup-form";
 import { Coffee } from "lucide-react";
+import { Suspense } from "react";
 
 export default function SignupPage() {
   return (
@@ -15,7 +16,13 @@ export default function SignupPage() {
         </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-xs">
-            <SignupForm />
+            <Suspense
+              fallback={
+                <div className="text-sm text-neutral-400">Memuat...</div>
+              }
+            >
+              <SignupForm />
+            </Suspense>
           </div>
         </div>
       </div>
