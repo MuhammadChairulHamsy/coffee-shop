@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 import {
   Field,
@@ -16,7 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSignup } from "@/hooks/use-signup";
-import { GoogleLoginButton } from "@/components/google-login-button";
+import { GoogleLoginButton } from "@/components/ui/google-login-button";
+import { PasswordInput } from "../ui/password-input";
 
 export function SignupForm({
   className,
@@ -66,9 +66,8 @@ export function SignupForm({
 
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">Kata Sandi</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             aria-invalid={!!errors.password}
             {...form.register("password")}
           />
@@ -76,10 +75,11 @@ export function SignupForm({
         </Field>
 
         <Field data-invalid={!!errors.confirmPassword}>
-          <FieldLabel htmlFor="confirm-password">Konfirmasi Kata Sandi</FieldLabel>
-          <Input
+          <FieldLabel htmlFor="confirm-password">
+            Konfirmasi Kata Sandi
+          </FieldLabel>
+          <PasswordInput
             id="confirm-password"
-            type="password"
             aria-invalid={!!errors.confirmPassword}
             {...form.register("confirmPassword")}
           />

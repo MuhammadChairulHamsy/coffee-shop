@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 import {
   Field,
@@ -16,7 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLogin } from "@/hooks/use-login";
-import { GoogleLoginButton } from "@/components/google-login-button";
+import { GoogleLoginButton } from "@/components/ui/google-login-button";
+import { PasswordInput } from "../ui/password-input";
 
 export function LoginForm({
   className,
@@ -64,9 +64,8 @@ export function LoginForm({
               Lupa kata sandi Anda?
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             aria-invalid={!!errors.password}
             {...form.register("password")}
           />
