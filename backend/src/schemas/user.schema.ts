@@ -24,5 +24,5 @@ export const updateUserBodySchema = createUserBodySchema.partial();
 export type UpdateUserBody = z.infer<typeof updateUserBodySchema>;
 
 export const userIdParamSchema = z.object({
-  id: z.string().uuid("ID Pengguna tidak valid"),
+ id: z.string().trim().min(1, "ID Pengguna tidak valid"),
 });
