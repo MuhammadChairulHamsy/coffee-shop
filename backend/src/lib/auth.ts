@@ -10,6 +10,14 @@ export const auth = betterAuth({
   baseURL: "http://localhost:3001",
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: ["http://localhost:3000"],
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    autoSignIn: true,
+  },
+
   socialProviders: {
     google: { 
       clientId: env.GOOGLE_CLIENT_ID!,

@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-const disableNavbarFooter = ["/login"];
+const disableNavbarFooter = ["/login", "/signup"];
 
 export default function ConditionalLayout({
   children,
