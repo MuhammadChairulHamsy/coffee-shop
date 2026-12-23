@@ -15,7 +15,7 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    autoSignIn: true,
+    autoSignIn: false,
   },
 
   socialProviders: {

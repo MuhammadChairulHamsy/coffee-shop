@@ -11,7 +11,18 @@ import { signIn, signUp } from "@/lib/auth-client";
 export function useSignup() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") || "/login";
+
+  /**
+   * Setelah register email berhasil → arahkan ke /login
+   * (user login manual dengan akun yang baru dibuat)
+   */
+  const redirectAfterSignup = searchParams.get("redirect") || "/login";
+
+  /**
+   * Setelah login Google dari halaman signup → arahkan ke /
+   * (user sudah login via Google, tidak perlu ke /login)
+   */
+  const redirectAfterGoogle = searchParams.get("redirect") || "/";
 
   const [isLoading, setIsLoading] = React.useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
@@ -26,6 +37,7 @@ export function useSignup() {
     },
   });
 
+  // ✅ Email/password register → redirect ke /login
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       setIsLoading(true);
@@ -33,7 +45,9 @@ export function useSignup() {
         name: values.name,
         email: values.email,
         password: values.password,
-        callbackURL: redirectTo,
+        // ✅ Setelah register, langsung login (autoSignIn) → ke redirectAfterSignup
+        // Tapi kita override: signUp.email auto sign-in, lalu push ke /login
+        callbackURL: undefined, // biar tidak auto-redirect, kita push manual
       });
 
       if (error) {
@@ -41,8 +55,8 @@ export function useSignup() {
         return;
       }
 
-      toast.success("Akun berhasil dibuat");
-      router.push(redirectTo);
+      toast.success("Akun berhasil dibuat. Silakan login.");
+      router.push(redirectAfterSignup);
       router.refresh();
     } catch {
       toast.error("Terjadi kesalahan");
@@ -51,12 +65,13 @@ export function useSignup() {
     }
   });
 
+  // ✅ Google OAuth login → redirect ke /
   const handleGoogleLogin = async () => {
     try {
       setIsGoogleLoading(true);
       await signIn.social({
         provider: "google",
-        callbackURL: `${window.location.origin}${redirectTo}`,
+        callbackURL: `${window.location.origin}${redirectAfterGoogle}`,
       });
     } catch (error) {
       console.error("Gagal login with Google", error);
