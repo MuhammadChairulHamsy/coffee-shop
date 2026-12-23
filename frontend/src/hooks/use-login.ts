@@ -31,6 +31,10 @@ export function useLogin() {
       });
 
       if (error) {
+        if (error.status === 403) {
+          toast.error("Email belum terverifikasi. Cek inbox Anda.");
+          return;
+        }
         toast.error(error.message ?? "Email atau password salah");
         return;
       }

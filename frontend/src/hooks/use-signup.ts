@@ -12,16 +12,7 @@ export function useSignup() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  /**
-   * Setelah register email berhasil → arahkan ke /login
-   * (user login manual dengan akun yang baru dibuat)
-   */
-  const redirectAfterSignup = searchParams.get("redirect") || "/login";
-
-  /**
-   * Setelah login Google dari halaman signup → arahkan ke /
-   * (user sudah login via Google, tidak perlu ke /login)
-   */
+  const redirectAfterSignup = searchParams.get("redirect") || "/verify-email";
   const redirectAfterGoogle = searchParams.get("redirect") || "/";
 
   const [isLoading, setIsLoading] = React.useState(false);
@@ -45,9 +36,6 @@ export function useSignup() {
         name: values.name,
         email: values.email,
         password: values.password,
-        // ✅ Setelah register, langsung login (autoSignIn) → ke redirectAfterSignup
-        // Tapi kita override: signUp.email auto sign-in, lalu push ke /login
-        callbackURL: undefined, // biar tidak auto-redirect, kita push manual
       });
 
       if (error) {
@@ -55,9 +43,10 @@ export function useSignup() {
         return;
       }
 
-      toast.success("Akun berhasil dibuat. Silakan login.");
-      router.push(redirectAfterSignup);
-      router.refresh();
+      toast.success("Akun dibuat! Cek email Anda untuk verifikasi.");
+      router.push(
+        `${redirectAfterSignup}?email=${encodeURIComponent(values.email)}`,
+      );
     } catch {
       toast.error("Terjadi kesalahan");
     } finally {

@@ -1,9 +1,14 @@
-add new fitur settings:
+add new fitur:
 
-<!-- 1. Loading skeleton saat isLoading -->
-<!-- 2. Error state saat API gagal -->
-3. Perubahan password/2FA 
+<!-- 1. Email verification -->
+2. Forgot password flow
+4. Rate limiting login/register
+5. Password policy lanjutan (uppercase, number, special)
+6. autoSignIn behavior
+7. Error handling 401 di proxy
+8. OAuth user tanpa password
+9. Perubahan password/2FA 
  - Hanya toggle, belum terhubung ke Better Auth
  - Fitur belum fungsional
-4. Preview logoUrl di storefront
-5. Konfirmasi hapus logo
+10. Preview logoUrl di storefront
+11. Konfirmasi hapus logo
