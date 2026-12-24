@@ -50,24 +50,29 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
 
     sendVerificationEmail: async ({ user, url, token }) => {
+      const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+      const urlObj = new URL(url);
+      urlObj.searchParams.set("callbackURL", `${frontendUrl}/`);
+      const verifyLink = urlObj.toString();
+
       void sendEmail({
         to: user.email,
         subject: "Verifikasi Email Coffesy",
         html: `
-          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-            <h2>Halo ${user.name},</h2>
-            <p>Terima kasih telah mendaftar di Coffesy.</p>
-            <p>Klik tombol di bawah untuk memverifikasi email Anda:</p>
-            <a href="${url}" 
-               style="display: inline-block; padding: 12px 24px; background: #b45309; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
-              Verifikasi Email
-            </a>
-            <p style="color: #666; font-size: 12px;">
-              Link ini berlaku 1 jam. Jika Anda tidak mendaftar, abaikan email ini.
-            </p>
-          </div>
-        `,
-        text: `Verifikasi email Anda: ${url}`,
+      <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+        <h2>Halo ${user.name},</h2>
+        <p>Terima kasih telah mendaftar di Coffesy.</p>
+        <p>Klik tombol di bawah untuk memverifikasi email Anda:</p>
+        <a href="${verifyLink}" 
+           style="display: inline-block; padding: 12px 24px; background: #b45309; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+          Verifikasi Email
+        </a>
+        <p style="color: #666; font-size: 12px;">
+          Link ini berlaku 1 jam. Jika Anda tidak mendaftar, abaikan email ini.
+        </p>
+      </div>
+    `,
+        text: `Verifikasi email Anda: ${verifyLink}`,
       });
     },
   },

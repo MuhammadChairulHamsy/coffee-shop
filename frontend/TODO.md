@@ -1,7 +1,7 @@
 add new fitur:
 
 <!-- 1. Email verification -->
-2. Forgot password flow
+<!-- 2. Forgot password flow -->
 4. Rate limiting login/register
 5. Password policy lanjutan (uppercase, number, special)
 6. autoSignIn behavior
