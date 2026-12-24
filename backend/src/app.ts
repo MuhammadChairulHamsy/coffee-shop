@@ -21,7 +21,13 @@ import { uploadRouter } from "./routes/upload.route.js";
 
 const app: Express = express();
 
-// 1. CORS
+// 1. Request logger (paling awal, agar semua request ter-log)
+app.use(pinoHttp({ logger }));
+
+// 2. Security headers
+app.use(helmet());
+
+// 3. CORS
 app.use(
   cors({
     origin: "http://localhost:3000",
@@ -29,41 +35,14 @@ app.use(
   }),
 );
 
-// 2. Auth handler HARUS sebelum body parser
+// 4. Auth handler 
 app.all("/api/auth/*path", toNodeHandler(auth));
 
-// 3. Body parser
+// 5. Body parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (_req, res) => {
-  res.json({
-    success: true,
-    message: "🚀 Coffee Shop API is running smoothly!",
-  });
-});
-
-app.use("/api/users", userRouter);
-app.use("/api/products", productRouter);
-app.use("/api/categories", categoryRouter);
-app.use("/api/promos", promoRouter);
-app.use("/api/reviews", reviewRouter);
-app.use("/api/settings", settingsRouter);
-app.use("/api/upload", uploadRouter);
-
-// 4. Error handler PALING AKHIR
-app.use(errorHandler);
-
-// 5. Rate Limit
-app.use("/api", apiLimiter);
-
-// 6. Request Logger
-app.use(pinoHttp({ logger }));
-
-// 7. Security Headers (Helmet)
-app.use(helmet());
-
-// 8. Health Check Endpoint
+// 6. Health check (sebelum rate limit — biar monitoring tidak kena limit)
 app.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -72,6 +51,29 @@ app.get("/health", async (_req, res) => {
     res.status(503).json({ status: "error", db: "disconnected" });
   }
 });
+
+// 7. Root
+app.get("/", (_req, res) => {
+  res.json({
+    success: true,
+    message: "🚀 Coffee Shop API is running smoothly!",
+  });
+});
+
+// 8. Rate limit untuk API
+app.use("/api", apiLimiter);
+
+// 9. Routes
+app.use("/api/users", userRouter);
+app.use("/api/products", productRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/promos", promoRouter);
+app.use("/api/reviews", reviewRouter);
+app.use("/api/settings", settingsRouter);
+app.use("/api/upload", uploadRouter);
+
+// 10. Error handler PALING AKHIR
+app.use(errorHandler);
 
 const PORT = env.PORT || 3001;
 app.listen(PORT, () => {
