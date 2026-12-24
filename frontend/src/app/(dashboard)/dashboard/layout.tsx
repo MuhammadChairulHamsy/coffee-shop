@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { getAuthUser } from "@/lib/auth-server";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,11 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await getAuthUser();
-  if (!user) redirect("/login");
+ if (!user) {
+    const headersList = await headers();
+    const pathname = headersList.get("x-invoke-path") || "/dashboard";
+    redirect(`/login?redirect=${encodeURIComponent(pathname)}`);
+  }
 
   return (
     <SidebarProvider

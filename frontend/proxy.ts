@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
     request.cookies.get("better-auth.session_token") ||
     request.cookies.get("__Secure-better-auth.session_token");
 
-  const isAuthenticated = Boolean(sessionCookie);
+  const isAuthenticated = Boolean(sessionCookie?.value);
 
   // 2. ✅ Hanya lindungi halaman di bawah /dashboard
   //    (semua halaman admin berada di sini)
