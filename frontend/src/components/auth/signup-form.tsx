@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useSignup } from "@/hooks/use-signup";
 import { GoogleLoginButton } from "@/components/ui/google-login-button";
 import { PasswordInput } from "../ui/password-input";
+import { PasswordStrength } from "./password-strength";
 
 export function SignupForm({
   className,
@@ -71,6 +72,7 @@ export function SignupForm({
             aria-invalid={!!errors.password}
             {...form.register("password")}
           />
+          <PasswordStrength password={form.watch("password") || ""} />
           {errors.password && <FieldError errors={[errors.password]} />}
         </Field>
 

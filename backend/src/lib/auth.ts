@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma.js";
 import { sendEmail } from "./email.js";
+import { passwordSchema } from "@/schemas/auth.schema.js";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -30,6 +31,17 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     autoSignIn: false,
     requireEmailVerification: true,
+
+     validatePassword: async ({ password }: {password: string}) => {
+      const result = passwordSchema.safeParse(password);
+      if (!result.success) {
+        return {
+          valid: false,
+          message: result.error.issues[0]?.message ?? "Password tidak valid",
+        };
+      }
+      return { valid: true };
+    },
 
     sendResetPassword: async ({ user, url, token }) => {
       void sendEmail({
