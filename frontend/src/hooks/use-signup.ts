@@ -38,10 +38,14 @@ export function useSignup() {
         password: values.password,
       });
 
-      if (error) {
-        toast.error(error.message ?? "Gagal mendaftar");
+     if (error) {
+      if (error.status === 429) {
+        toast.error("Terlalu banyak percobaan registrasi. Coba lagi dalam 1 menit.");
         return;
       }
+      toast.error(error.message ?? "Gagal mendaftar");
+      return;
+    }
 
       toast.success("Akun dibuat! Cek email Anda untuk verifikasi.");
       router.push(

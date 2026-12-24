@@ -4,7 +4,10 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { forgotPasswordSchema, type ForgotPasswordValues } from "@/schemas/auth.schema";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordValues,
+} from "@/schemas/auth.schema";
 import { authClient } from "@/lib/auth-client";
 
 export function useForgotPassword() {
@@ -25,6 +28,10 @@ export function useForgotPassword() {
       });
 
       if (error) {
+        if (error.status === 429) {
+          toast.error("Terlalu banyak percobaan. Coba lagi dalam 1 menit.");
+          return;
+        }
         toast.error(error.message ?? "Gagal mengirim email reset");
         return;
       }

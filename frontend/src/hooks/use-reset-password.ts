@@ -34,9 +34,13 @@ export function useResetPassword() {
       });
 
       if (error) {
-        toast.error(error.message ?? "Gagal mereset password");
+      if (error.status === 429) {
+        toast.error("Terlalu banyak percobaan. Coba lagi dalam 1 menit.");
         return;
       }
+      toast.error(error.message ?? "Gagal mereset password");
+      return;
+    }
 
       toast.success("Password berhasil direset. Silakan login.");
       router.push("/login");
