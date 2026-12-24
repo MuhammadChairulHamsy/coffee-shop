@@ -18,6 +18,31 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     autoSignIn: false,
     requireEmailVerification: true,
+
+    sendResetPassword: async ({ user, url, token }) => {
+      void sendEmail({
+        to: user.email,
+        subject: "Reset password coffesy",
+        html: `
+          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+            <h2>Halo ${user.name},</h2>
+            <p>Kami menerima permintaan untuk mereset password akun Coffesy Anda.</p>
+            <p>Klik tombol di bawah untuk membuat password baru:</p>
+            <a href="${url}"
+               style="display: inline-block; padding: 12px 24px; background: #b45309; color: white; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+              Reset Password
+            </a>
+            <p style="color: #666; font-size: 12px;">
+              Link ini berlaku 1 jam. Jika Anda tidak meminta reset password, abaikan email ini.
+            </p>
+          </div>
+        `,
+        text: `Reset password Anda: ${url}`,
+      });
+    },
+    onPasswordReset: async ({ user }) => {
+      console.log(`✅ Password berhasil di-reset untuk ${user.email}`);
+    },
   },
 
   emailVerification: {
