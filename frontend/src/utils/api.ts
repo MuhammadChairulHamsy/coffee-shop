@@ -26,6 +26,7 @@ apiClient.interceptors.response.use(
         const currentPath = window.location.pathname + window.location.search;
 
         toast.error("Sesi Anda telah berakhir", {
+          id: "session-expired",
           description: "Silakan login kembali untuk melanjutkan.",
           duration: 6000,
           action: {

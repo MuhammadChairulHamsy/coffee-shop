@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import {
   getUserStats,
   getUsers,
+  getMe,
   createUser,
   updateUser,
   deleteUser,
@@ -26,6 +27,7 @@ router.get(
   validate({ query: listUsersQuerySchema }),
   getUsers,
 );
+router.get("/me", requireAuth, getMe);
 router.post(
   "/",
   requireAuth,

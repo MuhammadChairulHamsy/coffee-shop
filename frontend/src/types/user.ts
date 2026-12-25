@@ -51,3 +51,15 @@ export type UserFormDialogProps = {
   onOpenChange: (open: boolean) => void;
   user?: User | null; 
 };
+
+export type MeResponse = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: string;
+  status: string;
+  emailVerified: boolean;
+  providers: string[];
+  hasPassword: boolean;
+};

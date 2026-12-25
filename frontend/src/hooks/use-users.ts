@@ -13,14 +13,15 @@ import type {
   UpdateUserPayload,
 } from "@/schemas/user.schema";
 import { toApiError } from "@/lib/api-error";
+import { MeResponse } from "@/types/user";
 
 export const userKeys = {
   all: ["users"] as const,
   list: (params?: ListUsersQuery) =>
     [...userKeys.all, "list", params ?? {}] as const,
+  stats: () => [...userKeys.all, "stats"] as const,
+  me: () => [...userKeys.all, "me"] as const,
 };
-
-export const userStatsKey = ["users", "stats"] as const;
 
 export function useUserStats() {
   const query = useQuery({
@@ -54,6 +55,22 @@ export function useUsers(params?: ListUsersQuery) {
     },
     error: query.error ? toApiError(query.error) : null,
     refetch: query.refetch,
+  };
+}
+
+export function useMe() {
+  const query = useQuery<MeResponse>({
+    queryKey: userKeys.me(),
+    queryFn: () => userService.getMe(),
+    staleTime: 5 * 60 * 1000, 
+    retry: false, 
+  });
+
+  return {
+    data: query.data,      
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error ? toApiError(query.error) : null,
   };
 }
 

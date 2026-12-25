@@ -77,6 +77,33 @@ export const getAllUsers = async (params: ListUsersQuery) => {
   };
 };
 
+export const getUserMe = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      accounts: {
+        select: { providerId: true },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new NotFoundError("Pengguna tidak ditemukan");
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    image: user.image,
+    role: user.role,
+    status: user.status,
+    emailVerified: user.emailVerified,
+    providers: user.accounts.map((a) => a.providerId),
+    hasPassword: user.accounts.some((a) => a.providerId === "credential"),
+  };
+};
+
 export const createUser = async (body: CreateUserBody) => {
   // Cek apakah email sudah terdaftar
   const existingUser = await prisma.user.findUnique({
@@ -146,3 +173,4 @@ export const getAllUsersForExport = async () => {
     },
   });
 };
+
