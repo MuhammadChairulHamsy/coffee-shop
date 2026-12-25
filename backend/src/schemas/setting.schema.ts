@@ -55,7 +55,7 @@ export const updateSettingsBodySchema = z.object({
   whatsappNumber: z.string().trim().max(20).optional().nullable(),
 
   // Security
-  twoFactorEnabled: z.boolean().optional(),
+  enforce2FA: z.boolean().optional(),
   sessionTimeoutMinutes: z.coerce.number().int().min(15).max(720).optional(),
   autoLogoutEnabled: z.boolean().optional(),
 });

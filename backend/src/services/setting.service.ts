@@ -10,9 +10,10 @@ export const getSettings = async () => {
 };
 
 export const updateSettings = async (body: UpdateSettingsBody) => {
-    return prisma.storeSettings.upsert({
+  const { ...validBody } = body;
+  return prisma.storeSettings.upsert({
     where: { id: 1 },
     update: body,
-    create: { id: 1, ...body },
+    create: { id: 1, ...validBody  },
   });
 };
