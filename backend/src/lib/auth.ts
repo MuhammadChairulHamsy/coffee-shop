@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma.js";
 import { sendEmail } from "./email.js";
 import { passwordSchema } from "@/schemas/auth.schema.js";
+import { twoFactor } from "better-auth/plugins";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -12,6 +13,7 @@ export const auth = betterAuth({
   baseURL: "http://localhost:3001",
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: ["http://localhost:3000"],
+  appName: "Coffesy",
 
   rateLimit: {
     enabled: true,
@@ -32,7 +34,7 @@ export const auth = betterAuth({
     autoSignIn: false,
     requireEmailVerification: true,
 
-     validatePassword: async ({ password }: {password: string}) => {
+    validatePassword: async ({ password }: { password: string }) => {
       const result = passwordSchema.safeParse(password);
       if (!result.success) {
         return {
@@ -107,4 +109,19 @@ export const auth = betterAuth({
       redirectURI: "http://localhost:3001/api/auth/callback/google",
     },
   },
+
+  plugins: [
+    twoFactor({
+      issuer: "Coffesy",
+      totpOptions: {
+        digits: 6,
+        period: 30, 
+      },
+      backupCodeOptions: {
+        amount: 10, 
+        length: 10, 
+        storeBackupCodes: "encrypted",
+      },
+    }),
+  ],
 });
