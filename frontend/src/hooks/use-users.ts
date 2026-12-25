@@ -13,7 +13,7 @@ import type {
   UpdateUserPayload,
 } from "@/schemas/user.schema";
 import { toApiError } from "@/lib/api-error";
-import { MeResponse } from "@/types/user";
+import type { MeResponse } from "@/types/user";
 
 export const userKeys = {
   all: ["users"] as const,
@@ -25,7 +25,7 @@ export const userKeys = {
 
 export function useUserStats() {
   const query = useQuery({
-    queryKey: userStatsKey,
+    queryKey: userKeys.stats(),
     queryFn: () => userService.getStats(),
     staleTime: 60_000,
   });
@@ -62,12 +62,12 @@ export function useMe() {
   const query = useQuery<MeResponse>({
     queryKey: userKeys.me(),
     queryFn: () => userService.getMe(),
-    staleTime: 5 * 60 * 1000, 
-    retry: false, 
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 
   return {
-    data: query.data,      
+    data: query.data,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ? toApiError(query.error) : null,
@@ -81,7 +81,7 @@ export function useCreateUser() {
     mutationFn: (payload: CreateUserPayload) => userService.create(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: userKeys.all });
-      qc.invalidateQueries({ queryKey: userStatsKey });
+      qc.invalidateQueries({ queryKey: userKeys.stats() });
     },
   });
 }
@@ -94,7 +94,7 @@ export function useUpdateUser() {
       userService.update(id, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: userKeys.all });
-      qc.invalidateQueries({ queryKey: userStatsKey });
+      qc.invalidateQueries({ queryKey: userKeys.stats() });
     },
   });
 }
@@ -106,7 +106,7 @@ export function useDeleteUser() {
     mutationFn: (id: string) => userService.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: userKeys.all });
-      qc.invalidateQueries({ queryKey: userStatsKey });
+      qc.invalidateQueries({ queryKey: userKeys.stats() });
     },
   });
 }
@@ -115,7 +115,6 @@ export function useUpdateUserStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    // Menerima id dan status baru
     mutationFn: ({
       id,
       status,
@@ -124,7 +123,8 @@ export function useUpdateUserStatus() {
       status: "active" | "inactive" | "pending";
     }) => userService.update(id, { status }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      queryClient.invalidateQueries({ queryKey: userKeys.stats() }); 
     },
   });
 }
