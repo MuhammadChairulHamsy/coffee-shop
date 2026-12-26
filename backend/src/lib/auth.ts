@@ -5,11 +5,6 @@ import { prisma } from "./prisma.js";
 import { sendEmail } from "./email.js";
 import { passwordSchema } from "@/schemas/auth.schema.js";
 import { twoFactor } from "better-auth/plugins";
-import {
-  checkTwoFactorLock,
-  resetTwoFactorFailure,
-} from "./two-factor-guard.js";
-import { createAuthMiddleware } from "better-auth/api";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -50,7 +45,7 @@ export const auth = betterAuth({
       return { valid: true };
     },
 
-    sendResetPassword: async ({ user, url, token }) => {
+    sendResetPassword: async ({ user, url }) => {
       void sendEmail({
         to: user.email,
         subject: "Reset password coffesy",
@@ -80,7 +75,7 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
 
-    sendVerificationEmail: async ({ user, url, token }) => {
+    sendVerificationEmail: async ({ user, url }) => {
       const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
       const urlObj = new URL(url);
       urlObj.searchParams.set("callbackURL", `${frontendUrl}/`);

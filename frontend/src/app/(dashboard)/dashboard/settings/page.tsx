@@ -17,7 +17,8 @@ import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
 import { SettingPageSkeleton } from "../components/settings/setting-page-skeleton";
 import { SettingErrorState } from "../components/settings/setting-error-state";
 
-export default function SettingsPage() {
+
+  export default function SettingsPage() {
   const {
     form,
     isLoading,
@@ -30,9 +31,8 @@ export default function SettingsPage() {
     refetch,
   } = useSettingsForm();
 
-  const ui = useSettingsUI({ onReset: handleReset, isDirty, initialTab });
+  const ui = useSettingsUI({ onReset: handleReset, isDirty });
 
-  // ✅ Warning browser saat tutup tab / refresh
   useUnsavedChangesWarning(isDirty);
 
   const renderTabContent = () => {
@@ -52,17 +52,11 @@ export default function SettingsPage() {
     }
   };
 
-  if (isLoading) {
-    return <SettingPageSkeleton />;
-  }
-
-  if (isError && error) {
-    return <SettingErrorState error={error} onRetry={refetch} />;
-  }
+  if (isLoading) return <SettingPageSkeleton />;
+  if (isError && error) return <SettingErrorState error={error} onRetry={refetch} />;
 
   return (
     <div className="space-y-6 pb-10">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-50">
@@ -100,7 +94,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="flex w-full overflow-x-auto border-b border-neutral-800 pb-px">
         <div className="flex gap-6">
           {SETTINGS_TABS.map((tab) => (
@@ -119,7 +112,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Content Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">{renderTabContent()}</div>
         <div className="space-y-6 lg:col-span-1">

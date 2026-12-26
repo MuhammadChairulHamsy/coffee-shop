@@ -13,11 +13,19 @@ export function useSettingsUI({
   onReset,
   isDirty = false,
 }: UseSettingsUIProps = {}) {
-  const [activeTab, setActiveTab] = React.useState<SettingsTab>("umum");
+  const searchParams = useSearchParams();
+  const initialTab = (searchParams.get("tab") ?? "umum") as SettingsTab;
+
+  const [activeTab, setActiveTab] = React.useState<SettingsTab>(initialTab);
   const [pendingTab, setPendingTab] = React.useState<SettingsTab | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const searchParams = useSearchParams();
-  const initialTab = searchParams.get("tab") ?? "umum";
+
+  React.useEffect(() => {
+    const tab = searchParams.get("tab") as SettingsTab | null;
+    if (tab && tab !== activeTab) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
 
   const handleTabClick = React.useCallback(
     (newTab: SettingsTab) => {

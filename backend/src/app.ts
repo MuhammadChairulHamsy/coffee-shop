@@ -72,7 +72,7 @@ app.use("/api/promos", promoRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/upload", uploadRouter);
-app.use("/api/two-factor", twoFactorRoutes);
+app.use("/api/2fa", twoFactorRoutes);
 
 // 10. Error handler PALING AKHIR
 app.use(errorHandler);

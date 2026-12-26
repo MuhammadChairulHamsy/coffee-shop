@@ -11,14 +11,15 @@ let toastShown = false;
 
 apiClient.interceptors.response.use(
   (response) => {
-    toastShown = false; 
+    toastShown = false;
     return response;
   },
   (error) => {
     if (axios.isAxiosError(error)) {
-       const status = error.response?.status;
+      const status = error.response?.status;
       const code = error.response?.data?.code;
 
+      // 403 2FA_REQUIRED → redirect ke pengaturan keamanan
       if (status === 403 && code === "2FA_REQUIRED") {
         if (
           typeof window !== "undefined" &&
@@ -32,7 +33,7 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      // 403 2FA_LOCKED → tampilkan pesan lockout
+      // 403 2FA_LOCKED (jika memakai manual guard)
       if (status === 403 && code === "2FA_LOCKED") {
         toast.error("2FA terkunci", {
           description: error.response?.data?.message ?? "Coba lagi nanti.",
@@ -40,7 +41,17 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      if (status === 401) {
+      // 429 ACCOUNT_TEMPORARILY_LOCKED (built-in accountLockout Better Auth)
+      if (status === 429 && code === "ACCOUNT_TEMPORARILY_LOCKED") {
+        toast.error("2FA terkunci sementara", {
+          description: error.response?.data?.message ?? "Coba lagi nanti.",
+        });
+        return Promise.reject(error);
+      }
+
+      // 401 → sesi berakhir
+      if (
+        status === 401 &&
         !toastShown &&
         typeof window !== "undefined" &&
         !window.location.pathname.startsWith("/login")
@@ -63,7 +74,6 @@ apiClient.interceptors.response.use(
         });
       }
     }
-    } 
     return Promise.reject(error);
   },
 );
