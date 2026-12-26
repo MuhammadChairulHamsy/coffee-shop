@@ -48,7 +48,7 @@ export const storeSettingsSchema = z.object({
   whatsappNumber: z.string().nullable(),
 
   // Security
-  twoFactorEnabled: z.boolean(),
+  enforce2FA: z.boolean(),
   sessionTimeoutMinutes: z.number(),
   autoLogoutEnabled: z.boolean(),
 
@@ -97,7 +97,11 @@ export const storeSettingsFormSchema = z.object({
   defaultLengthCm: z.coerce.number().int().positive(),
   defaultWidthCm: z.coerce.number().int().positive(),
   pickupCity: z.string().trim().min(2, "Kota minimal 2 karakter"),
-  pickupPostalCode: z.string().trim().min(4, "Kode pos minimal 4 digit").max(10),
+  pickupPostalCode: z
+    .string()
+    .trim()
+    .min(4, "Kode pos minimal 4 digit")
+    .max(10),
   pickupAddress: z.string().trim().min(5, "Alamat pickup minimal 5 karakter"),
 
   // Notification
@@ -110,7 +114,7 @@ export const storeSettingsFormSchema = z.object({
   whatsappNumber: z.string().trim().max(20).optional().nullable(),
 
   // Security
-  twoFactorEnabled: z.boolean(),
+  enforce2FA: z.boolean(),
   sessionTimeoutMinutes: z.coerce.number().int().min(15).max(720),
   autoLogoutEnabled: z.boolean(),
 });

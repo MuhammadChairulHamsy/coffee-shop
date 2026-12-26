@@ -33,3 +33,10 @@ export class ConflictError extends AppError {
     super(409, code, message);
   }
 }
+
+export class ForbiddenError extends AppError {
+  statusCode = 403;
+  constructor(message = "Forbidden") {
+    this.name = "ForbiddenError";
+  }
+}

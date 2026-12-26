@@ -3,7 +3,6 @@
 import type { UseFormReturn } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -11,9 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Lock, Shield, Key, Clock } from "lucide-react";
+import {  Key, Clock, Shield } from "lucide-react";
 import { StoreSettingsFormInput } from "@/schemas/setting.schema";
 import { SettingsCard } from "./setting-card";
+import { ChangePasswordForm } from "./change-password-form";
+import { TwoFactorCard } from "./two-factor-card";
 
 
 type SecuritySettingsProps = {
@@ -26,55 +27,63 @@ export function SecuritySettings({ form }: SecuritySettingsProps) {
   return (
     <div className="space-y-6">
       {/* Password */}
-      <SettingsCard
-        title="Kata Sandi Akun Admin"
-        description="Perbarui password secara berkala untuk keamanan."
-        icon={<Lock className="size-4" />}
-      >
-        <div className="space-y-4">
-          <p className="text-xs text-neutral-500">
-            Kata sandi dikelola melalui layanan autentikasi (Better Auth).
-            Gunakan menu profil untuk mengganti password.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
-          >
-            Buka Pengaturan Akun
-          </Button>
-        </div>
-      </SettingsCard>
+      <ChangePasswordForm />
+
 
       {/* Two-Factor Auth */}
+     <TwoFactorCard />
+
+      {/* Session */}
       <SettingsCard
-        title="Autentikasi Dua Faktor (2FA)"
-        description="Lapisan keamanan tambahan saat login."
-        icon={<Shield className="size-4" />}
-      >
-        <div className="space-y-4">
-          <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-neutral-200">
-                Aktifkan 2FA
-              </span>
-              <span className="text-xs text-neutral-500">
-                Wajibkan kode verifikasi saat login
-              </span>
-            </div>
-            <Switch
-              checked={form.watch("twoFactorEnabled")}
-              onCheckedChange={(checked) =>
-                form.setValue("twoFactorEnabled", checked, { shouldDirty: true })
-              }
-              className="data-[state=checked]:bg-emerald-500"
-            />
+        title="Manajemen Sesi & Perangkat"
+        description="Kontrol perangkat yang sedang login ke akun admin."
+        icon={<Key className="size-4" />}
+        >
+        <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold text-neutral-200">
+              Wajibkan 2FA
+            </span>
+            <span className="text-xs text-neutral-500">
+              Berlaku untuk semua akun staff
+            </span>
           </div>
+          <Switch
+            checked={form.watch("enforce2FA")}
+            onCheckedChange={(checked) =>
+              form.setValue("enforce2FA", checked, { shouldDirty: true })
+            }
+            className="data-[state=checked]:bg-emerald-500"
+          />
         </div>
       </SettingsCard>
 
-      {/* Session */}
+      {/* Manajemen Sesi */}
+       <SettingsCard
+        title="Kebijakan 2FA Toko"
+        description="Wajibkan seluruh staff menggunakan 2FA saat login."
+        icon={<Shield className="size-4" />}
+      >
+        <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold text-neutral-200">
+              Wajibkan 2FA
+            </span>
+            <span className="text-xs text-neutral-500">
+              Berlaku untuk semua akun staff
+            </span>
+          </div>
+          <Switch
+            checked={form.watch("enforce2FA")}
+            onCheckedChange={(checked) =>
+              form.setValue("enforce2FA", checked, { shouldDirty: true })
+            }
+            className="data-[state=checked]:bg-emerald-500"
+          />
+        </div>
+      </SettingsCard>
+
+      {/* Manajemen Sesi */}
       <SettingsCard
         title="Manajemen Sesi & Perangkat"
         description="Kontrol perangkat yang sedang login ke akun admin."

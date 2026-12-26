@@ -50,7 +50,7 @@ const DEFAULT_VALUES: StoreSettingsFormInput = {
   notifyPushLowRating: true,
   whatsappNumber: "",
 
-  twoFactorEnabled: false,
+  enforce2FA: false,
   sessionTimeoutMinutes: 60,
   autoLogoutEnabled: true,
 };
@@ -91,7 +91,7 @@ const toFormValues = (settings: StoreSettings): StoreSettingsFormInput => ({
   notifyPushLowRating: settings.notifyPushLowRating,
   whatsappNumber: settings.whatsappNumber ?? "",
 
-  twoFactorEnabled: settings.twoFactorEnabled,
+  enforce2FA: settings.enforce2FA,
   sessionTimeoutMinutes: settings.sessionTimeoutMinutes,
   autoLogoutEnabled: settings.autoLogoutEnabled,
 });

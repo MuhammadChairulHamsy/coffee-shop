@@ -1,23 +1,27 @@
 import { prisma } from "@/lib/prisma.js";
-import { ConflictError, NotFoundError } from "@/lib/errors.js"; 
-import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "@/schemas/user.schema.js";
+import { ConflictError, NotFoundError } from "@/lib/errors.js";
+import type {
+  CreateUserBody,
+  ListUsersQuery,
+  UpdateUserBody,
+} from "@/schemas/user.schema.js";
 
 export const getUserStats = async () => {
   const [totalUsers, internalStaff, activeUsers, pendingVerification] =
     await prisma.$transaction([
       // 1. Total Semua Pengguna
       prisma.user.count(),
-      
+
       // 2. Total Staff Internal
       prisma.user.count({
         where: { role: { in: ["admin", "staff", "user"] } },
       }),
-      
+
       // 3. Pelanggan Aktif (Status active)
       prisma.user.count({
         where: { status: "active" },
       }),
-      
+
       // 4. Menunggu Verifikasi (Status pending)
       prisma.user.count({
         where: { status: "pending" },
@@ -101,6 +105,7 @@ export const getUserMe = async (userId: string) => {
     emailVerified: user.emailVerified,
     providers: user.accounts.map((a) => a.providerId),
     hasPassword: user.accounts.some((a) => a.providerId === "credential"),
+    twoFactorEnabled: user.twoFactorEnabled ?? false,
   };
 };
 
@@ -111,7 +116,7 @@ export const createUser = async (body: CreateUserBody) => {
   });
 
   if (existingUser) {
-    throw new ConflictError("Email sudah terdaftar"); 
+    throw new ConflictError("Email sudah terdaftar");
   }
 
   return prisma.user.create({
@@ -138,7 +143,9 @@ export const updateUser = async (id: string, body: UpdateUserBody) => {
       ...(body.name && { name: body.name }),
       ...(body.role && { role: body.role }),
       ...(body.status && { status: body.status }),
-      ...(body.emailVerified !== undefined && { emailVerified: body.emailVerified }),
+      ...(body.emailVerified !== undefined && {
+        emailVerified: body.emailVerified,
+      }),
     },
   });
 };
@@ -173,4 +180,3 @@ export const getAllUsersForExport = async () => {
     },
   });
 };
-
