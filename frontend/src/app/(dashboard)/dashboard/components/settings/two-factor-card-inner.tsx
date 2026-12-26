@@ -13,13 +13,17 @@ import { useMe } from "@/hooks/use-users";
 export function TwoFactorCardInner() {
   const { data: me } = useMe();
   const [isEnabled, setIsEnabled] = React.useState(false);
-  const [step, setStep] = React.useState<"idle" | "password" | "qr" | "verify">("idle");
-  const [action, setAction] = React.useState<"enable" | "disable">("enable"); 
+  const [step, setStep] = React.useState<"idle" | "password" | "qr" | "verify">(
+    "idle",
+  );
+  const [action, setAction] = React.useState<"enable" | "disable">("enable");
   const [password, setPassword] = React.useState("");
   const [totpURI, setTotpURI] = React.useState("");
   const [backupCodes, setBackupCodes] = React.useState<string[]>([]);
   const [code, setCode] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [regenerating, setRegenerating] = React.useState(false);
+  const [newBackupCodes, setNewBackupCodes] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     if (me) {
@@ -101,6 +105,26 @@ export function TwoFactorCardInner() {
     toast.success("2FA dinonaktifkan");
   };
 
+  const handleRegenerate = async () => {
+    const password = window.prompt(
+      "Masukkan password untuk regenerate backup codes",
+    );
+    if (!password) return;
+
+    setRegenerating(true);
+    const { data, error } = await authClient.twoFactor.generateBackupCodes({
+      password,
+    });
+    setRegenerating(false);
+
+    if (error) {
+      toast.error(error.message ?? "Gagal regenerate backup codes");
+      return;
+    }
+    setNewBackupCodes(data.backupCodes);
+    toast.success("Backup codes baru dibuat");
+  };
+
   return (
     <SettingsCard
       title="Autentikasi Dua Faktor (2FA)"
@@ -123,6 +147,32 @@ export function TwoFactorCardInner() {
             onCheckedChange={handleToggle}
             className="data-[state=checked]:bg-emerald-500"
           />
+        </div>
+      )}
+
+      {isEnabled && (
+        <div className="mt-4 space-y-2">
+          <button
+            onClick={handleRegenerate}
+            disabled={regenerating}
+            className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:bg-neutral-800"
+          >
+            {regenerating ? "Memproses..." : "Regenerate Backup Codes"}
+          </button>
+          {newBackupCodes.length > 0 && (
+            <div className="rounded-lg border border-amber-900/50 bg-amber-950/20 p-3">
+              <p className="text-xs font-medium text-amber-400">
+                Backup codes baru:
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-1">
+                {newBackupCodes.map((c, i) => (
+                  <code key={i} className="text-xs text-neutral-300">
+                    {c}
+                  </code>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -172,7 +222,8 @@ export function TwoFactorCardInner() {
       {step === "qr" && (
         <div className="space-y-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
-            Scan QR code ini dengan aplikasi authenticator (Google Authenticator, Authy, dll.)
+            Scan QR code ini dengan aplikasi authenticator (Google
+            Authenticator, Authy, dll.)
           </p>
           <div className="flex justify-center rounded-lg bg-white p-4">
             <QRCodeSVG value={totpURI} size={180} />

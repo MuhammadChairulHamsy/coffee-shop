@@ -5,6 +5,11 @@ import { prisma } from "./prisma.js";
 import { sendEmail } from "./email.js";
 import { passwordSchema } from "@/schemas/auth.schema.js";
 import { twoFactor } from "better-auth/plugins";
+import {
+  checkTwoFactorLock,
+  resetTwoFactorFailure,
+} from "./two-factor-guard.js";
+import { createAuthMiddleware } from "better-auth/api";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -115,12 +120,17 @@ export const auth = betterAuth({
       issuer: "Coffesy",
       totpOptions: {
         digits: 6,
-        period: 30, 
+        period: 30,
       },
       backupCodeOptions: {
-        amount: 10, 
-        length: 10, 
+        amount: 10,
+        length: 10,
         storeBackupCodes: "encrypted",
+      },
+      accountLockout: {
+        enabled: true,
+        maxFailedAttempts: 5,
+        durationSeconds: 900,
       },
     }),
   ],

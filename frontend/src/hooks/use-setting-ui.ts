@@ -2,16 +2,22 @@
 
 import * as React from "react";
 import type { SettingsTab } from "@/types/settings";
+import { useSearchParams } from "next/navigation";
 
 type UseSettingsUIProps = {
   onReset?: () => void;
   isDirty?: boolean;
 };
 
-export function useSettingsUI({ onReset, isDirty = false }: UseSettingsUIProps = {}) {
+export function useSettingsUI({
+  onReset,
+  isDirty = false,
+}: UseSettingsUIProps = {}) {
   const [activeTab, setActiveTab] = React.useState<SettingsTab>("umum");
   const [pendingTab, setPendingTab] = React.useState<SettingsTab | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") ?? "umum";
 
   const handleTabClick = React.useCallback(
     (newTab: SettingsTab) => {
@@ -43,6 +49,7 @@ export function useSettingsUI({ onReset, isDirty = false }: UseSettingsUIProps =
     setActiveTab,
     pendingTab,
     confirmOpen,
+    initialTab,
     handleTabClick,
     handleConfirmSwitch,
     handleCancelSwitch,

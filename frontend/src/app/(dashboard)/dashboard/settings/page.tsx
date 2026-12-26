@@ -30,7 +30,7 @@ export default function SettingsPage() {
     refetch,
   } = useSettingsForm();
 
-  const ui = useSettingsUI({ onReset: handleReset, isDirty });
+  const ui = useSettingsUI({ onReset: handleReset, isDirty, initialTab });
 
   // ✅ Warning browser saat tutup tab / refresh
   useUnsavedChangesWarning(isDirty);

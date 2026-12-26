@@ -9,15 +9,38 @@ export const apiClient = axios.create({
 
 let toastShown = false;
 
-// ✅ Response interceptor: handle 401 globally
 apiClient.interceptors.response.use(
   (response) => {
-    toastShown = false; // reset saat response sukses
+    toastShown = false; 
     return response;
   },
   (error) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      if (
+    if (axios.isAxiosError(error)) {
+       const status = error.response?.status;
+      const code = error.response?.data?.code;
+
+      if (status === 403 && code === "2FA_REQUIRED") {
+        if (
+          typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/dashboard/settings")
+        ) {
+          toast.error("2FA wajib diaktifkan", {
+            description: "Anda akan diarahkan ke pengaturan keamanan.",
+          });
+          window.location.href = "/dashboard/settings?tab=keamanan";
+        }
+        return Promise.reject(error);
+      }
+
+      // 403 2FA_LOCKED → tampilkan pesan lockout
+      if (status === 403 && code === "2FA_LOCKED") {
+        toast.error("2FA terkunci", {
+          description: error.response?.data?.message ?? "Coba lagi nanti.",
+        });
+        return Promise.reject(error);
+      }
+
+      if (status === 401) {
         !toastShown &&
         typeof window !== "undefined" &&
         !window.location.pathname.startsWith("/login")
@@ -40,6 +63,7 @@ apiClient.interceptors.response.use(
         });
       }
     }
+    } 
     return Promise.reject(error);
   },
 );
