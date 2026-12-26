@@ -11,37 +11,43 @@ import { QRCodeSVG } from "qrcode.react";
 import { useMe } from "@/hooks/use-users";
 
 export function TwoFactorCardInner() {
-   const { data: me } = useMe();
+  const { data: me } = useMe();
   const [isEnabled, setIsEnabled] = React.useState(false);
   const [step, setStep] = React.useState<"idle" | "password" | "qr" | "verify">("idle");
+  const [action, setAction] = React.useState<"enable" | "disable">("enable"); 
   const [password, setPassword] = React.useState("");
   const [totpURI, setTotpURI] = React.useState("");
   const [backupCodes, setBackupCodes] = React.useState<string[]>([]);
   const [code, setCode] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
-   React.useEffect(() => {
+  React.useEffect(() => {
     if (me) {
       setIsEnabled(Boolean(me.twoFactorEnabled));
     }
   }, [me]);
 
-  // Langkah 1: Klik switch → minta password
+  // Klik switch → selalu minta password dulu (baik enable maupun disable)
   const handleToggle = (checked: boolean) => {
-    if (checked) {
-      setStep("password");
+    setAction(checked ? "enable" : "disable");
+    setPassword("");
+    setStep("password");
+  };
+
+  // Submit password → jalankan enable atau disable sesuai action
+  const handlePasswordSubmit = async () => {
+    if (action === "enable") {
+      await handleEnable();
     } else {
-      // Alur disable: panggil twoFactor.disable
-      handleDisable();
+      await handleDisable();
     }
   };
 
-  // Langkah 2: Kirim password, dapatkan totpURI + backupCodes
   const handleEnable = async () => {
     setLoading(true);
     const { data, error } = await authClient.twoFactor.enable({
       password,
-      method: "totp"
+      method: "totp",
     });
     setLoading(false);
 
@@ -50,14 +56,13 @@ export function TwoFactorCardInner() {
       return;
     }
 
-  if (data && data.method === "totp") {
+    if (data && data.method === "totp") {
       setTotpURI(data.totpURI);
       setBackupCodes(data.backupCodes);
       setStep("qr");
     }
   };
 
-  // Langkah 3: Setelah pengguna scan QR code, verifikasi kode TOTP pertama
   const handleVerify = async () => {
     setLoading(true);
     const { error } = await authClient.twoFactor.verifyTotp({
@@ -80,16 +85,19 @@ export function TwoFactorCardInner() {
     setCode("");
   };
 
-  // Disable 2FA
   const handleDisable = async () => {
-    const { error } = await authClient.twoFactor.disable({
-      password, // perlu password
-    });
+    setLoading(true);
+    const { error } = await authClient.twoFactor.disable({ password });
+    setLoading(false);
+
     if (error) {
       toast.error(error.message ?? "Gagal menonaktifkan 2FA");
       return;
     }
+
     setIsEnabled(false);
+    setPassword("");
+    setStep("idle");
     toast.success("2FA dinonaktifkan");
   };
 
@@ -118,11 +126,13 @@ export function TwoFactorCardInner() {
         </div>
       )}
 
-      {/* Langkah 1: Konfirmasi password */}
+      {/* Langkah 1: Konfirmasi password (untuk enable & disable) */}
       {step === "password" && (
         <div className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
-            Masukkan password akun Anda untuk melanjutkan
+            {action === "enable"
+              ? "Masukkan password akun Anda untuk mengaktifkan 2FA"
+              : "Masukkan password akun Anda untuk menonaktifkan 2FA"}
           </p>
           <input
             type="password"
@@ -133,14 +143,23 @@ export function TwoFactorCardInner() {
           />
           <div className="flex gap-2">
             <button
-              onClick={handleEnable}
+              onClick={handlePasswordSubmit}
               disabled={loading || !password}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className={`rounded-lg px-4 py-2 text-sm text-white disabled:opacity-50 ${
+                action === "enable" ? "bg-emerald-600" : "bg-rose-600"
+              }`}
             >
-              {loading ? "Memproses..." : "Lanjutkan"}
+              {loading
+                ? "Memproses..."
+                : action === "enable"
+                  ? "Lanjutkan"
+                  : "Nonaktifkan"}
             </button>
             <button
-              onClick={() => setStep("idle")}
+              onClick={() => {
+                setStep("idle");
+                setPassword("");
+              }}
               className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-400"
             >
               Batal
