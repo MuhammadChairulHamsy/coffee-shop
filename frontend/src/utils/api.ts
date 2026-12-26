@@ -34,10 +34,16 @@ apiClient.interceptors.response.use(
       }
 
       // 403 2FA_LOCKED (jika memakai manual guard)
-      if (status === 403 && code === "2FA_LOCKED") {
-        toast.error("2FA terkunci", {
-          description: error.response?.data?.message ?? "Coba lagi nanti.",
-        });
+      if (status === 403 && code === "2FA_REQUIRED") {
+        if (
+          typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/activate-2fa")
+        ) {
+          toast.error("2FA wajib diaktifkan", {
+            description: "Anda akan diarahkan ke halaman aktivasi 2FA.",
+          });
+          window.location.href = "/activate-2fa";
+        }
         return Promise.reject(error);
       }
 

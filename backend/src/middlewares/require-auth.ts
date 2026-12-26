@@ -4,6 +4,13 @@ import { auth } from "../lib/auth.js";
 import { prisma } from "../lib/prisma.js";
 import { UnauthorizedError, ForbiddenError } from "../lib/errors.js";
 
+// Path yang tetap diizinkan meskipun user belum 2FA
+const TWO_FACTOR_EXEMPT_PATHS = [
+  "/api/auth",        
+  "/api/users/me",    
+  "/api/2fa",        
+];
+
 export const requireAuth = async (
   req: Request,
   _res: Response,
@@ -18,16 +25,18 @@ export const requireAuth = async (
     req.user = session.user;
     req.session = session.session;
 
-    // Ambil role & twoFactorEnabled dari database
     const dbUser = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, twoFactorEnabled: true },
     });
-
     if (!dbUser) throw new UnauthorizedError();
 
-    // Tegakkan kebijakan enforce2FA untuk staff non-admin
-    if (dbUser.role !== "admin") {
+    // Cek apakah path dikecualikan
+    const isExempt = TWO_FACTOR_EXEMPT_PATHS.some((p) =>
+      req.originalUrl.startsWith(p),
+    );
+
+    if (!isExempt && dbUser.role !== "admin") {
       const settings = await prisma.storeSettings.findUnique({
         where: { id: 1 },
         select: { enforce2FA: true },

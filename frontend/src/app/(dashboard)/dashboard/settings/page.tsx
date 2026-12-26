@@ -17,8 +17,7 @@ import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
 import { SettingPageSkeleton } from "../components/settings/setting-page-skeleton";
 import { SettingErrorState } from "../components/settings/setting-error-state";
 
-
-  export default function SettingsPage() {
+export default function SettingsPage() {
   const {
     form,
     isLoading,
@@ -53,7 +52,8 @@ import { SettingErrorState } from "../components/settings/setting-error-state";
   };
 
   if (isLoading) return <SettingPageSkeleton />;
-  if (isError && error) return <SettingErrorState error={error} onRetry={refetch} />;
+  if (isError && error)
+    return <SettingErrorState error={error} onRetry={refetch} />;
 
   return (
     <div className="space-y-6 pb-10">
