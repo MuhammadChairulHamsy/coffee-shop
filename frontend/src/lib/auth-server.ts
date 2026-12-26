@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import axios from "axios";
 import { API_URL } from "./config";
 import type { AuthUser } from "@/types/auth";
+import { cache } from "react";
 
 const TIMEOUT_MS = 5000;
 
@@ -14,7 +15,7 @@ type SessionResponse = {
   };
 };
 
-export const getAuthUser = async (): Promise<AuthUser | null> => {
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
   try {
     const reqHeaders = await headers();
     const cookieHeader = reqHeaders.get("cookie") ?? "";
@@ -38,16 +39,19 @@ export const getAuthUser = async (): Promise<AuthUser | null> => {
       avatar: data.user.image ?? null,
     };
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
-      return null;
-    }
-
-    if (axios.isAxiosError(error) && error.code === "ECONNABORTED") {
-      console.error("[getAuthUser] Request timeout setelah", TIMEOUT_MS, "ms");
-      return null;
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 401) return null;
+      if (error.response?.status === 429) {
+        console.warn("[getAuthUser] Rate limit tercapai, fallback ke null");
+        return null;
+      }
+      if (error.code === "ECONNABORTED") {
+        console.error("[getAuthUser] Request timeout setelah", TIMEOUT_MS, "ms");
+        return null;
+      }
     }
 
     console.error("[getAuthUser] Gagal:", error);
     return null;
   }
-};
+});

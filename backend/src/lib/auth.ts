@@ -24,6 +24,7 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 60, max: 3 },
       "/request-password-reset": { window: 60, max: 3 },
       "/send-verification-email": { window: 60, max: 3 },
+      "/get-session": false,
     },
   },
 
@@ -129,4 +130,9 @@ export const auth = betterAuth({
       },
     }),
   ],
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
+    },
+  },
 });
