@@ -39,7 +39,6 @@ export type UserTableProps = {
   onRetry?: () => void;
 };
 
-
 export type UseUserFormProps = {
   open: boolean;
   user?: User | null;
@@ -49,7 +48,7 @@ export type UseUserFormProps = {
 export type UserFormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user?: User | null; 
+  user?: User | null;
 };
 
 export type MeResponse = {
@@ -62,4 +61,5 @@ export type MeResponse = {
   emailVerified: boolean;
   providers: string[];
   hasPassword: boolean;
+  twoFactorEnabled: boolean;
 };
