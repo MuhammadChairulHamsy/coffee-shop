@@ -10,12 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {  Key, Clock, Shield } from "lucide-react";
+import { Shield, Key, Clock } from "lucide-react";
 import { StoreSettingsFormInput } from "@/schemas/setting.schema";
 import { SettingsCard } from "./setting-card";
 import { ChangePasswordForm } from "./change-password-form";
 import { TwoFactorCard } from "./two-factor-card";
-
 
 type SecuritySettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
@@ -26,40 +25,14 @@ export function SecuritySettings({ form }: SecuritySettingsProps) {
 
   return (
     <div className="space-y-6">
-      {/* Password */}
+      {/* Ganti Password */}
       <ChangePasswordForm />
 
+      {/* 2FA Akun (QR, Verify, Backup Codes) */}
+      <TwoFactorCard />
 
-      {/* Two-Factor Auth */}
-     <TwoFactorCard />
-
-      {/* Session */}
+      {/* Kebijakan 2FA Toko (SATU-SATUNYA toggle enforce2FA) */}
       <SettingsCard
-        title="Manajemen Sesi & Perangkat"
-        description="Kontrol perangkat yang sedang login ke akun admin."
-        icon={<Key className="size-4" />}
-        >
-        <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-200">
-              Wajibkan 2FA
-            </span>
-            <span className="text-xs text-neutral-500">
-              Berlaku untuk semua akun staff
-            </span>
-          </div>
-          <Switch
-            checked={form.watch("enforce2FA")}
-            onCheckedChange={(checked) =>
-              form.setValue("enforce2FA", checked, { shouldDirty: true })
-            }
-            className="data-[state=checked]:bg-emerald-500"
-          />
-        </div>
-      </SettingsCard>
-
-      {/* Manajemen Sesi */}
-       <SettingsCard
         title="Kebijakan 2FA Toko"
         description="Wajibkan seluruh staff menggunakan 2FA saat login."
         icon={<Shield className="size-4" />}
@@ -83,7 +56,7 @@ export function SecuritySettings({ form }: SecuritySettingsProps) {
         </div>
       </SettingsCard>
 
-      {/* Manajemen Sesi */}
+      {/* Manajemen Sesi (tanpa toggle enforce2FA) */}
       <SettingsCard
         title="Manajemen Sesi & Perangkat"
         description="Kontrol perangkat yang sedang login ke akun admin."

@@ -1,4 +1,4 @@
-import { TwoFactorCard } from "@/app/(dashboard)/dashboard/components/settings/two-factor-card";
+import { TwoFactorCard } from "../(dashboard)/dashboard/components/settings/two-factor-card";
 
 export default function ActivateTwoFactorPage() {
   return (

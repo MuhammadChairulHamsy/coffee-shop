@@ -15,7 +15,9 @@ export function TwoFactorCardInner() {
   const qc = useQueryClient();
 
   const [isEnabled, setIsEnabled] = React.useState(false);
-  const [step, setStep] = React.useState<"idle" | "password" | "qr" | "verify">("idle");
+  const [step, setStep] = React.useState<"idle" | "password" | "qr" | "verify">(
+    "idle",
+  );
   const [action, setAction] = React.useState<"enable" | "disable">("enable");
   const [password, setPassword] = React.useState("");
   const [totpURI, setTotpURI] = React.useState("");
@@ -80,6 +82,12 @@ export function TwoFactorCardInner() {
     setBackupCodes([]);
     setCode("");
     qc.invalidateQueries({ queryKey: userKeys.me() });
+
+    if (window.location.pathname.startsWith("/activate-2fa")) {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirect") ?? "/dashboard";
+      window.location.href = redirectTo;
+    }
   };
 
   const handleDisable = async () => {
@@ -100,7 +108,9 @@ export function TwoFactorCardInner() {
   };
 
   const handleRegenerate = async () => {
-    const pwd = window.prompt("Masukkan password untuk regenerate backup codes");
+    const pwd = window.prompt(
+      "Masukkan password untuk regenerate backup codes",
+    );
     if (!pwd) return;
 
     setRegenerating(true);
@@ -126,8 +136,12 @@ export function TwoFactorCardInner() {
       {step === "idle" && (
         <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-200">Aktifkan 2FA</span>
-            <span className="text-xs text-neutral-500">Wajibkan kode verifikasi saat login</span>
+            <span className="text-sm font-semibold text-neutral-200">
+              Aktifkan 2FA
+            </span>
+            <span className="text-xs text-neutral-500">
+              Wajibkan kode verifikasi saat login
+            </span>
           </div>
           <Switch
             checked={isEnabled}
@@ -148,10 +162,14 @@ export function TwoFactorCardInner() {
           </button>
           {newBackupCodes.length > 0 && (
             <div className="rounded-lg border border-amber-900/50 bg-amber-950/20 p-3">
-              <p className="text-xs font-medium text-amber-400">Backup codes baru:</p>
+              <p className="text-xs font-medium text-amber-400">
+                Backup codes baru:
+              </p>
               <div className="mt-2 grid grid-cols-2 gap-1">
                 {newBackupCodes.map((c, i) => (
-                  <code key={i} className="text-xs text-neutral-300">{c}</code>
+                  <code key={i} className="text-xs text-neutral-300">
+                    {c}
+                  </code>
                 ))}
               </div>
             </div>
@@ -181,10 +199,17 @@ export function TwoFactorCardInner() {
                 action === "enable" ? "bg-emerald-600" : "bg-rose-600"
               }`}
             >
-              {loading ? "Memproses..." : action === "enable" ? "Lanjutkan" : "Nonaktifkan"}
+              {loading
+                ? "Memproses..."
+                : action === "enable"
+                  ? "Lanjutkan"
+                  : "Nonaktifkan"}
             </button>
             <button
-              onClick={() => { setStep("idle"); setPassword(""); }}
+              onClick={() => {
+                setStep("idle");
+                setPassword("");
+              }}
               className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-400"
             >
               Batal
@@ -196,16 +221,21 @@ export function TwoFactorCardInner() {
       {step === "qr" && (
         <div className="space-y-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
-            Scan QR code ini dengan aplikasi authenticator (Google Authenticator, Authy, dll.)
+            Scan QR code ini dengan aplikasi authenticator (Google
+            Authenticator, Authy, dll.)
           </p>
           <div className="flex justify-center rounded-lg bg-white p-4">
             <QRCodeSVG value={totpURI} size={180} />
           </div>
           <div className="rounded-lg border border-amber-900/50 bg-amber-950/20 p-3">
-            <p className="text-xs font-medium text-amber-400">Simpan backup codes ini di tempat aman:</p>
+            <p className="text-xs font-medium text-amber-400">
+              Simpan backup codes ini di tempat aman:
+            </p>
             <div className="mt-2 grid grid-cols-2 gap-1">
               {backupCodes.map((c, i) => (
-                <code key={i} className="text-xs text-neutral-300">{c}</code>
+                <code key={i} className="text-xs text-neutral-300">
+                  {c}
+                </code>
               ))}
             </div>
           </div>
@@ -220,7 +250,9 @@ export function TwoFactorCardInner() {
 
       {step === "verify" && (
         <div className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
-          <p className="text-sm text-neutral-300">Masukkan 6 digit kode dari aplikasi authenticator</p>
+          <p className="text-sm text-neutral-300">
+            Masukkan 6 digit kode dari aplikasi authenticator
+          </p>
           <input
             type="text"
             inputMode="numeric"

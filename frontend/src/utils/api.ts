@@ -19,31 +19,30 @@ apiClient.interceptors.response.use(
       const status = error.response?.status;
       const code = error.response?.data?.code;
 
-      // 403 2FA_REQUIRED → redirect ke pengaturan keamanan
+      // 403 2FA_REQUIRED → redirect ke halaman aktivasi 2FA
       if (status === 403 && code === "2FA_REQUIRED") {
         if (
           typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/activate-2fa") &&
           !window.location.pathname.startsWith("/dashboard/settings")
-        ) {
-          toast.error("2FA wajib diaktifkan", {
-            description: "Anda akan diarahkan ke pengaturan keamanan.",
-          });
-          window.location.href = "/dashboard/settings?tab=keamanan";
-        }
-        return Promise.reject(error);
-      }
-
-      // 403 2FA_LOCKED (jika memakai manual guard)
-      if (status === 403 && code === "2FA_REQUIRED") {
-        if (
-          typeof window !== "undefined" &&
-          !window.location.pathname.startsWith("/activate-2fa")
         ) {
           toast.error("2FA wajib diaktifkan", {
             description: "Anda akan diarahkan ke halaman aktivasi 2FA.",
           });
-          window.location.href = "/activate-2fa";
+
+          const currentPath = window.location.pathname + window.location.search;
+          const url = new URL("/activate-2fa", window.location.origin);
+          url.searchParams.set("redirect", currentPath);
+          window.location.href = url.toString();
         }
+        return Promise.reject(error);
+      }
+
+      // 403 2FA_LOCKED (manual guard)
+      if (status === 403 && code === "2FA_LOCKED") {
+        toast.error("2FA terkunci", {
+          description: error.response?.data?.message ?? "Coba lagi nanti.",
+        });
         return Promise.reject(error);
       }
 

@@ -4,11 +4,11 @@ import { auth } from "../lib/auth.js";
 import { prisma } from "../lib/prisma.js";
 import { UnauthorizedError, ForbiddenError } from "../lib/errors.js";
 
-// Path yang tetap diizinkan meskipun user belum 2FA
-const TWO_FACTOR_EXEMPT_PATHS = [
-  "/api/auth",        
-  "/api/users/me",    
-  "/api/2fa",        
+// Pengecualian agar staff bisa mengaktifkan 2FA tanpa deadlock
+const EXEMPT_PREFIXES = [
+  "/api/auth",
+  "/api/users/me",
+  "/api/2fa",
 ];
 
 export const requireAuth = async (
@@ -31,9 +31,8 @@ export const requireAuth = async (
     });
     if (!dbUser) throw new UnauthorizedError();
 
-    // Cek apakah path dikecualikan
-    const isExempt = TWO_FACTOR_EXEMPT_PATHS.some((p) =>
-      req.originalUrl.startsWith(p),
+    const isExempt = EXEMPT_PREFIXES.some((prefix) =>
+      req.originalUrl.startsWith(prefix),
     );
 
     if (!isExempt && dbUser.role !== "admin") {
