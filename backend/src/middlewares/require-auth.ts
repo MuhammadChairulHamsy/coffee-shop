@@ -18,16 +18,25 @@ export const requireAuth = async (
     req.user = session.user;
     req.session = session.session;
 
+    // Ambil role & twoFactorEnabled dari database
+    const dbUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, twoFactorEnabled: true },
+    });
+
+    if (!dbUser) throw new UnauthorizedError();
+
     // Tegakkan kebijakan enforce2FA untuk staff non-admin
-    if (session.user.role !== "admin") {
+    if (dbUser.role !== "admin") {
       const settings = await prisma.storeSettings.findUnique({
         where: { id: 1 },
         select: { enforce2FA: true },
       });
 
-      if (settings?.enforce2FA && !(session.user as any).twoFactorEnabled) {
+      if (settings?.enforce2FA && !dbUser.twoFactorEnabled) {
         throw new ForbiddenError(
           "2FA wajib diaktifkan untuk mengakses sistem",
+          "2FA_REQUIRED",
         );
       }
     }

@@ -22,6 +22,12 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class ForbiddenError extends AppError {
+  constructor(message = "Akses ditolak", code = "FORBIDDEN") {
+    super(403, code, message);
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(message = "Data tidak ditemukan", code = "NOT_FOUND") {
     super(404, code, message);
@@ -31,12 +37,5 @@ export class NotFoundError extends AppError {
 export class ConflictError extends AppError {
   constructor(message = "Konflik data", code = "CONFLICT") {
     super(409, code, message);
-  }
-}
-
-export class ForbiddenError extends AppError {
-  statusCode = 403;
-  constructor(message = "Forbidden") {
-    this.name = "ForbiddenError";
   }
 }
