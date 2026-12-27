@@ -1,59 +1,13 @@
 "use client";
 
-import * as React from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Shield } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useVerifyTwoFactor } from "@/hooks/use-verify-two-factor";
 
 export default function TwoFactorPage() {
-  const router = useRouter();
-  const [code, setCode] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  const [useBackup, setUseBackup] = React.useState(false);
-  const [backupCode, setBackupCode] = React.useState("");
-
-  const handleVerifyTotp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    const { error } = await authClient.twoFactor.verifyTotp({
-      code,
-      trustDevice: true,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      toast.error(error.message ?? "Kode verifikasi salah");
-      return;
-    }
-
-    toast.success("Verifikasi berhasil");
-    router.push("/dashboard");
-  };
-
-  const handleVerifyBackup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    const { error } = await authClient.twoFactor.verifyBackupCode({
-      code: backupCode,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      toast.error(error.message ?? "Backup code tidak valid");
-      return;
-    }
-
-    toast.success("Verifikasi berhasil");
-    router.push("/dashboard");
-  };
+  const twoFactor = useVerifyTwoFactor();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-950 p-4">
@@ -66,22 +20,22 @@ export default function TwoFactorPage() {
             Verifikasi Dua Faktor
           </h1>
           <p className="text-sm text-neutral-400">
-            {useBackup
+            {twoFactor.useBackup
               ? "Masukkan salah satu backup code Anda"
               : "Masukkan 6 digit kode dari aplikasi authenticator"}
           </p>
         </div>
 
-        {!useBackup ? (
-          <form onSubmit={handleVerifyTotp} className="space-y-4">
+        {!twoFactor.useBackup ? (
+          <form onSubmit={twoFactor.verifyTotp} className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Kode 6 Digit</Label>
               <Input
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                value={twoFactor.code}
+                onChange={(e) => twoFactor.setCode(e.target.value)}
                 placeholder="000000"
                 className="border-neutral-800 bg-[#0A0A0A] text-center text-lg tracking-widest text-neutral-200"
                 autoFocus
@@ -89,20 +43,20 @@ export default function TwoFactorPage() {
             </div>
             <Button
               type="submit"
-              disabled={loading || code.length !== 6}
+              disabled={twoFactor.loading || twoFactor.code.length !== 6}
               className="w-full cursor-pointer bg-white text-black hover:bg-neutral-200"
             >
-              {loading ? "Memverifikasi..." : "Verifikasi"}
+              {twoFactor.loading ? "Memverifikasi..." : "Verifikasi"}
             </Button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyBackup} className="space-y-4">
+          <form onSubmit={twoFactor.verifyBackup} className="space-y-4">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Backup Code</Label>
               <Input
                 type="text"
-                value={backupCode}
-                onChange={(e) => setBackupCode(e.target.value)}
+                value={twoFactor.backupCode}
+                onChange={(e) => twoFactor.setBackupCode(e.target.value)}
                 placeholder="Masukkan backup code"
                 className="border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200"
                 autoFocus
@@ -110,10 +64,10 @@ export default function TwoFactorPage() {
             </div>
             <Button
               type="submit"
-              disabled={loading || !backupCode}
+              disabled={twoFactor.loading || !twoFactor.backupCode}
               className="w-full cursor-pointer bg-white text-black hover:bg-neutral-200"
             >
-              {loading ? "Memverifikasi..." : "Verifikasi Backup Code"}
+              {twoFactor.loading ? "Memverifikasi..." : "Verifikasi Backup Code"}
             </Button>
           </form>
         )}
@@ -121,10 +75,10 @@ export default function TwoFactorPage() {
         <div className="text-center">
           <button
             type="button"
-            onClick={() => setUseBackup((v) => !v)}
+            onClick={twoFactor.toggleUseBackup}
             className="text-xs text-neutral-400 underline hover:text-neutral-200"
           >
-            {useBackup
+            {twoFactor.useBackup
               ? "Gunakan kode authenticator"
               : "Gunakan backup code"}
           </button>
