@@ -42,6 +42,5 @@ export function ChangePasswordForm() {
     );
   }
 
-  // ✅ User email/password — tampilkan form
   return <ChangePasswordFormInner />;
 }
