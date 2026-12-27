@@ -5,6 +5,8 @@ import { prisma } from "./prisma.js";
 import { sendEmail } from "./email.js";
 import { passwordSchema } from "@/schemas/auth.schema.js";
 import { twoFactor } from "better-auth/plugins";
+import { sendSecurityAlert } from "@/services/security-mail.service.js";
+import { createAuthMiddleware } from "better-auth/api";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -135,4 +137,33 @@ export const auth = betterAuth({
       ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
     },
   },
-});
+
+  hooks: {
+  after: createAuthMiddleware(async (ctx) => {
+    const path = ctx.path;
+    const userId =
+      ctx.context.session?.user?.id ?? ctx.context.newSession?.user?.id;
+    if (!userId) return;
+
+    if (
+      path === "/two-factor/enable" ||
+      path === "/two-factor/disable" ||
+      path === "/change-password"
+    ) {
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true },
+      });
+      if (!user) return;
+
+      if (path === "/two-factor/enable") {
+        await sendSecurityAlert(user.email, user.name, "2fa_enabled");
+      } else if (path === "/two-factor/disable") {
+        await sendSecurityAlert(user.email, user.name, "2fa_disabled");
+      } else if (path === "/change-password") {
+        await sendSecurityAlert(user.email, user.name, "password_changed");
+      }
+    }
+  }
+}
+  }),

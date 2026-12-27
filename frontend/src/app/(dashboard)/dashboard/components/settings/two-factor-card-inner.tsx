@@ -26,6 +26,8 @@ export function TwoFactorCardInner() {
   const [loading, setLoading] = React.useState(false);
   const [regenerating, setRegenerating] = React.useState(false);
   const [newBackupCodes, setNewBackupCodes] = React.useState<string[]>([]);
+  const [showRegenerateModal, setShowRegenerateModal] = React.useState(false);
+  const [regenPassword, setRegenPassword] = React.useState("");
 
   React.useEffect(() => {
     if (me) setIsEnabled(Boolean(me.twoFactorEnabled));
@@ -108,14 +110,14 @@ export function TwoFactorCardInner() {
   };
 
   const handleRegenerate = async () => {
-    const pwd = window.prompt(
-      "Masukkan password untuk regenerate backup codes",
-    );
-    if (!pwd) return;
+    if (!regenPassword) {
+      toast.error("Password wajib diisi");
+      return;
+    }
 
     setRegenerating(true);
     const { data, error } = await authClient.twoFactor.generateBackupCodes({
-      password: pwd,
+      password: regenPassword,
     });
     setRegenerating(false);
 
@@ -124,6 +126,8 @@ export function TwoFactorCardInner() {
       return;
     }
     setNewBackupCodes(data.backupCodes);
+    setRegenPassword("");
+    setShowRegenerateModal(false);
     toast.success("Backup codes baru dibuat");
   };
 

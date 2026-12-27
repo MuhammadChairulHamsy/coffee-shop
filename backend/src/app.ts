@@ -19,6 +19,7 @@ import { reviewRouter } from "./routes/review.route.js";
 import { settingsRouter } from "./routes/setting.route.js";
 import { uploadRouter } from "./routes/upload.route.js";
 import twoFactorRoutes from "./routes/two-factor.route.js";
+import sessionRoutes from "./routes/session.routes.js";
 
 const app: Express = express();
 
@@ -73,6 +74,7 @@ app.use("/api/reviews", reviewRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/upload", uploadRouter);
 app.use("/api/2fa", twoFactorRoutes);
+app.use("/api/sessions", sessionRoutes);
 
 // 10. Error handler PALING AKHIR
 app.use(errorHandler);

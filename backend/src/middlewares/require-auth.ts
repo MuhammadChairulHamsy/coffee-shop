@@ -3,12 +3,13 @@ import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth.js";
 import { prisma } from "../lib/prisma.js";
 import { UnauthorizedError, ForbiddenError } from "../lib/errors.js";
+import { getSessionPolicy, isSessionExpired } from "../lib/session-policy.js";
 
-// Pengecualian agar staff bisa mengaktifkan 2FA tanpa deadlock
 const EXEMPT_PREFIXES = [
   "/api/auth",
   "/api/users/me",
   "/api/2fa",
+  "/api/sessions",
 ];
 
 export const requireAuth = async (
@@ -22,6 +23,22 @@ export const requireAuth = async (
     });
     if (!session) throw new UnauthorizedError();
 
+    const policy = await getSessionPolicy();
+    if (
+      policy.autoLogoutEnabled &&
+      isSessionExpired(session.session.updatedAt, policy.timeoutMinutes)
+    ) {
+      await prisma.session.delete({ where: { id: session.session.id } });
+      throw new UnauthorizedError(
+        "Sesi telah berakhir karena tidak ada aktivitas",
+      );
+    }
+
+    await prisma.session.update({
+      where: { id: session.session.id },
+      data: { updatedAt: new Date() },
+    });
+
     req.user = session.user;
     req.session = session.session;
 
@@ -31,8 +48,8 @@ export const requireAuth = async (
     });
     if (!dbUser) throw new UnauthorizedError();
 
-    const isExempt = EXEMPT_PREFIXES.some((prefix) =>
-      req.originalUrl.startsWith(prefix),
+    const isExempt = EXEMPT_PREFIXES.some((p) =>
+      req.originalUrl.startsWith(p),
     );
 
     if (!isExempt && dbUser.role !== "admin") {

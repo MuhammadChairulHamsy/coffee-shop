@@ -15,6 +15,7 @@ import { StoreSettingsFormInput } from "@/schemas/setting.schema";
 import { SettingsCard } from "./setting-card";
 import { ChangePasswordForm } from "./change-password-form";
 import { TwoFactorCard } from "./two-factor-card";
+import { SessionManagementCard } from "./session-management-card";
 
 type SecuritySettingsProps = {
   form: UseFormReturn<StoreSettingsFormInput, any, any>;
@@ -115,6 +116,8 @@ export function SecuritySettings({ form }: SecuritySettingsProps) {
           </div>
         </div>
       </SettingsCard>
+
+       <SessionManagementCard /> 
     </div>
   );
 }
