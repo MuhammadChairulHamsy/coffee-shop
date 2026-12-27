@@ -40,8 +40,11 @@ export const revokeOtherSessions = async (
     }
 
     await sessionService.revokeOtherSessions(req.user!.id, currentSessionId);
-    res.status(200).json({ success: true, message: "Semua sesi lain dicabut" });
+    return res
+      .status(200)
+      .json({ success: true, message: "Semua sesi lain dicabut" });
   } catch (error) {
     next(error);
+    return;
   }
 };

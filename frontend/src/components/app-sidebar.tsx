@@ -12,6 +12,7 @@ import {
   Star,
   Users,
   Settings,
+  History,
 } from "lucide-react";
 import {
   Sidebar,
@@ -99,6 +100,11 @@ export function AppSidebar({
         title: "Store Settings",
         url: "/dashboard/settings",
         icon: Settings,
+      },
+      {
+        title: "Audit Log",
+        url: "/dashboard/audit-log",
+        icon: History,
       },
     ],
   };

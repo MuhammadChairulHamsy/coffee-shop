@@ -1,3 +1,4 @@
+// frontend/components/settings/two-factor-card-inner.tsx
 "use client";
 
 import * as React from "react";
@@ -24,6 +25,8 @@ export function TwoFactorCardInner() {
   const [backupCodes, setBackupCodes] = React.useState<string[]>([]);
   const [code, setCode] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+
+  // Regenerate backup codes
   const [regenerating, setRegenerating] = React.useState(false);
   const [newBackupCodes, setNewBackupCodes] = React.useState<string[]>([]);
   const [showRegenerateModal, setShowRegenerateModal] = React.useState(false);
@@ -137,6 +140,7 @@ export function TwoFactorCardInner() {
       description="Lapisan keamanan tambahan saat login."
       icon={<Shield className="size-4" />}
     >
+      {/* Tampilan switch utama */}
       {step === "idle" && (
         <div className="flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <div className="flex flex-col">
@@ -155,10 +159,11 @@ export function TwoFactorCardInner() {
         </div>
       )}
 
+      {/* Regenerate backup codes */}
       {isEnabled && step === "idle" && (
         <div className="mt-4 space-y-2">
           <button
-            onClick={handleRegenerate}
+            onClick={() => setShowRegenerateModal(true)}
             disabled={regenerating}
             className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:bg-neutral-800"
           >
@@ -181,6 +186,7 @@ export function TwoFactorCardInner() {
         </div>
       )}
 
+      {/* Langkah 1: Konfirmasi password (enable & disable) */}
       {step === "password" && (
         <div className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
@@ -222,6 +228,7 @@ export function TwoFactorCardInner() {
         </div>
       )}
 
+      {/* Langkah 2: Scan QR code */}
       {step === "qr" && (
         <div className="space-y-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
@@ -252,6 +259,7 @@ export function TwoFactorCardInner() {
         </div>
       )}
 
+      {/* Langkah 3: Verifikasi kode TOTP pertama */}
       {step === "verify" && (
         <div className="space-y-3 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4">
           <p className="text-sm text-neutral-300">
@@ -273,6 +281,46 @@ export function TwoFactorCardInner() {
           >
             {loading ? "Memverifikasi..." : "Verifikasi & Aktifkan"}
           </button>
+        </div>
+      )}
+
+      {/* Modal Regenerate Backup Codes */}
+      {showRegenerateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-6">
+            <h3 className="text-sm font-semibold text-neutral-100">
+              Regenerate Backup Codes
+            </h3>
+            <p className="text-xs text-neutral-400">
+              Masukkan password akun Anda. Backup codes lama akan hangus.
+            </p>
+            <input
+              type="password"
+              value={regenPassword}
+              onChange={(e) => setRegenPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm text-neutral-200"
+              autoFocus
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setShowRegenerateModal(false);
+                  setRegenPassword("");
+                }}
+                className="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-neutral-400"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleRegenerate}
+                disabled={regenerating || !regenPassword}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              >
+                {regenerating ? "Memproses..." : "Konfirmasi"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </SettingsCard>
