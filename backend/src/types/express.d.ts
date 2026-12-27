@@ -3,8 +3,16 @@ import type { User, Session } from "better-auth";
 declare global {
   namespace Express {
     interface Request {
-      user?: User;
-      session?: Session["session"];
+      user?: User & {
+        id: string;
+        email: string;
+        name: string;
+      };
+      session?: Session["session"] & {
+        id: string;
+        updatedAt: Date;
+        expiresAt: Date;
+      };
       validated?: {
         body?: unknown;
         params?: unknown;
