@@ -3,8 +3,26 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { auditService } from "@/services/audit.service";
-import { Loader2, History } from "lucide-react";
-import { AuditLogEntry } from "@/types/audit";
+import { History, Eye } from "lucide-react";
+import type { AuditLogEntry } from "@/types/audit";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 const ACTION_LABEL: Record<string, string> = {
   UPDATE_SETTINGS: "Ubah Pengaturan Toko",
@@ -13,10 +31,105 @@ const ACTION_LABEL: Record<string, string> = {
   CHANGE_PASSWORD: "Ubah Password",
 };
 
-function formatMeta(entry: AuditLogEntry) {
-  const fields = entry.meta?.changedFields;
-  if (!fields || fields.length === 0) return "-";
-  return fields.join(", ");
+const ACTION_VARIANT: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
+  UPDATE_SETTINGS: "secondary",
+  ENABLE_2FA: "default",
+  DISABLE_2FA: "destructive",
+  CHANGE_PASSWORD: "outline",
+};
+
+function getInitials(name?: string) {
+  if (!name) return "?";
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+function formatValue(val: unknown) {
+  if (val === null || val === undefined) return "-";
+  if (typeof val === "boolean") return val ? "true" : "false";
+  if (typeof val === "object") return JSON.stringify(val);
+  return String(val);
+}
+
+function ChangedFieldsCell({ entry }: { entry: AuditLogEntry }) {
+  const fields = entry.meta?.changedFields ?? [];
+  const [open, setOpen] = React.useState(false);
+
+  if (fields.length === 0) return <span className="text-neutral-600">-</span>;
+
+  const visible = fields.slice(0, 3);
+  const rest = fields.length - visible.length;
+
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap gap-1">
+        {visible.map((f) => (
+          <Badge
+            key={f}
+            variant="outline"
+            className="rounded-full border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[11px] font-normal text-neutral-300"
+          >
+            {f}
+          </Badge>
+        ))}
+        {rest > 0 && (
+          <button
+            onClick={() => setOpen(true)}
+            className="rounded-full border border-neutral-700 px-2 py-0.5 text-[11px] text-neutral-400 hover:bg-neutral-800"
+          >
+            +{rest} lainnya
+          </button>
+        )}
+      </div>
+
+      {/* Dialog detail sederhana */}
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-xl border border-neutral-800 bg-neutral-900 p-6">
+            <h3 className="mb-4 text-sm font-semibold text-neutral-100">
+              Detail Perubahan
+            </h3>
+            <div className="space-y-2 text-xs">
+              {fields.map((f) => (
+                <div
+                  key={f}
+                  className="flex items-start justify-between gap-4 rounded-lg border border-neutral-800 bg-neutral-950 p-2"
+                >
+                  <span className="font-medium text-neutral-300">{f}</span>
+                  <span className="text-right text-neutral-400">
+                    <span className="text-rose-400">
+                      {formatValue(entry.meta?.before?.[f])}
+                    </span>
+                    {" → "}
+                    <span className="text-emerald-400">
+                      {formatValue(entry.meta?.after?.[f])}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex justify-end">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                className="border-neutral-700 text-neutral-300"
+              >
+                Tutup
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function AuditLogPage() {
@@ -29,9 +142,10 @@ export default function AuditLogPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-neutral-50 flex items-center gap-2">
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-neutral-50">
             <History className="size-5" /> Audit Log
           </h1>
           <p className="text-sm text-neutral-400">
@@ -39,58 +153,108 @@ export default function AuditLogPage() {
           </p>
         </div>
 
-        <select
+        <Select
           value={entity}
-          onChange={(e) => setEntity(e.target.value)}
-          className="rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-200"
+          onValueChange={(value) => {
+            if (value) setEntity(value);
+          }}
         >
-          <option value="StoreSettings">Store Settings</option>
-          <option value="User">User</option>
-          <option value="TwoFactor">Two Factor</option>
-        </select>
+          <SelectTrigger className="w-48 border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200">
+            <SelectValue placeholder="Pilih entity" />
+          </SelectTrigger>
+          <SelectContent className="border-neutral-800 bg-neutral-900">
+            <SelectItem value="StoreSettings">Store Settings</SelectItem>
+            <SelectItem value="User">User</SelectItem>
+            <SelectItem value="TwoFactor">Two Factor</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      {isLoading ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="size-6 animate-spin text-neutral-500" />
-        </div>
-      ) : logs.length === 0 ? (
-        <p className="text-sm text-neutral-500">Belum ada catatan.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-neutral-800">
-          <table className="w-full text-sm">
-            <thead className="bg-neutral-900 text-neutral-400">
-              <tr>
-                <th className="px-4 py-3 text-left">Waktu</th>
-                <th className="px-4 py-3 text-left">Pengguna</th>
-                <th className="px-4 py-3 text-left">Aksi</th>
-                <th className="px-4 py-3 text-left">Field Berubah</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-800">
-              {logs.map((log) => (
-                <tr key={log.id} className="bg-neutral-950">
-                  <td className="px-4 py-3 text-neutral-300">
-                    {new Date(log.createdAt).toLocaleString("id-ID")}
-                  </td>
-                  <td className="px-4 py-3 text-neutral-200">
-                    <div>{log.user.name}</div>
-                    <div className="text-xs text-neutral-500">
-                      {log.user.email}
+      {/* Tabel */}
+      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
+        <Table>
+          <TableHeader className="bg-neutral-900">
+            <TableRow className="border-neutral-800 hover:bg-neutral-900">
+              <TableHead className="text-neutral-400">Waktu</TableHead>
+              <TableHead className="text-neutral-400">Pengguna</TableHead>
+              <TableHead className="text-neutral-400">Aksi</TableHead>
+              <TableHead className="text-neutral-400">Field Berubah</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i} className="border-neutral-800">
+                  <TableCell>
+                    <Skeleton className="h-4 w-32 bg-neutral-800" />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="size-8 rounded-full bg-neutral-800" />
+                      <div className="space-y-1">
+                        <Skeleton className="h-3 w-28 bg-neutral-800" />
+                        <Skeleton className="h-3 w-36 bg-neutral-800" />
+                      </div>
                     </div>
-                  </td>
-                  <td className="px-4 py-3 text-neutral-200">
-                    {ACTION_LABEL[log.action] ?? log.action}
-                  </td>
-                  <td className="px-4 py-3 text-neutral-400">
-                    {formatMeta(log)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-5 w-28 bg-neutral-800" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-4 w-36 bg-neutral-800" />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : logs.length === 0 ? (
+              <TableRow className="border-neutral-800">
+                <TableCell
+                  colSpan={4}
+                  className="py-12 text-center text-sm text-neutral-500"
+                >
+                  Belum ada catatan.
+                </TableCell>
+              </TableRow>
+            ) : (
+              logs.map((log) => (
+                <TableRow
+                  key={log.id}
+                  className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/40"
+                >
+                  <TableCell className="whitespace-nowrap text-neutral-300">
+                    {new Date(log.createdAt).toLocaleString("id-ID")}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-xs font-semibold text-neutral-200">
+                        {getInitials(log.user.name)}
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-neutral-200">
+                          {log.user.name}
+                        </div>
+                        <div className="text-xs text-neutral-500">
+                          {log.user.email}
+                        </div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={ACTION_VARIANT[log.action] ?? "secondary"}
+                      className="rounded-full"
+                    >
+                      {ACTION_LABEL[log.action] ?? log.action}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <ChangedFieldsCell entry={log} />
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

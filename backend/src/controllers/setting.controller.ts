@@ -23,15 +23,37 @@ export const updateSettings = async (
 ) => {
   try {
     const body = req.validated!.body as UpdateSettingsBody;
+    const before = await settingsService.getSettings();
+
     const data = await settingsService.updateSettings(body);
 
-    await logAudit({
-      userId: req.user!.id,
-      action: "UPDATE_SETTINGS",
-      entity: "StoreSettings",
-      entityId: "1",
-      meta: { changedFields: Object.keys(body) },
-    });
+    const changedFields: string[] = [];
+    const beforeMap: Record<string, unknown> = {};
+    const afterMap: Record<string, unknown> = {};
+
+    for (const key of Object.keys(body) as (keyof UpdateSettingsBody)[]) {
+      const oldVal = (before as Record<string, unknown>)[key];
+      const newVal = (body as Record<string, unknown>)[key];
+      if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
+        changedFields.push(key);
+        beforeMap[key] = oldVal;
+        afterMap[key] = newVal;
+      }
+    }
+
+    if (changedFields.length > 0) {
+      await logAudit({
+        userId: req.user!.id,
+        action: "UPDATE_SETTINGS",
+        entity: "StoreSettings",
+        entityId: "1",
+        meta: {
+          changedFields,
+          before: beforeMap,
+          after: afterMap,
+        },
+      });
+    }
 
     res.status(200).json({ success: true, data });
   } catch (error) {

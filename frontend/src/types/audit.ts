@@ -4,7 +4,11 @@ export type AuditLogEntry = {
   action: string;
   entity: string;
   entityId: string | null;
-  meta: { changedFields?: string[] } | null;
+  meta: {
+    changedFields?: string[];
+    before?: Record<string, unknown>;
+    after?: Record<string, unknown>;
+  } | null;
   createdAt: string;
   user: {
     name: string;
