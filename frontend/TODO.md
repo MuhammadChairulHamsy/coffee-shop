@@ -10,7 +10,7 @@ add new fitur:
 <!-- 9. Perubahan password/2FA
  - Hanya toggle, belum terhubung ke Better Auth
  - Fitur belum fungsional -->
-10. Middleware requireAdmin untuk /api/audit-logs
+<!-- 10. Middleware requireAdmin untuk /api/audit-logs -->
 11. Pencatatan audit untuk ENABLE_2FA, DISABLE_2FA, CHANGE_PASSWORD, REVOKE_SESSION
 12. Kebijakan enforce2FA yang mengecualikan akun Google     (atau memberi pesan jelas)
 13. Preview logoUrl di storefront

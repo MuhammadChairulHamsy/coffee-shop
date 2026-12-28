@@ -46,6 +46,7 @@ export default function AuditLogPage() {
             <SelectItem value="StoreSettings">Store Settings</SelectItem>
             <SelectItem value="User">User</SelectItem>
             <SelectItem value="TwoFactor">Two Factor</SelectItem>
+            <SelectItem value="Session">Session</SelectItem>
           </SelectContent>
         </Select>
       </div>

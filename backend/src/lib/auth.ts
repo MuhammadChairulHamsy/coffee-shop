@@ -7,6 +7,7 @@ import { passwordSchema } from "@/schemas/auth.schema.js";
 import { twoFactor } from "better-auth/plugins";
 import { sendSecurityAlert } from "@/services/security-mail.service.js";
 import { createAuthMiddleware } from "better-auth/api";
+import { logAudit } from "@/services/audit.service.js";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -145,24 +146,39 @@ export const auth = betterAuth({
         ctx.context.session?.user?.id ?? ctx.context.newSession?.user?.id;
       if (!userId) return;
 
-      if (
-        path === "/two-factor/enable" ||
-        path === "/two-factor/disable" ||
-        path === "/change-password"
-      ) {
-        const user = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { email: true, name: true },
-        });
-        if (!user) return;
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true },
+      });
+      if (!user) return;
 
-        if (path === "/two-factor/enable") {
-          await sendSecurityAlert(user.email, user.name, "2fa_enabled");
-        } else if (path === "/two-factor/disable") {
-          await sendSecurityAlert(user.email, user.name, "2fa_disabled");
-        } else if (path === "/change-password") {
-          await sendSecurityAlert(user.email, user.name, "password_changed");
-        }
+      if (path === "/two-factor/enable") {
+        await sendSecurityAlert(user.email, user.name, "2fa_enabled");
+        await logAudit({
+          userId,
+          action: "ENABLE_2FA",
+          entity: "TwoFactor",
+          entityId: userId,
+          meta: { method: "totp" },
+        });
+      } else if (path === "/two-factor/disable") {
+        await sendSecurityAlert(user.email, user.name, "2fa_disabled");
+        await logAudit({
+          userId,
+          action: "DISABLE_2FA",
+          entity: "TwoFactor",
+          entityId: userId,
+          meta: {},
+        });
+      } else if (path === "/change-password") {
+        await sendSecurityAlert(user.email, user.name, "password_changed");
+        await logAudit({
+          userId,
+          action: "CHANGE_PASSWORD",
+          entity: "User",
+          entityId: userId,
+          meta: {},
+        });
       }
     }),
   },
@@ -173,8 +189,8 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: true,
-        input: false
-      }
-    }
-  }
+        input: false,
+      },
+    },
+  },
 });
