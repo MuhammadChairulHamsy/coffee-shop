@@ -41,12 +41,20 @@ export const requireAuth = async (
 
     const dbUser = await prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { role: true, twoFactorEnabled: true },
+      select: {
+        role: true,
+        twoFactorEnabled: true,
+        accounts: { select: { providerId: true } },
+      },
     });
     if (!dbUser) throw new UnauthorizedError();
 
     req.user = { ...session.user, role: dbUser?.role };
     req.session = session.session;
+
+    const hasPassword = dbUser.accounts.some(
+      (a) => a.providerId === "credential",
+    );
 
     const isExempt = EXEMPT_PREFIXES.some((p) => req.originalUrl.startsWith(p));
 
@@ -56,7 +64,7 @@ export const requireAuth = async (
         select: { enforce2FA: true },
       });
 
-      if (settings?.enforce2FA && !dbUser.twoFactorEnabled) {
+      if (settings?.enforce2FA && !dbUser.twoFactorEnabled && hasPassword) {
         throw new ForbiddenError(
           "2FA wajib diaktifkan untuk mengakses sistem",
           "2FA_REQUIRED",

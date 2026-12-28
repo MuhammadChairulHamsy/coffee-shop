@@ -6,7 +6,7 @@ const ACTION_LABEL: Record<string, string> = {
   DISABLE_2FA: "Nonaktifkan 2FA",
   CHANGE_PASSWORD: "Ubah Password",
   REVOKE_SESSION: "Cabut Sesi",
-  REVOKE_OTHER_SESSION: "Cabut Semua Sesi Lain",
+  REVOKE_OTHER_SESSIONS: "Cabut Semua Sesi Lain",
 };
 
 const ACTION_VARIANT: Record<
@@ -18,7 +18,7 @@ const ACTION_VARIANT: Record<
   DISABLE_2FA: "destructive",
   CHANGE_PASSWORD: "outline",
   REVOKE_SESSION: "destructive",
-  REVOKE_OTHER_SESSION: "destructive",
+  REVOKE_OTHER_SESSIONS: "destructive",
 };
 
 export function AuditLogActionBadge({ action }: { action: string }) {
