@@ -21,6 +21,7 @@ import { uploadRouter } from "./routes/upload.route.js";
 import twoFactorRoutes from "./routes/two-factor.route.js";
 import sessionRoutes from "./routes/session.routes.js";
 import auditRoutes from "./routes/audit.routes.js";
+import publicRoutes from "./routes/public.routes.js";
 
 const app: Express = express();
 
@@ -77,6 +78,7 @@ app.use("/api/upload", uploadRouter);
 app.use("/api/2fa", twoFactorRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/audit-logs", auditRoutes);
+app.use("/api/public", publicRoutes);
 
 // 10. Error handler PALING AKHIR
 app.use(errorHandler);

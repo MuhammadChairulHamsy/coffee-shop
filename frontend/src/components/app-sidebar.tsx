@@ -29,6 +29,8 @@ import {
 import { NavUser } from "@/components/nav-user";
 import { MenuItemProps } from "@/types/dashboard";
 import { AuthUser } from "@/types/auth";
+import { usePublicStore } from "@/hooks/use-public-store";
+import { StoreLogo } from "@/app/(dashboard)/dashboard/components/storefront/store-logo";
 
 function MenuItem({ item }: MenuItemProps) {
   const pathname = usePathname();
@@ -56,6 +58,7 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar> & { user: AuthUser }) {
   const isAdmin = user.role === "admin";
+  const { store } = usePublicStore();
 
   const navigationData = {
     main: [
@@ -128,12 +131,15 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="hover:bg-transparent">
               <Link href="/dashboard" className="flex items-center gap-3">
-                <div className="bg-sidebar-foreground shadow-md shadow-primary/20 size-9 rounded-xl flex items-center justify-center shrink-0">
-                  <Coffee className="text-sidebar-primary size-5" />
-                </div>
+                <StoreLogo
+                  logoUrl={store?.logoUrl}
+                  storeName={store?.storeName ?? "Coffesy"}
+                  size={36}
+                  className="rounded-xl"
+                />
                 <div className="flex flex-col gap-0.5 overflow-hidden text-left">
                   <span className="font-bold text-sidebar-foreground text-base leading-none font-playfair">
-                    Coffesy.
+                    {store?.storeName ?? "Coffesy"}.
                   </span>
                   <span className="text-[10px] uppercase tracking-wider font-medium text-sidebar-foreground/60">
                     Admin Portal

@@ -1,4 +1,4 @@
-import "dotenv/config"; // ✅ WAJIB di baris pertama
+import "dotenv/config"; 
 import { prisma } from "../src/lib/prisma.js";
 
 const reviews = [

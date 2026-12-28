@@ -1,35 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Search, ShoppingCart } from "lucide-react";
 import { NAV_LINKS } from "@/constants/navbar-links";
 import NavbarAuth from "@/components/layouts/navbar-auth";
 import NavbarMobile from "@/components/layouts/navbar-mobile";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { getAuthUser } from "@/lib/auth-server";
+import { NavbarBrand } from "@/components/layouts/navbar-brand";
 
 const Navbar = async () => {
   const userData = await getAuthUser();
+
   return (
     <nav className="sticky top-0 z-50 flex items-center justify-between px-6 py-5 bg-background border-b border-border overflow-hidden">
-      {/* Logo */}
-
-      <Link href="/" className="flex items-center gap-2 shrink-0">
-        <Image
-          src="/coffeo.svg"
-          alt="Coffeo logo"
-          width={28}
-          height={28}
-          className="object-contain"
-        />
-
-        <span className="text-lg lg:text-xl font-playfair tracking-tight font-bold text-foreground">
-          Coffesy
-        </span>
-      </Link>
+      <NavbarBrand />
 
       {/* Nav Links — desktop */}
-
       <div className="hidden md:flex items-center gap-1">
         {NAV_LINKS.map(({ href, label }) => (
           <div key={href}>
@@ -44,17 +30,14 @@ const Navbar = async () => {
       </div>
 
       {/* Actions */}
-
       <div className="flex items-center gap-2">
         {/* Search */}
-
         <div className="flex items-center border-2 rounded-md overflow-hidden">
           <Input
             type="text"
             placeholder="Search..."
             className="px-3 py-1.5 text-sm text-foreground outline-none border-none hidden lg:block lg:w-36 lg:focus:w-48 cursor-pointer focus-visible:ring-0"
           />
-
           <Button
             variant="outline"
             type="button"
@@ -66,7 +49,6 @@ const Navbar = async () => {
         </div>
 
         {/* Cart */}
-
         <Button
           variant="outline"
           className="p-2 rounded-md cursor-pointer"
@@ -76,13 +58,11 @@ const Navbar = async () => {
         </Button>
 
         {/* Auth — desktop only */}
-
         <div className="hidden md:block">
           <NavbarAuth user={userData} />
         </div>
 
-        {/* Hamburger — mobile only, pass user untuk drawer */}
-
+        {/* Hamburger — mobile only */}
         <NavbarMobile user={userData} />
       </div>
     </nav>

@@ -1,0 +1,20 @@
+export type PublicStoreInfo = {
+  storeName: string;
+  tagline: string | null;
+  logoUrl: string | null;
+  email: string;
+  phone: string;
+  address: string;
+  operationalHours: string | null;
+  timezone: "wib" | "wita" | "wit";
+  currency: "idr" | "usd";
+  taxPercent: number;
+  priceFormat: string | null;
+  onlineStore: boolean;
+  paymentGateways: string[];
+  allowCod: boolean;
+  allowBankTransfer: boolean;
+  activeCouriers: string[];
+  pickupCity: string;
+  pickupPostalCode: string;
+};
