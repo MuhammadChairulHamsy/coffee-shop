@@ -55,6 +55,8 @@ export function AppSidebar({
   user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & { user: AuthUser }) {
+  const isAdmin = user.role === "admin";
+
   const navigationData = {
     main: [
       {
@@ -96,16 +98,21 @@ export function AppSidebar({
         url: "/dashboard/users",
         icon: Users,
       },
+
       {
         title: "Store Settings",
         url: "/dashboard/settings",
         icon: Settings,
       },
-      {
-        title: "Audit Log",
-        url: "/dashboard/audit-log",
-        icon: History,
-      },
+      ...(isAdmin
+        ? [
+            {
+              title: "Audit Log",
+              url: "/dashboard/audit-log",
+              icon: History,
+            },
+          ]
+        : []),
     ],
   };
 

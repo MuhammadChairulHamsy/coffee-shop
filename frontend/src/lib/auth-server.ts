@@ -12,6 +12,7 @@ type SessionResponse = {
     name: string;
     email: string;
     image?: string | null;
+    role: string
   };
 };
 
@@ -37,6 +38,7 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
       name: data.user.name,
       email: data.user.email,
       avatar: data.user.image ?? null,
+      role: data.user.role ?? "user"
     };
   } catch (error) {
     if (axios.isAxiosError(error)) {

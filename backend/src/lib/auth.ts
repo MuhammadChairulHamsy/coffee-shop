@@ -166,4 +166,15 @@ export const auth = betterAuth({
       }
     }),
   },
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: true,
+        input: false
+      }
+    }
+  }
 });
