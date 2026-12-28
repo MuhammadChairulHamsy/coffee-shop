@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import {
   Table,
   TableBody,
@@ -10,18 +11,13 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AuditLogEntry } from "@/types/audit";
+import {
+  getInitials,
+  getModuleLabel,
+  summarizeChanges,
+} from "@/lib/audit-meta";
 import { AuditLogActionBadge } from "./audit-log-action-badge";
-import { AuditLogChangedFields } from "./audit-log-changed-fields";
-
-function getInitials(name?: string) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
+import { AuditLogDetailModal } from "./audit-log-detail-modal";
 
 type Props = {
   logs: AuditLogEntry[];
@@ -29,85 +25,115 @@ type Props = {
 };
 
 export function AuditLogTable({ logs, isLoading }: Props) {
+  const [selected, setSelected] = React.useState<AuditLogEntry | null>(null);
+
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
-      <Table>
-        <TableHeader className="bg-neutral-900">
-          <TableRow className="border-neutral-800 hover:bg-neutral-900">
-            <TableHead className="text-neutral-400">Waktu</TableHead>
-            <TableHead className="text-neutral-400">Pengguna</TableHead>
-            <TableHead className="text-neutral-400">Aksi</TableHead>
-            <TableHead className="text-neutral-400">Field Berubah</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <TableRow key={i} className="border-neutral-800">
-                <TableCell>
-                  <Skeleton className="h-4 w-32 bg-neutral-800" />
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-8 rounded-full bg-neutral-800" />
-                    <div className="space-y-1">
-                      <Skeleton className="h-3 w-28 bg-neutral-800" />
-                      <Skeleton className="h-3 w-36 bg-neutral-800" />
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-5 w-28 bg-neutral-800" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-36 bg-neutral-800" />
-                </TableCell>
-              </TableRow>
-            ))
-          ) : logs.length === 0 ? (
-            <TableRow className="border-neutral-800">
-              <TableCell
-                colSpan={4}
-                className="py-12 text-center text-sm text-neutral-500"
-              >
-                Belum ada catatan.
-              </TableCell>
+    <>
+      <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
+        <Table>
+          <TableHeader className="bg-neutral-900">
+            <TableRow className="border-neutral-800 hover:bg-neutral-900">
+              <TableHead className="text-[11px] uppercase text-neutral-500">Waktu</TableHead>
+              <TableHead className="text-[11px] uppercase text-neutral-500">Pengguna</TableHead>
+              <TableHead className="text-[11px] uppercase text-neutral-500">Aksi</TableHead>
+              <TableHead className="text-[11px] uppercase text-neutral-500">Modul & Target</TableHead>
+              <TableHead className="text-[11px] uppercase text-neutral-500">Detail Perubahan</TableHead>
+              <TableHead className="text-[11px] uppercase text-neutral-500">Alamat IP</TableHead>
+              <TableHead className="text-right text-[11px] uppercase text-neutral-500">Aksi</TableHead>
             </TableRow>
-          ) : (
-            logs.map((log) => (
-              <TableRow
-                key={log.id}
-                className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/40"
-              >
-                <TableCell className="whitespace-nowrap text-neutral-300">
-                  {new Date(log.createdAt).toLocaleString("id-ID")}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-xs font-semibold text-neutral-200">
-                      {getInitials(log.user.name)}
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium text-neutral-200">
-                        {log.user.name}
-                      </div>
-                      <div className="text-xs text-neutral-500">
-                        {log.user.email}
-                      </div>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <AuditLogActionBadge action={log.action} />
-                </TableCell>
-                <TableCell>
-                  <AuditLogChangedFields entry={log} />
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <TableRow key={i} className="border-neutral-800">
+                  {Array.from({ length: 7 }).map((__, j) => (
+                    <TableCell key={j}>
+                      <Skeleton className="h-4 w-full bg-neutral-800" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : logs.length === 0 ? (
+              <TableRow className="border-neutral-800">
+                <TableCell colSpan={7} className="py-12 text-center text-sm text-neutral-500">
+                  Belum ada catatan aktivitas.
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
+            ) : (
+              logs.map((log) => (
+                <TableRow
+                  key={log.id}
+                  className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50"
+                >
+                  <TableCell className="whitespace-nowrap text-xs text-neutral-400">
+                    {new Date(log.createdAt).toLocaleString("id-ID", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    <span className="ml-1 text-[10px] text-neutral-600">WIB</span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-[11px] font-semibold text-neutral-200">
+                        {getInitials(log.user.name)}
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-neutral-200">
+                          {log.user.name}
+                        </div>
+                        <div className="text-[11px] text-neutral-500">
+                          {log.user.role ?? log.user.email}
+                        </div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <AuditLogActionBadge action={log.action} />
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm text-neutral-200">
+                      {getModuleLabel(log.entity)}
+                      {log.meta?.target && (
+                        <span className="text-neutral-400">
+                          {" "}
+                          · {log.meta.target}
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="max-w-xs">
+                    <p className="line-clamp-2 text-xs text-neutral-400">
+                      {summarizeChanges(log)}
+                    </p>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap font-mono text-xs text-neutral-400">
+                    {log.meta?.ipAddress ?? log.ipAddress ?? "-"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <button
+                      onClick={() => setSelected(log)}
+                      className="rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:bg-neutral-800"
+                    >
+                      Detail
+                    </button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {selected && (
+        <AuditLogDetailModal
+          entry={selected}
+          open={!!selected}
+          onClose={() => setSelected(null)}
+        />
+      )}
+    </>
   );
 }

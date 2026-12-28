@@ -1,57 +1,65 @@
 "use client";
 
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { History } from "lucide-react";
-import { auditService } from "@/services/audit.service";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { AuditLogTable } from "@/app/(dashboard)/dashboard/components/audit/audit-log-table";
+import { useAuditLogs } from "@/hooks/use-audit-logs";
+import { AuditToolbar } from "../components/audit/audit-toolbar";
+import { AuditSummaryCards } from "../components/audit/audit-summary-cards";
+import { AuditLogTable } from "../components/audit/audit-log-table";
+import { AuditPagination } from "../components/audit/audit-pagination";
 
 export default function AuditLogPage() {
-  const [entity, setEntity] = React.useState("StoreSettings");
+  const [search, setSearch] = React.useState("");
+  const [moduleFilter, setModuleFilter] = React.useState("all");
+  const [actionFilter, setActionFilter] = React.useState("all");
+  const [page, setPage] = React.useState(1);
+  const limit = 7;
 
-  const { data: logs = [], isLoading } = useQuery({
-    queryKey: ["audit-logs", entity],
-    queryFn: () => auditService.list({ entity, limit: 50 }),
+  const { logs, meta, stats, isLoading, isFetching, refetch } = useAuditLogs({
+    search: search || undefined,
+    entity: moduleFilter === "all" ? undefined : moduleFilter,
+    action: actionFilter === "all" ? undefined : actionFilter,
+    page,
+    limit,
   });
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-neutral-50">
-            <History className="size-5" /> Audit Log
-          </h1>
-          <p className="text-sm text-neutral-400">
-            Riwayat perubahan pengaturan dan aksi keamanan.
-          </p>
-        </div>
+  // Reset ke halaman 1 saat filter berubah
+  React.useEffect(() => {
+    setPage(1);
+  }, [search, moduleFilter, actionFilter]);
 
-        <Select
-          value={entity}
-          onValueChange={(value) => {
-            if (value) setEntity(value);
-          }}
-        >
-          <SelectTrigger className="w-48 border-neutral-800 bg-[#0A0A0A] text-sm text-neutral-200">
-            <SelectValue placeholder="Pilih entity" />
-          </SelectTrigger>
-          <SelectContent className="border-neutral-800 bg-neutral-900">
-            <SelectItem value="StoreSettings">Store Settings</SelectItem>
-            <SelectItem value="User">User</SelectItem>
-            <SelectItem value="TwoFactor">Two Factor</SelectItem>
-            <SelectItem value="Session">Session</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+  const handleExport = () => {
+    const params = new URLSearchParams();
+    if (moduleFilter !== "all") params.set("entity", moduleFilter);
+    if (actionFilter !== "all") params.set("action", actionFilter);
+    if (search) params.set("search", search);
+    window.open(`/api/audit-logs/export?${params.toString()}`, "_blank");
+  };
+
+  return (
+    <div className="space-y-5 pb-10">
+      <AuditSummaryCards stats={stats} />
+
+      <AuditToolbar
+        search={search}
+        onSearch={setSearch}
+        moduleFilter={moduleFilter}
+        onModuleFilter={setModuleFilter}
+        actionFilter={actionFilter}
+        onActionFilter={setActionFilter}
+        onRefresh={() => refetch()}
+        onExport={handleExport}
+        isRefreshing={isFetching}
+      />
 
       <AuditLogTable logs={logs} isLoading={isLoading} />
+
+      <AuditPagination
+        page={meta?.page ?? page}
+        totalPages={meta?.totalPages ?? 1}
+        total={meta?.total ?? logs.length}
+        limit={meta?.limit ?? limit}
+        onChange={setPage}
+      />
     </div>
   );
 }

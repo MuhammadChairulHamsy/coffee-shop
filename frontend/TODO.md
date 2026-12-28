@@ -15,8 +15,8 @@ add new fitur:
 <!-- 12. Kebijakan enforce2FA yang mengecualikan akun Google     (atau memberi pesan jelas) -->
 
 <!-- 13. Preview logoUrl di storefront -->
-14. Konfirmasi hapus logo
-15. login akun google
+<!-- 14. Konfirmasi hapus logo -->
+<!-- 15. login akun google -->
 
 Catatan untuk Produksi (Bukan Celah Fungsional, Tapi Praktik Deploy):
 
