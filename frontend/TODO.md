@@ -14,7 +14,7 @@ add new fitur:
 <!-- 11. Pencatatan audit untuk ENABLE_2FA, DISABLE_2FA, CHANGE_PASSWORD, REVOKE_SESSION -->
 <!-- 12. Kebijakan enforce2FA yang mengecualikan akun Google     (atau memberi pesan jelas) -->
 
-13. Preview logoUrl di storefront
+<!-- 13. Preview logoUrl di storefront -->
 14. Konfirmasi hapus logo
 15. login akun google
 
