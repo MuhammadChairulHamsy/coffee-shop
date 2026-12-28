@@ -46,6 +46,16 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // 403 ADMIN_REQUIRED
+      if (status === 403 && code === "ADMIN_REQUIRED") {
+        toast.error("Akses ditolak", {
+          description:
+            error.response?.data?.message ??
+            "Hanya admin yang dapat mengakses fitur ini.",
+        });
+        return Promise.reject(error);
+      }
+
       // 429 ACCOUNT_TEMPORARILY_LOCKED (built-in accountLockout Better Auth)
       if (status === 429 && code === "ACCOUNT_TEMPORARILY_LOCKED") {
         toast.error("2FA terkunci sementara", {

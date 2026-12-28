@@ -39,18 +39,16 @@ export const requireAuth = async (
       data: { updatedAt: new Date() },
     });
 
-    req.user = session.user;
-    req.session = session.session;
-
     const dbUser = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true, twoFactorEnabled: true },
     });
     if (!dbUser) throw new UnauthorizedError();
 
-    const isExempt = EXEMPT_PREFIXES.some((p) =>
-      req.originalUrl.startsWith(p),
-    );
+    req.user = { ...session.user, role: dbUser?.role };
+    req.session = session.session;
+
+    const isExempt = EXEMPT_PREFIXES.some((p) => req.originalUrl.startsWith(p));
 
     if (!isExempt && dbUser.role !== "admin") {
       const settings = await prisma.storeSettings.findUnique({
