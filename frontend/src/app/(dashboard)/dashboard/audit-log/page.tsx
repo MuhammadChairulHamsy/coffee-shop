@@ -7,10 +7,16 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2, RefreshCw } from "lucide-react";
 import { AuditStatCards } from "../components/audit/audit-stat-cards";
-import { AuditToolbar } from "../components/audit/audit-toolbar";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditPagination } from "../components/audit/audit-pagination";
 import { AuditLogDetailModal } from "../components/audit/audit-log-detail-modal";
+import { FilterSelect } from "../components/filter-select";
+import { SearchBar } from "../components/search-bar";
+import {
+  AUDIT_ACTION_OPTIONS,
+  AUDIT_MODULE_OPTIONS,
+  AUDIT_RANGE_OPTIONS,
+} from "@/constants/audit-filter";
 
 export default function AuditLogPage() {
   const ui = useAuditUI();
@@ -22,13 +28,14 @@ export default function AuditLogPage() {
     search: debouncedSearch || undefined,
     entity: ui.moduleFilter === "all" ? undefined : ui.moduleFilter,
     action: ui.actionFilter === "all" ? undefined : ui.actionFilter,
+    range: ui.rangeFilter === "all" ? undefined : ui.rangeFilter,
     page: ui.page,
     limit: 7,
   });
 
   React.useEffect(() => {
     ui.setPage(1);
-  }, [debouncedSearch, ui.moduleFilter, ui.actionFilter]);
+  }, [debouncedSearch, ui.moduleFilter, ui.actionFilter, ui.rangeFilter]);
 
   return (
     <div className="space-y-5 pb-10">
@@ -75,14 +82,36 @@ export default function AuditLogPage() {
 
       <AuditStatCards stats={stats} isLoading={isLoadingStats} />
 
-      <AuditToolbar
-        search={ui.search}
-        onSearch={ui.setSearch}
-        moduleFilter={ui.moduleFilter}
-        onModuleFilter={ui.setModuleFilter}
-        actionFilter={ui.actionFilter}
-        onActionFilter={ui.setActionFilter}
-      />
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full max-w-md flex-1">
+          <SearchBar
+            value={ui.search}
+            onChange={ui.setSearch}
+            placeholder="Cari nama pengguna, aktivitas, atau alamat IP..."
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterSelect
+            value={ui.moduleFilter}
+            onValueChange={ui.setModuleFilter}
+            options={AUDIT_MODULE_OPTIONS}
+            indicator="chevron"
+          />
+          <FilterSelect
+            value={ui.actionFilter}
+            onValueChange={ui.setActionFilter}
+            options={AUDIT_ACTION_OPTIONS}
+            indicator="chevron"
+          />
+          <FilterSelect
+            value={ui.rangeFilter}
+            onValueChange={ui.setRangeFilter}
+            options={AUDIT_RANGE_OPTIONS}
+            indicator="chevron"
+          />
+        </div>
+      </div>
 
       <AuditLogTable
         logs={logs}

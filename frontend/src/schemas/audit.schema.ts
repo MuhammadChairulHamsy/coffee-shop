@@ -64,4 +64,5 @@ export type ListAuditQuery = {
   search?: string;
   entity?: string;
   action?: string;
+  range?: "24h" | "7d" | "30d" | "all";
 };

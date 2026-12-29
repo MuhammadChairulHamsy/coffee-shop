@@ -24,6 +24,7 @@ export const listAuditLogs = async (
     const entity = req.query.entity as string | undefined;
     const action = req.query.action as string | undefined;
     const search = req.query.search as string | undefined;
+    const range = req.query.range as string | undefined;
     const page = Number(req.query.page) || 1;
     const limit = Math.min(Number(req.query.limit) || 10, 100);
 
@@ -31,6 +32,7 @@ export const listAuditLogs = async (
       entity,
       action,
       search,
+      range,
       page,
       limit,
     });

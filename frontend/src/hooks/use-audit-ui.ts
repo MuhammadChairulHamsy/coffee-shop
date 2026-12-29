@@ -5,11 +5,19 @@ import { auditService } from "@/services/audit.service";
 import { downloadBlob, getTodayDateString } from "@/utils/download";
 import { toast } from "sonner";
 import type { AuditLog } from "@/schemas/audit.schema";
+import {
+  AuditActionFilter,
+  AuditModuleFilter,
+  AuditRangeFilter,
+} from "@/constants/audit-filter";
 
 export function useAuditUI() {
   const [search, setSearch] = React.useState("");
-  const [moduleFilter, setModuleFilter] = React.useState("all");
-  const [actionFilter, setActionFilter] = React.useState("all");
+  const [moduleFilter, setModuleFilter] =
+    React.useState<AuditModuleFilter>("all");
+  const [actionFilter, setActionFilter] =
+    React.useState<AuditActionFilter>("all");
+  const [rangeFilter, setRangeFilter] = React.useState<AuditRangeFilter>("24h");
   const [page, setPage] = React.useState(1);
   const [isExporting, setIsExporting] = React.useState(false);
 
@@ -30,6 +38,7 @@ export function useAuditUI() {
       const params = new URLSearchParams();
       if (moduleFilter !== "all") params.set("entity", moduleFilter);
       if (actionFilter !== "all") params.set("action", actionFilter);
+      if (rangeFilter !== "all") params.set("range", rangeFilter);
       if (search) params.set("search", search);
 
       const blob = await auditService.exportLogs(params);
@@ -51,6 +60,8 @@ export function useAuditUI() {
     setModuleFilter,
     actionFilter,
     setActionFilter,
+    rangeFilter,
+    setRangeFilter,
     page,
     setPage,
     isExporting,

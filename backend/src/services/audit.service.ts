@@ -58,6 +58,7 @@ export async function getAuditLogs(params: {
   entity?: string;
   action?: string;
   search?: string;
+  range?: string;
   page?: number;
   limit?: number;
 }) {
@@ -65,25 +66,33 @@ export async function getAuditLogs(params: {
   const limit = Math.min(params.limit ?? 10, 100);
   const skip = (page - 1) * limit;
 
-  const where = {
-    ...(params.entity && { entity: params.entity }),
-    ...(params.action && { action: params.action }),
-    ...(params.search && {
-      OR: [
-        {
-          user: {
-            name: { contains: params.search, mode: "insensitive" as const },
-          },
-        },
-        {
-          user: {
-            email: { contains: params.search, mode: "insensitive" as const },
-          },
-        },
-        { action: { contains: params.search, mode: "insensitive" as const } },
-        { entity: { contains: params.search, mode: "insensitive" as const } },
-      ],
-    }),
+  let createdAtFilter: { gte?: Date } | undefined;
+  if (params.range === "24h") {
+    createdAtFilter = { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+  } else if (params.range === "7d") {
+    createdAtFilter = { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+  } else if (params.range === "30d") {
+    createdAtFilter = { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
+  }
+
+  const where: Prisma.AuditLogWhereInput = {
+    ...(params.entity ? { entity: params.entity } : {}),
+    ...(params.action ? { action: params.action } : {}),
+    ...(createdAtFilter ? { createdAt: createdAtFilter } : {}),
+    ...(params.search
+      ? {
+          OR: [
+            {
+              user: { name: { contains: params.search, mode: "insensitive" } },
+            },
+            {
+              user: { email: { contains: params.search, mode: "insensitive" } },
+            },
+            { action: { contains: params.search, mode: "insensitive" } },
+            { entity: { contains: params.search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
   };
 
   const [data, total] = await prisma.$transaction([
