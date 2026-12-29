@@ -2,6 +2,19 @@ import type { Request, Response, NextFunction } from "express";
 import * as auditService from "../services/audit.service.js";
 import { prisma } from "../lib/prisma.js";
 
+export const getAuditStats = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const stats = await auditService.getAuditStats();
+    res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const listAuditLogs = async (
   req: Request,
   res: Response,

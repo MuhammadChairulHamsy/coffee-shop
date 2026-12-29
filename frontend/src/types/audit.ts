@@ -62,6 +62,27 @@ export type AuditStatCardsProps = {
   error?: { message?: string } | null;
 };
 
+export type AuditStatCardProps = {
+  title: string;
+  value: string | number;
+  sub: string;
+  icon: React.ReactNode;
+  subColor?: string;
+  badge?: React.ReactNode;
+  isLoading?: boolean;
+};
+
+export type ListAuditResponse = {
+  data: AuditLogEntry[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  stats?: Partial<AuditStats>;
+};
+
 export type ListAuditParams = {
   entity?: string;
   action?: string;

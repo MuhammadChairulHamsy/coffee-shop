@@ -1,6 +1,37 @@
 import { prisma } from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/index.js";
 
+export async function getAuditStats() {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const [totalToday, dataChanges, securityAlerts, activeSessions] =
+    await prisma.$transaction([
+      prisma.auditLog.count({ where: { createdAt: { gte: startOfDay } } }),
+      prisma.auditLog.count({
+        where: {
+          action: { in: ["UPDATE", "CREATE", "DELETE", "UPDATE_SETTINGS"] },
+        },
+      }),
+      prisma.auditLog.count({
+        where: {
+          action: {
+            in: [
+              "ENABLE_2FA",
+              "DISABLE_2FA",
+              "CHANGE_PASSWORD",
+              "REVOKE_SESSION",
+              "REVOKE_OTHER_SESSIONS",
+            ],
+          },
+        },
+      }),
+      prisma.session.count({ where: { expiresAt: { gt: new Date() } } }),
+    ]);
+
+  return { totalToday, dataChanges, securityAlerts, activeSessions };
+}
+
 export async function logAudit(params: {
   userId: string;
   action: string;
@@ -39,8 +70,16 @@ export async function getAuditLogs(params: {
     ...(params.action && { action: params.action }),
     ...(params.search && {
       OR: [
-        { user: { name: { contains: params.search, mode: "insensitive" as const } } },
-        { user: { email: { contains: params.search, mode: "insensitive" as const } } },
+        {
+          user: {
+            name: { contains: params.search, mode: "insensitive" as const },
+          },
+        },
+        {
+          user: {
+            email: { contains: params.search, mode: "insensitive" as const },
+          },
+        },
         { action: { contains: params.search, mode: "insensitive" as const } },
         { entity: { contains: params.search, mode: "insensitive" as const } },
       ],

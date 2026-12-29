@@ -1,30 +1,29 @@
 "use client";
 
 import * as React from "react";
-import { useAuditLogs } from "@/hooks/use-audit-logs";
+import { useAuditLogs, useAuditStats } from "@/hooks/use-audit-logs";
 import { Button } from "@/components/ui/button";
 import { Download, RefreshCw } from "lucide-react";
-
+import { AuditStatCards } from "../components/audit/audit-stat-cards";
 import { AuditToolbar } from "../components/audit/audit-toolbar";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditPagination } from "../components/audit/audit-pagination";
-import { AuditStatCards } from "../components/audit/audit-stat-cards";
 
 export default function AuditLogPage() {
+  const { stats, isLoading: isLoadingStats } = useAuditStats();
   const [search, setSearch] = React.useState("");
   const [moduleFilter, setModuleFilter] = React.useState("all");
   const [actionFilter, setActionFilter] = React.useState("all");
   const [page, setPage] = React.useState(1);
   const limit = 7;
 
-  const { logs, meta, stats, isLoading, isFetching, isError, error, refetch } =
-    useAuditLogs({
-      search: search || undefined,
-      entity: moduleFilter === "all" ? undefined : moduleFilter,
-      action: actionFilter === "all" ? undefined : actionFilter,
-      page,
-      limit,
-    });
+  const { logs, meta, status, error, refetch } = useAuditLogs({
+    search: search || undefined,
+    entity: moduleFilter === "all" ? undefined : moduleFilter,
+    action: actionFilter === "all" ? undefined : actionFilter,
+    page,
+    limit,
+  });
 
   // Reset ke halaman 1 saat filter berubah
   React.useEffect(() => {
@@ -65,11 +64,11 @@ export default function AuditLogPage() {
           <Button
             size="sm"
             onClick={() => refetch()}
-            disabled={isFetching}
+            disabled={status.isFetching}
             className="bg-white text-black hover:bg-neutral-200"
           >
             <RefreshCw
-              className={`mr-2 size-3.5 ${isFetching ? "animate-spin" : ""}`}
+              className={`mr-2 size-3.5 ${status.isFetching ? "animate-spin" : ""}`}
             />
             Refresh Log
           </Button>
@@ -77,12 +76,7 @@ export default function AuditLogPage() {
       </div>
 
       {/* Summary Cards */}
-      <AuditStatCards
-        stats={stats}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-      />
+      <AuditStatCards stats={stats} isLoading={isLoadingStats} />
 
       {/* Filter Toolbar */}
       <AuditToolbar
@@ -95,7 +89,13 @@ export default function AuditLogPage() {
       />
 
       {/* Table */}
-      <AuditLogTable logs={logs} isLoading={isLoading} />
+      <AuditLogTable
+        logs={logs}
+        meta={meta}
+        isLoading={isLoading}
+        isError={status.isError}
+        error={error}
+      />
 
       {/* Pagination */}
       <AuditPagination

@@ -1,25 +1,20 @@
 import { apiClient } from "@/utils/api";
-import type { AuditLogEntry, AuditStats, ListAuditParams } from "@/types/audit";
-
-
-export type ListAuditResponse = {
-  data: AuditLogEntry[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-  stats?: Partial<AuditStats>;
-};
+import {
+  paginatedAuditLogsSchema,
+  auditStatsSchema,
+  type PaginatedAuditLogs,
+  type AuditStats,
+  type ListAuditQuery,
+} from "@/schemas/audit.schema";
 
 export const auditService = {
-  list: async (params?: ListAuditParams): Promise<ListAuditResponse> => {
+  getAll: async (params?: ListAuditQuery): Promise<PaginatedAuditLogs> => {
     const { data } = await apiClient.get("/audit-logs", { params });
-    return {
-      data: Array.isArray(data?.data) ? data.data : [],
-      meta: data?.meta ?? { page: 1, limit: 10, total: 0, totalPages: 1 },
-      stats: data?.stats,
-    };
+    return paginatedAuditLogsSchema.parse(data);
+  },
+
+  getStats: async (): Promise<AuditStats> => {
+    const { data } = await apiClient.get("/audit-logs/stats");
+    return auditStatsSchema.parse(data.data);
   },
 };

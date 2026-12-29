@@ -1,15 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { ReactNode } from "react";
-
-export type AuditStatCardProps = {
-  title: string;
-  value: string | number;
-  sub: string;
-  icon: ReactNode;
-  subColor?: string;
-  badge?: ReactNode;
-  isLoading?: boolean;
-};
+import { AuditStatCardProps } from "@/types/audit";
 
 export function AuditStatCard({
   title,
