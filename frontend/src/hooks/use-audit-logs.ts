@@ -24,6 +24,8 @@ export function useAuditLogs(params: ListAuditParams) {
     stats: query.data?.stats,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error ? { message: (query.error as Error).message } : null,
     refetch: query.refetch,
   };
 }

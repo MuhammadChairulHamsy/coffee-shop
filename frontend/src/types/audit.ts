@@ -55,6 +55,13 @@ export type AuditStats = {
   activeSessions: number;
 };
 
+export type AuditStatCardsProps = {
+  stats?: Partial<AuditStats>;
+  isLoading?: boolean;
+  isError?: boolean;
+  error?: { message?: string } | null;
+};
+
 export type ListAuditParams = {
   entity?: string;
   action?: string;

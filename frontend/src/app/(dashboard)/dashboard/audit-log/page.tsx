@@ -4,10 +4,11 @@ import * as React from "react";
 import { useAuditLogs } from "@/hooks/use-audit-logs";
 import { Button } from "@/components/ui/button";
 import { Download, RefreshCw } from "lucide-react";
-import { AuditSummaryCards } from "../components/audit/audit-summary-cards";
+
 import { AuditToolbar } from "../components/audit/audit-toolbar";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditPagination } from "../components/audit/audit-pagination";
+import { AuditStatCards } from "../components/audit/audit-stat-cards";
 
 export default function AuditLogPage() {
   const [search, setSearch] = React.useState("");
@@ -16,13 +17,14 @@ export default function AuditLogPage() {
   const [page, setPage] = React.useState(1);
   const limit = 7;
 
-  const { logs, meta, stats, isLoading, isFetching, refetch } = useAuditLogs({
-    search: search || undefined,
-    entity: moduleFilter === "all" ? undefined : moduleFilter,
-    action: actionFilter === "all" ? undefined : actionFilter,
-    page,
-    limit,
-  });
+  const { logs, meta, stats, isLoading, isFetching, isError, error, refetch } =
+    useAuditLogs({
+      search: search || undefined,
+      entity: moduleFilter === "all" ? undefined : moduleFilter,
+      action: actionFilter === "all" ? undefined : actionFilter,
+      page,
+      limit,
+    });
 
   // Reset ke halaman 1 saat filter berubah
   React.useEffect(() => {
@@ -75,7 +77,12 @@ export default function AuditLogPage() {
       </div>
 
       {/* Summary Cards */}
-      <AuditSummaryCards stats={stats} />
+      <AuditStatCards
+        stats={stats}
+        isLoading={isLoading}
+        isError={isError}
+        error={error}
+      />
 
       {/* Filter Toolbar */}
       <AuditToolbar
