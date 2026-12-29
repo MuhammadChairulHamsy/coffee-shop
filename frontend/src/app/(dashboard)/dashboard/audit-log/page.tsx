@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { useAuditLogs } from "@/hooks/use-audit-logs";
-import { AuditToolbar } from "../components/audit/audit-toolbar";
+import { Button } from "@/components/ui/button";
+import { Download, RefreshCw } from "lucide-react";
 import { AuditSummaryCards } from "../components/audit/audit-summary-cards";
+import { AuditToolbar } from "../components/audit/audit-toolbar";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditPagination } from "../components/audit/audit-pagination";
 
@@ -37,8 +39,45 @@ export default function AuditLogPage() {
 
   return (
     <div className="space-y-5 pb-10">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-50">
+            Audit Log
+          </h1>
+          <p className="text-sm text-neutral-400">
+            Pantau riwayat aktivitas sistem, perubahan data, dan log keamanan
+            tim roastery secara real-time.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExport}
+            className="border-neutral-800 bg-[#0A0A0A] text-neutral-300 hover:bg-neutral-800"
+          >
+            <Download className="mr-2 size-3.5" /> Export Log CSV
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="bg-white text-black hover:bg-neutral-200"
+          >
+            <RefreshCw
+              className={`mr-2 size-3.5 ${isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh Log
+          </Button>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
       <AuditSummaryCards stats={stats} />
 
+      {/* Filter Toolbar */}
       <AuditToolbar
         search={search}
         onSearch={setSearch}
@@ -46,13 +85,12 @@ export default function AuditLogPage() {
         onModuleFilter={setModuleFilter}
         actionFilter={actionFilter}
         onActionFilter={setActionFilter}
-        onRefresh={() => refetch()}
-        onExport={handleExport}
-        isRefreshing={isFetching}
       />
 
+      {/* Table */}
       <AuditLogTable logs={logs} isLoading={isLoading} />
 
+      {/* Pagination */}
       <AuditPagination
         page={meta?.page ?? page}
         totalPages={meta?.totalPages ?? 1}
