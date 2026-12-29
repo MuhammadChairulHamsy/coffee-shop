@@ -43,12 +43,6 @@ export function useAuditStats() {
 
   return {
     stats: query.data,
-    status: {
-      isLoading: query.isLoading,
-      isError: query.isError,
-      isSuccess: query.isSuccess,
-    },
-    error: query.error ? toApiError(query.error) : null,
-    refetch: query.refetch,
+    isLoading: query.isLoading,
   };
 }

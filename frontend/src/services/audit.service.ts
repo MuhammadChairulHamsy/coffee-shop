@@ -17,4 +17,11 @@ export const auditService = {
     const { data } = await apiClient.get("/audit-logs/stats");
     return auditStatsSchema.parse(data.data);
   },
+
+  exportLogs: async (params?: URLSearchParams): Promise<Blob> => {
+    const query = params?.toString();
+    const url = query ? `/audit-logs/export?${query}` : "/audit-logs/export";
+    const { data } = await apiClient.get(url, { responseType: "blob" });
+    return data;
+  },
 };

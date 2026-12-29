@@ -2,41 +2,33 @@
 
 import * as React from "react";
 import { useAuditLogs, useAuditStats } from "@/hooks/use-audit-logs";
+import { useAuditUI } from "@/hooks/use-audit-ui";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
-import { Download, RefreshCw } from "lucide-react";
+import { Download, Loader2, RefreshCw } from "lucide-react";
 import { AuditStatCards } from "../components/audit/audit-stat-cards";
 import { AuditToolbar } from "../components/audit/audit-toolbar";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditPagination } from "../components/audit/audit-pagination";
+import { AuditLogDetailModal } from "../components/audit/audit-log-detail-modal";
 
 export default function AuditLogPage() {
+  const ui = useAuditUI();
   const { stats, isLoading: isLoadingStats } = useAuditStats();
-  const [search, setSearch] = React.useState("");
-  const [moduleFilter, setModuleFilter] = React.useState("all");
-  const [actionFilter, setActionFilter] = React.useState("all");
-  const [page, setPage] = React.useState(1);
-  const limit = 7;
+
+  const debouncedSearch = useDebounce(ui.search, 300);
 
   const { logs, meta, status, error, refetch } = useAuditLogs({
-    search: search || undefined,
-    entity: moduleFilter === "all" ? undefined : moduleFilter,
-    action: actionFilter === "all" ? undefined : actionFilter,
-    page,
-    limit,
+    search: debouncedSearch || undefined,
+    entity: ui.moduleFilter === "all" ? undefined : ui.moduleFilter,
+    action: ui.actionFilter === "all" ? undefined : ui.actionFilter,
+    page: ui.page,
+    limit: 7,
   });
 
-  // Reset ke halaman 1 saat filter berubah
   React.useEffect(() => {
-    setPage(1);
-  }, [search, moduleFilter, actionFilter]);
-
-  const handleExport = () => {
-    const params = new URLSearchParams();
-    if (moduleFilter !== "all") params.set("entity", moduleFilter);
-    if (actionFilter !== "all") params.set("action", actionFilter);
-    if (search) params.set("search", search);
-    window.open(`/api/audit-logs/export?${params.toString()}`, "_blank");
-  };
+    ui.setPage(1);
+  }, [debouncedSearch, ui.moduleFilter, ui.actionFilter]);
 
   return (
     <div className="space-y-5 pb-10">
@@ -56,10 +48,16 @@ export default function AuditLogPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={handleExport}
+            onClick={ui.handleExport}
+            disabled={ui.isExporting}
             className="border-neutral-800 bg-[#0A0A0A] text-neutral-300 hover:bg-neutral-800"
           >
-            <Download className="mr-2 size-3.5" /> Export Log CSV
+            {ui.isExporting ? (
+              <Loader2 className="mr-2 size-3.5 animate-spin" />
+            ) : (
+              <Download className="mr-2 size-3.5" />
+            )}
+            {ui.isExporting ? "Mengekspor..." : "Export Log CSV"}
           </Button>
           <Button
             size="sm"
@@ -75,36 +73,42 @@ export default function AuditLogPage() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <AuditStatCards stats={stats} isLoading={isLoadingStats} />
 
-      {/* Filter Toolbar */}
       <AuditToolbar
-        search={search}
-        onSearch={setSearch}
-        moduleFilter={moduleFilter}
-        onModuleFilter={setModuleFilter}
-        actionFilter={actionFilter}
-        onActionFilter={setActionFilter}
+        search={ui.search}
+        onSearch={ui.setSearch}
+        moduleFilter={ui.moduleFilter}
+        onModuleFilter={ui.setModuleFilter}
+        actionFilter={ui.actionFilter}
+        onActionFilter={ui.setActionFilter}
       />
 
-      {/* Table */}
       <AuditLogTable
         logs={logs}
         meta={meta}
-        isLoading={isLoading}
+        isLoading={status.isLoading}
         isError={status.isError}
         error={error}
+        onRetry={refetch}
+        onDetail={ui.handleViewDetail}
       />
 
-      {/* Pagination */}
       <AuditPagination
-        page={meta?.page ?? page}
+        page={meta?.page ?? ui.page}
         totalPages={meta?.totalPages ?? 1}
         total={meta?.total ?? logs.length}
-        limit={meta?.limit ?? limit}
-        onChange={setPage}
+        limit={meta?.limit ?? 7}
+        onChange={ui.setPage}
       />
+
+      {ui.selectedLog && (
+        <AuditLogDetailModal
+          entry={ui.selectedLog}
+          open={!!ui.selectedLog}
+          onClose={ui.handleCloseDetail}
+        />
+      )}
     </div>
   );
 }
