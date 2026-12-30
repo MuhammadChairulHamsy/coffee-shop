@@ -5,10 +5,9 @@ import { useAuditLogs, useAuditStats } from "@/hooks/use-audit-logs";
 import { useAuditUI } from "@/hooks/use-audit-ui";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, RefreshCw } from "lucide-react";
+import { Download, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { AuditStatCards } from "../components/audit/audit-stat-cards";
 import { AuditLogTable } from "../components/audit/audit-log-table";
-import { AuditPagination } from "../components/audit/audit-pagination";
 import { AuditLogDetailModal } from "../components/audit/audit-log-detail-modal";
 import { FilterSelect } from "../components/filter-select";
 import { SearchBar } from "../components/search-bar";
@@ -25,12 +24,12 @@ export default function AuditLogPage() {
   const debouncedSearch = useDebounce(ui.search, 300);
 
   const { logs, meta, status, error, refetch } = useAuditLogs({
+    page: ui.page,
+    limit: 7,
     search: debouncedSearch || undefined,
     entity: ui.moduleFilter === "all" ? undefined : ui.moduleFilter,
     action: ui.actionFilter === "all" ? undefined : ui.actionFilter,
     range: ui.rangeFilter === "all" ? undefined : ui.rangeFilter,
-    page: ui.page,
-    limit: 7,
   });
 
   React.useEffect(() => {
@@ -119,16 +118,10 @@ export default function AuditLogPage() {
         isLoading={status.isLoading}
         isError={status.isError}
         error={error}
+        page={ui.page}
+        onPageChange={ui.setPage}
         onRetry={refetch}
         onDetail={ui.handleViewDetail}
-      />
-
-      <AuditPagination
-        page={meta?.page ?? ui.page}
-        totalPages={meta?.totalPages ?? 1}
-        total={meta?.total ?? logs.length}
-        limit={meta?.limit ?? 7}
-        onChange={ui.setPage}
       />
 
       {ui.selectedLog && (

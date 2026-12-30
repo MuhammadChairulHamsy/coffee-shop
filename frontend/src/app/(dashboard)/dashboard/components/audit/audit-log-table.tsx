@@ -11,28 +11,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { AuditLog } from "@/schemas/audit.schema";
 import {
   getInitials,
   getModuleLabel,
   summarizeChanges,
 } from "@/lib/audit-meta";
 import { AuditLogActionBadge } from "./audit-log-action-badge";
-
-type Props = {
-  logs: AuditLog[];
-  meta?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-  isLoading: boolean;
-  isError?: boolean;
-  error?: { message?: string } | null;
-  onRetry?: () => void;
-  onDetail: (log: AuditLog) => void;
-};
+import { DataPagination } from "@/components/data-pagination";
+import { AuditTableProps } from "@/types/audit";
 
 export function AuditLogTable({
   logs,
@@ -40,9 +26,11 @@ export function AuditLogTable({
   isLoading,
   isError,
   error,
+  page,
+  onPageChange,
   onRetry,
   onDetail,
-}: Props) {
+}: AuditTableProps) {
   if (isError) {
     return (
       <div className="flex h-40 flex-col items-center justify-center gap-3 rounded-xl border border-rose-900/50 bg-rose-950/20 px-6 text-sm text-rose-400">
@@ -69,13 +57,27 @@ export function AuditLogTable({
       <Table>
         <TableHeader className="bg-neutral-900">
           <TableRow className="border-neutral-800 hover:bg-neutral-900">
-            <TableHead className="text-[11px] uppercase text-neutral-500">Waktu</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Pengguna</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Aksi</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Modul & Target</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Detail Perubahan</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Alamat IP</TableHead>
-            <TableHead className="text-right text-[11px] uppercase text-neutral-500">Aksi</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Waktu
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Pengguna
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Aksi
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Modul & Target
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Detail Perubahan
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Alamat IP
+            </TableHead>
+            <TableHead className="text-right text-[11px] uppercase text-neutral-500">
+              Aksi
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -91,7 +93,10 @@ export function AuditLogTable({
             ))
           ) : logs.length === 0 ? (
             <TableRow className="border-neutral-800">
-              <TableCell colSpan={7} className="py-12 text-center text-sm text-neutral-500">
+              <TableCell
+                colSpan={7}
+                className="py-12 text-center text-sm text-neutral-500"
+              >
                 Belum ada catatan aktivitas.
               </TableCell>
             </TableRow>
@@ -161,6 +166,19 @@ export function AuditLogTable({
           )}
         </TableBody>
       </Table>
+
+      {/* Pagination Footer */}
+      <div className="flex flex-col gap-3 border-t border-neutral-800 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs text-neutral-500">
+          Menampilkan {logs.length} dari {meta?.total ?? 0} audit log
+        </span>
+        <DataPagination
+          currentPage={page}
+          totalPages={meta?.totalPages ?? 1}
+          onPageChange={onPageChange}
+          className="mx-0 w-auto"
+        />
+      </div>
     </div>
   );
 }

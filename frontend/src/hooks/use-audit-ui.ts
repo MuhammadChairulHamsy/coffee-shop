@@ -17,7 +17,7 @@ export function useAuditUI() {
     React.useState<AuditModuleFilter>("all");
   const [actionFilter, setActionFilter] =
     React.useState<AuditActionFilter>("all");
-  const [rangeFilter, setRangeFilter] = React.useState<AuditRangeFilter>("24h");
+  const [rangeFilter, setRangeFilter] = React.useState<AuditRangeFilter>("all");
   const [page, setPage] = React.useState(1);
   const [isExporting, setIsExporting] = React.useState(false);
 

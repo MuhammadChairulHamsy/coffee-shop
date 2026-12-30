@@ -25,10 +25,10 @@ export const AUDIT_ACTION_OPTIONS = [
 ] as const;
 
 export const AUDIT_RANGE_OPTIONS = [
+  { value: "all", label: "Semua Waktu" },
   { value: "24h", label: "24 Jam Terakhir" },
   { value: "7d", label: "7 Hari Terakhir" },
   { value: "30d", label: "30 Hari Terakhir" },
-  { value: "all", label: "Semua Waktu" },
 ] as const;
 
 export type AuditModuleFilter = (typeof AUDIT_MODULE_OPTIONS)[number]["value"];

@@ -1,3 +1,6 @@
+import { AuditLog } from "@/schemas/audit.schema";
+import type { ApiError } from "@/lib/api-error";
+
 export type AuditAction =
   | "UPDATE_SETTINGS"
   | "ENABLE_2FA"
@@ -83,6 +86,20 @@ export type ListAuditResponse = {
   stats?: Partial<AuditStats>;
 };
 
+export type AuditTableProps = {
+  logs: AuditLog[];
+  meta?: {
+    totalPages: number;
+    total: number;
+  };
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+  page: number;
+  onPageChange: (page: number) => void;
+  onRetry?: () => void;
+  onDetail: (log: AuditLog) => void;
+};
 export type ListAuditParams = {
   entity?: string;
   action?: string;
