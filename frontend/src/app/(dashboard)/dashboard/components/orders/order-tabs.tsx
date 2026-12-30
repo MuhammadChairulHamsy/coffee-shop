@@ -1,38 +1,32 @@
-import { cn } from "@/lib/utils";
-import { ORDER_TABS } from "@/constants/orders-data";
+"use client";
 
-type OrderTabsProps = {
-  activeTab: string;
-  onTabChange: (id: string) => void;
+import { ORDER_STATUS_TABS } from "@/constants/order-filter";
+import type { OrderStatusTab } from "@/hooks/use-order-ui";
+
+type Props = {
+  activeTab: OrderStatusTab;
+  onTabChange: (tab: OrderStatusTab) => void;
 };
 
-export function OrderTabs({ activeTab, onTabChange }: OrderTabsProps) {
+export function OrderTabs({ activeTab, onTabChange }: Props) {
   return (
-    <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto border-b border-border/40 pb-2">
-      {ORDER_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => onTabChange(tab.id)}
-          className={cn(
-            "flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors",
-            activeTab === tab.id
-              ? "bg-white text-black shadow-sm"
-              : "text-neutral-400 hover:text-white"
-          )}
-        >
-          {tab.label}
-          <span
-            className={cn(
-              "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px]",
-              activeTab === tab.id
-                ? "bg-black text-white"
-                : "bg-neutral-800 text-neutral-300"
-            )}
+    <div className="flex flex-wrap gap-2">
+      {ORDER_STATUS_TABS.map((tab) => {
+        const isActive = activeTab === tab.value;
+        return (
+          <button
+            key={tab.value}
+            onClick={() => onTabChange(tab.value as OrderStatusTab)}
+            className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+              isActive
+                ? "border-white bg-white text-black"
+                : "border-neutral-800 bg-neutral-950 text-neutral-400 hover:bg-neutral-900"
+            }`}
           >
-            {tab.count}
-          </span>
-        </button>
-      ))}
+            {tab.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

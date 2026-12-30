@@ -14,6 +14,7 @@ import { env } from "./lib/env.js";
 import { userRouter } from "./routes/user.route.js";
 import { router as productRouter } from "./routes/product.route.js";
 import { categoryRouter } from "./routes/category.route.js";
+import { orderRoutes } from "./routes/order.route.js";
 import { promoRouter } from "./routes/promo.route.js";
 import { reviewRouter } from "./routes/review.route.js";
 import { settingsRouter } from "./routes/setting.route.js";
@@ -39,7 +40,7 @@ app.use(
   }),
 );
 
-// 4. Auth handler 
+// 4. Auth handler
 app.all("/api/auth/*path", toNodeHandler(auth));
 
 // 5. Body parser
@@ -71,6 +72,7 @@ app.use("/api", apiLimiter);
 app.use("/api/users", userRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
+app.use("/api/orders", orderRoutes);
 app.use("/api/promos", promoRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/settings", settingsRouter);

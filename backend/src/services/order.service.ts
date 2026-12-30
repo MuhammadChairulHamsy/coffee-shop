@@ -1,0 +1,96 @@
+import { prisma } from "../lib/prisma.js";
+import type { Prisma } from "../generated/prisma/index.js";
+import type { ListOrdersQuery } from "../schemas/order.schema.js";
+
+export async function getOrders(params: ListOrdersQuery) {
+  const page = params.page ?? 1;
+  const limit = Math.min(params.limit ?? 10, 100);
+  const skip = (page - 1) * limit;
+
+  let createdAtFilter: { gte?: Date } | undefined;
+  if (params.range === "24h") {
+    createdAtFilter = { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+  } else if (params.range === "7d") {
+    createdAtFilter = { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+  } else if (params.range === "30d") {
+    createdAtFilter = { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
+  }
+
+  const where: Prisma.OrderWhereInput = {
+    ...(params.status ? { status: params.status } : {}),
+    ...(createdAtFilter ? { createdAt: createdAtFilter } : {}),
+    ...(params.search
+      ? {
+          OR: [
+            { orderNumber: { contains: params.search, mode: "insensitive" } },
+            { customerName: { contains: params.search, mode: "insensitive" } },
+            { customerPhone: { contains: params.search, mode: "insensitive" } },
+            { city: { contains: params.search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const [data, total] = await prisma.$transaction([
+    prisma.order.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+      include: { items: true },
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  return {
+    data,
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 },
+  };
+}
+
+export async function getOrderStats() {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const [todayRevenueAgg, totalOrdersToday, shippingCount, pendingCount] =
+    await prisma.$transaction([
+      prisma.order.aggregate({
+        where: { createdAt: { gte: startOfDay }, paymentStatus: "paid" },
+        _sum: { total: true },
+      }),
+      prisma.order.count({ where: { createdAt: { gte: startOfDay } } }),
+      prisma.order.count({ where: { status: "shipping" } }),
+      prisma.order.count({ where: { status: "pending" } }),
+    ]);
+
+  return {
+    todayRevenue: todayRevenueAgg._sum.total ?? 0,
+    todayOrders: totalOrdersToday,
+    shippingBatches: shippingCount,
+    pendingOrders: pendingCount,
+  };
+}
+
+export async function getOrderById(id: string) {
+  return prisma.order.findUnique({
+    where: { id },
+    include: { items: true },
+  });
+}
+
+export async function updateOrderStatus(
+  id: string,
+  status: string,
+  paymentStatus?: string,
+  trackingNumber?: string,
+) {
+  return prisma.order.update({
+    where: { id },
+    data: {
+      status,
+      ...(paymentStatus && { paymentStatus }),
+      ...(trackingNumber !== undefined && { trackingNumber }),
+    },
+    include: { items: true },
+  });
+}

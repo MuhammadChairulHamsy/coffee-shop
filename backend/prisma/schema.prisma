@@ -85,16 +85,6 @@ model Verification {
   @@map("verification")
 }
 
-model Category {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  products Products[]
-}
-
 model Products {
   id          Int     @id @default(autoincrement())
   name        String
@@ -114,6 +104,61 @@ model Products {
   @@index([categoryId])
   @@index([is_special])
   @@index([createdAt])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Products[]
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  address         String
+  city            String
+  postalCode      String?
+  note            String?
+  channel         String      @default("web") 
+  status          String      @default("pending")
+  paymentStatus   String      @default("unpaid") 
+  paymentMethod   String      @default("qris") 
+  courier         String
+  courierService  String?
+  trackingNumber  String?
+  subtotal        Int
+  shippingCost    Int         @default(0)
+  discount        Int         @default(0)
+  total           Int
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items           OrderItem[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName String
+  variant     String?
+  weight      String?
+  grind       String?
+  quantity    Int
+  price       Int
+
+  @@index([orderId])
 }
 
 model Promo {

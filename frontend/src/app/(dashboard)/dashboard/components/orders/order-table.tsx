@@ -1,4 +1,5 @@
-import { MoreVertical, MapPin, CheckCircle2, Truck } from "lucide-react";
+"use client";
+
 import {
   Table,
   TableBody,
@@ -7,96 +8,153 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { OrderTableSkeleton } from "./order-table-skeleton";
-import { Order } from "@/types";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Eye } from "lucide-react";
+import type { Order } from "@/schemas/order.schema";
+import {
+  CHANNEL_LABEL,
+  STATUS_LABEL,
+  STATUS_STYLE,
+  formatRupiah,
+} from "@/lib/order-meta";
+import { DataPagination } from "@/components/data-pagination";
 
-
-type OrderTableProps = {
+type Props = {
   orders: Order[];
+  meta?: { total: number; totalPages: number };
+  page: number;
+  onPageChange: (page: number) => void;
   isLoading: boolean;
+  onDetail: (order: Order) => void;
 };
 
-export function OrderTable({ orders, isLoading }: OrderTableProps) {
+export function OrderTable({
+  orders,
+  meta,
+  page,
+  onPageChange,
+  isLoading,
+  onDetail,
+}: Props) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border/40 bg-[#141414]">
-      <Table className="w-full text-left text-sm text-neutral-300">
-        <TableHeader className="bg-[#1A1A1A]">
-          <TableRow className="border-border/40 hover:bg-transparent">
-            <TableHead className="px-5 py-4 text-[10px] font-medium uppercase tracking-wider text-neutral-500">No. Pesanan & Tanggal</TableHead>
-            <TableHead className="px-5 py-4 text-[10px] font-medium uppercase tracking-wider text-neutral-500">Pelanggan</TableHead>
-            <TableHead className="w-1/4 px-5 py-4 text-[10px] font-medium uppercase tracking-wider text-neutral-500">Detail Item & Kopi</TableHead>
-            <TableHead className="px-5 py-4 text-[10px] font-medium uppercase tracking-wider text-neutral-500">Total Pembayaran</TableHead>
-            <TableHead className="px-5 py-4 text-[10px] font-medium uppercase tracking-wider text-neutral-500">Metode Pengiriman</TableHead>
-            <TableHead className="px-5 py-4 text-right text-[10px] font-medium uppercase tracking-wider text-neutral-500">Aksi</TableHead>
+    <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
+      <Table>
+        <TableHeader className="bg-neutral-900">
+          <TableRow className="border-neutral-800 hover:bg-neutral-900">
+            <TableHead className="text-[11px] uppercase text-neutral-500">No. Pesanan & Tanggal</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">Pelanggan</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">Detail Item</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">Total Pembayaran</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">Metode & Pengiriman</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">Status</TableHead>
+            <TableHead className="text-right text-[11px] uppercase text-neutral-500">Aksi</TableHead>
           </TableRow>
         </TableHeader>
-
         <TableBody>
-          {/* Render Skeleton */}
-          {isLoading && <OrderTableSkeleton rows={5} />}
-
-          {/* Render Data */}
-          {!isLoading &&
+          {isLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <TableRow key={i} className="border-neutral-800">
+                {Array.from({ length: 7 }).map((__, j) => (
+                  <TableCell key={j}>
+                    <Skeleton className="h-4 w-full bg-neutral-800" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : orders.length === 0 ? (
+            <TableRow className="border-neutral-800">
+              <TableCell colSpan={7} className="py-12 text-center text-sm text-neutral-500">
+                Belum ada pesanan.
+              </TableCell>
+            </TableRow>
+          ) : (
             orders.map((order) => (
-              <TableRow key={order.id} className="group border-border/40 hover:bg-white/5">
-                <TableCell className="px-5 py-4 align-top">
-                  <div className="font-semibold text-white">{order.id}</div>
-                  <div className="mt-1 text-xs text-neutral-500">{order.date} - {order.time}</div>
-                  <div className="mt-2 inline-flex items-center rounded bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-500">
-                    {order.status}
+              <TableRow key={order.id} className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50">
+                <TableCell>
+                  <div className="text-sm font-semibold text-neutral-200">
+                    #{order.orderNumber}
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    {new Date(order.createdAt).toLocaleDateString("id-ID")}
+                  </div>
+                  <Badge variant="outline" className="mt-1 text-[10px]">
+                    {CHANNEL_LABEL[order.channel] ?? order.channel}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="text-sm font-medium text-neutral-200">
+                    {order.customerName}
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    {order.city} · {order.customerPhone}
                   </div>
                 </TableCell>
-
-                <TableCell className="px-5 py-4 align-top">
-                  <div className="font-semibold text-white">{order.customer}</div>
-                  <div className="text-xs text-neutral-500">{order.email}</div>
-                </TableCell>
-
-                <TableCell className="px-5 py-4 align-top">
-                  <div className="space-y-2">
-                    {order.items.map((item, idx) => (
-                      <div key={idx} className="flex flex-col border-l-2 border-primary/50 pl-3">
-                        <span className="font-medium text-white">{item.name}</span>
-                        <span className="text-[11px] text-neutral-500">{item.notes}</span>
+                <TableCell>
+                  <div className="space-y-1">
+                    {order.items.slice(0, 2).map((item) => (
+                      <div key={item.id} className="text-xs text-neutral-300">
+                        {item.quantity}x {item.productName}
+                        {item.variant && ` · ${item.variant}`}
                       </div>
                     ))}
+                    {order.items.length > 2 && (
+                      <div className="text-[11px] text-neutral-500">
+                        +{order.items.length - 2} item lainnya
+                      </div>
+                    )}
                   </div>
                 </TableCell>
-
-                <TableCell className="px-5 py-4 align-top">
-                  <div className="font-semibold text-white">{order.amount}</div>
-                  <div className="mt-2 inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
-                    <CheckCircle2 className="h-3 w-3" /> Lunas
+                <TableCell>
+                  <div className="text-sm font-semibold text-neutral-200">
+                    {formatRupiah(order.total)}
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    {order.paymentMethod}
                   </div>
                 </TableCell>
-
-                <TableCell className="px-5 py-4 align-top">
-                  <div className="flex items-center gap-2 font-medium text-white">
-                    <Truck className="h-4 w-4 text-neutral-500" />
-                    {order.method}
-                  </div>
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-neutral-500">
-                    <MapPin className="h-3 w-3" /> {order.location}
+                <TableCell>
+                  <div className="text-xs text-neutral-200">{order.courier}</div>
+                  <div className="text-[11px] text-neutral-500">
+                    {order.courierService ?? "-"}
                   </div>
                 </TableCell>
-
-                <TableCell className="px-5 py-4 text-right align-top">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-500 hover:text-white">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
+                <TableCell>
+                  <Badge
+                    variant="outline"
+                    className={`rounded-full text-[11px] ${
+                      STATUS_STYLE[order.status] ?? "border-neutral-700 text-neutral-300"
+                    }`}
+                  >
+                    {STATUS_LABEL[order.status] ?? order.status}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <button
+                    onClick={() => onDetail(order)}
+                    className="rounded-md border border-neutral-700 p-1.5 text-neutral-300 hover:bg-neutral-800"
+                    aria-label="Lihat detail"
+                  >
+                    <Eye className="size-4" />
+                  </button>
                 </TableCell>
               </TableRow>
-            ))}
+            ))
+          )}
         </TableBody>
       </Table>
 
-      {/* Empty State */}
-      {!isLoading && orders.length === 0 && (
-        <div className="p-10 text-center text-neutral-500">
-          Tidak ada pesanan yang cocok dengan pencarian Anda.
-        </div>
-      )}
+      <div className="flex flex-col gap-3 border-t border-neutral-800 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-xs text-neutral-500">
+          Menampilkan {orders.length} dari {meta?.total ?? 0} pesanan
+        </span>
+        <DataPagination
+          currentPage={page}
+          totalPages={meta?.totalPages ?? 1}
+          onPageChange={onPageChange}
+          className="mx-0 w-auto"
+        />
+      </div>
     </div>
   );
 }
