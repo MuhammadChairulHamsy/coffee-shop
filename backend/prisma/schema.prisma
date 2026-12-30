@@ -233,6 +233,8 @@ model AuditLog {
   action    String
   entity    String
   entityId  String?
+  ipAddress String?
+  userAgent String?
   meta      Json?
   createdAt DateTime @default(now())
 

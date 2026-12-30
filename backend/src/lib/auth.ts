@@ -152,6 +152,13 @@ export const auth = betterAuth({
       });
       if (!user) return;
 
+      const requestHeaders = (ctx as any).headers as Headers | undefined;
+      const xff = requestHeaders?.get?.("x-forwarded-for");
+      const ipAddress = xff
+        ? (xff.split(",")[0]?.trim() ?? null)
+        : (requestHeaders?.get?.("x-real-ip") ?? null);
+      const userAgent = requestHeaders?.get?.("user-agent") ?? null;
+
       if (path === "/two-factor/enable") {
         await sendSecurityAlert(user.email, user.name, "2fa_enabled");
         await logAudit({
@@ -159,6 +166,8 @@ export const auth = betterAuth({
           action: "ENABLE_2FA",
           entity: "TwoFactor",
           entityId: userId,
+          ipAddress,
+          userAgent,
           meta: { method: "totp" },
         });
       } else if (path === "/two-factor/disable") {
@@ -168,6 +177,8 @@ export const auth = betterAuth({
           action: "DISABLE_2FA",
           entity: "TwoFactor",
           entityId: userId,
+          ipAddress,
+          userAgent,
           meta: {},
         });
       } else if (path === "/change-password") {
@@ -177,6 +188,8 @@ export const auth = betterAuth({
           action: "CHANGE_PASSWORD",
           entity: "User",
           entityId: userId,
+          ipAddress,
+          userAgent,
           meta: {},
         });
       }

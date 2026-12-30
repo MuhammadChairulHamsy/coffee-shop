@@ -18,6 +18,7 @@ export const auditLogSchema = z.object({
     })
     .nullable(),
   ipAddress: z.string().nullable().optional(),
+  userAgent: z.string().nullable().optional(),
   createdAt: z.string(),
   user: z.object({
     name: z.string(),

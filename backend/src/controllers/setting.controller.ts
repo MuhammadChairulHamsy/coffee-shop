@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import * as settingsService from "../services/setting.service.js";
 import type { UpdateSettingsBody } from "../schemas/setting.schema.js";
 import { logAudit } from "@/services/audit.service.js";
+import { getClientIp } from "@/utils/request-ip.js";
 
 export const getSettings = async (
   _req: Request,
@@ -47,6 +48,8 @@ export const updateSettings = async (
         action: "UPDATE_SETTINGS",
         entity: "StoreSettings",
         entityId: "1",
+        ipAddress: getClientIp(req),
+        userAgent: req.headers["user-agent"] ?? null,
         meta: {
           changedFields,
           before: beforeMap,

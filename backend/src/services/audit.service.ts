@@ -37,6 +37,8 @@ export async function logAudit(params: {
   action: string;
   entity: string;
   entityId?: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
   meta?: unknown;
 }) {
   try {
@@ -46,6 +48,8 @@ export async function logAudit(params: {
         action: params.action,
         entity: params.entity,
         entityId: params.entityId,
+        ipAddress: params.ipAddress ?? null,
+        userAgent: params.userAgent ?? null,
         meta: (params.meta ?? {}) as Prisma.InputJsonValue,
       },
     });
@@ -90,6 +94,7 @@ export async function getAuditLogs(params: {
             },
             { action: { contains: params.search, mode: "insensitive" } },
             { entity: { contains: params.search, mode: "insensitive" } },
+            { ipAddress: { contains: params.search, mode: "insensitive" } },
           ],
         }
       : {}),
@@ -156,6 +161,8 @@ export async function getAllAuditForExport(params: {
       entity: true,
       entityId: true,
       meta: true,
+      ipAddress: true,
+      userAgent: true,
       createdAt: true,
       user: {
         select: { name: true, email: true, role: true },

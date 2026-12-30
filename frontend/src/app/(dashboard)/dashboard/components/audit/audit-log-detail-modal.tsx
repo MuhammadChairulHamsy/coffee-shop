@@ -43,18 +43,18 @@ export function AuditLogDetailModal({ entry, open, onClose }: Props) {
           <div className="grid grid-cols-2 gap-2 rounded-lg border border-neutral-800 bg-neutral-950 p-3">
             <div className="min-w-0">
               <p className="text-neutral-500">Waktu</p>
-              <p className="break-words text-neutral-200">
+              <p className="wrap-break-words text-neutral-200">
                 {new Date(entry.createdAt).toLocaleString("id-ID")}
               </p>
             </div>
             <div className="min-w-0">
               <p className="text-neutral-500">Pengguna</p>
-              <p className="break-words text-neutral-200">{entry.user.name}</p>
+              <p className="wrap-break-words text-neutral-200">{entry.user.name}</p>
               <p className="break-all text-neutral-500">{entry.user.email}</p>
             </div>
             <div className="min-w-0">
               <p className="text-neutral-500">Modul & Target</p>
-              <p className="break-words text-neutral-200">
+              <p className="wrap-break-words text-neutral-200">
                 {entry.meta?.module ?? entry.entity}
                 {entry.meta?.target ? ` · ${entry.meta.target}` : ""}
               </p>

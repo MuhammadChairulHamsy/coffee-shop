@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import * as sessionService from "../services/session.service.js";
 import { logAudit } from "@/services/audit.service.js";
+import { getClientIp } from "@/utils/request-ip.js";
 
 export const getUserSessions = async (
   req: Request,
@@ -29,6 +30,8 @@ export const revokeSession = async (
       action: "REVOKE_SESSION",
       entity: "Session",
       entityId: sessionId,
+      ipAddress: getClientIp(req),
+      userAgent: req.headers["user-agent"] ?? null,
       meta: {},
     });
 
@@ -56,6 +59,8 @@ export const revokeOtherSessions = async (
       action: "REVOKE_OTHER_SESSIONS",
       entity: "Session",
       entityId: currentSessionId,
+      ipAddress: getClientIp(req),
+      userAgent: req.headers["user-agent"] ?? null,
       meta: {},
     });
     return res
