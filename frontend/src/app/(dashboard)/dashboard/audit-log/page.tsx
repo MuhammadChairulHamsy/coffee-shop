@@ -19,7 +19,7 @@ import {
 
 export default function AuditLogPage() {
   const ui = useAuditUI();
-  const { stats, isLoading: isLoadingStats } = useAuditStats();
+  const { stats, status: statsStatus, refetch: refetchStats } = useAuditStats();
 
   const debouncedSearch = useDebounce(ui.search, 300);
 
@@ -35,6 +35,14 @@ export default function AuditLogPage() {
   React.useEffect(() => {
     ui.setPage(1);
   }, [debouncedSearch, ui.moduleFilter, ui.actionFilter, ui.rangeFilter]);
+
+  const isRefreshing = status.isFetching || statsStatus.isFetching;
+  const isLoading = statsStatus.isLoading;
+
+  const handleRefresh = () => {
+    refetch();
+    refetchStats();
+  };
 
   return (
     <div className="space-y-5 pb-10">
@@ -66,19 +74,19 @@ export default function AuditLogPage() {
           </Button>
           <Button
             size="sm"
-            onClick={() => refetch()}
-            disabled={status.isFetching}
+            onClick={handleRefresh}
+            disabled={isRefreshing}
             className="cursor-pointer bg-white text-black hover:bg-neutral-200"
           >
             <RefreshCw
-              className={`mr-2 size-3.5 ${status.isFetching ? "animate-spin" : ""}`}
+              className={`mr-2 size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
             />
             Refresh Log
           </Button>
         </div>
       </div>
 
-      <AuditStatCards stats={stats} isLoading={isLoadingStats} />
+      <AuditStatCards stats={stats} isLoading={isLoading} />
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full max-w-md flex-1">
