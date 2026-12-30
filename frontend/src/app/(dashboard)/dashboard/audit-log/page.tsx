@@ -52,11 +52,10 @@ export default function AuditLogPage() {
 
         <div className="flex items-center gap-2">
           <Button
-            variant="outline"
             size="sm"
             onClick={ui.handleExport}
             disabled={ui.isExporting}
-            className="border-neutral-800 bg-[#0A0A0A] text-neutral-300 hover:bg-neutral-800"
+            className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
           >
             {ui.isExporting ? (
               <Loader2 className="mr-2 size-3.5 animate-spin" />
@@ -69,7 +68,7 @@ export default function AuditLogPage() {
             size="sm"
             onClick={() => refetch()}
             disabled={status.isFetching}
-            className="bg-white text-black hover:bg-neutral-200"
+            className="cursor-pointer bg-white text-black hover:bg-neutral-200"
           >
             <RefreshCw
               className={`mr-2 size-3.5 ${status.isFetching ? "animate-spin" : ""}`}

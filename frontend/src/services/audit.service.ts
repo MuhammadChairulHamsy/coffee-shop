@@ -21,7 +21,7 @@ export const auditService = {
   exportLogs: async (params?: URLSearchParams): Promise<Blob> => {
     const query = params?.toString();
     const url = query ? `/audit-logs/export?${query}` : "/audit-logs/export";
-    const { data } = await apiClient.get(url, { responseType: "blob" });
-    return data;
+    const response = await apiClient.get(url, { responseType: "blob" });
+    return response.data;
   },
 };

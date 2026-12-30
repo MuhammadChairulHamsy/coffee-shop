@@ -100,6 +100,7 @@ export type AuditTableProps = {
   onRetry?: () => void;
   onDetail: (log: AuditLog) => void;
 };
+
 export type ListAuditParams = {
   entity?: string;
   action?: string;
