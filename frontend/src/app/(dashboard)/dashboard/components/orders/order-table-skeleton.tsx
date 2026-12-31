@@ -1,3 +1,5 @@
+"use-client"
+
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -26,7 +28,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
 
           {/* Detail Item & Kopi */}
           <TableCell className="w-1/4 px-5 py-4 align-top">
-            <div className="flex flex-col gap-3 border-l-2 border-muted pl-3">
+            <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <Skeleton className="h-4 w-3/4 bg-neutral-800" />
                 <Skeleton className="h-3 w-1/2 bg-neutral-800" />

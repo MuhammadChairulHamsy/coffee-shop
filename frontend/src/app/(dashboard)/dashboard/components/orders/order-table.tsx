@@ -25,6 +25,8 @@ type Props = {
   error?: ApiError | null;
   onRetry?: () => void;
   onDetail: (order: Order) => void;
+  onPrint?: (order: Order) => void;
+  onMore?: (order: Order) => void;
 };
 
 export function OrderTable({
@@ -37,6 +39,8 @@ export function OrderTable({
   error,
   onRetry,
   onDetail,
+  onPrint,
+  onMore,
 }: Props) {
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
@@ -78,7 +82,13 @@ export function OrderTable({
           {!isLoading &&
             !isError &&
             orders.map((order) => (
-              <OrderRow key={order.id} order={order} onDetail={onDetail} />
+              <OrderRow
+                key={order.id}
+                order={order}
+                onDetail={onDetail}
+                onPrint={onPrint}
+                onMore={onMore}
+              />
             ))}
         </TableBody>
       </Table>

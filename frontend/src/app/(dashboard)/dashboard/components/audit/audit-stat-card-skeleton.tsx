@@ -1,3 +1,5 @@
+"use-client"
+
 export function AuditStatCardSkeleton() {
   return (
     <div className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#0A0A0A] p-5 shadow-sm">

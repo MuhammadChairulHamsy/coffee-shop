@@ -14,6 +14,9 @@ import {
   ORDER_RANGE_OPTIONS,
 } from "@/constants/order-filter";
 import { SearchBar } from "../components/search-bar";
+import { toast } from "sonner";
+import { Order } from "@/schemas/order.schema";
+import { Plus } from "lucide-react";
 
 export default function OrdersPage() {
   const { stats, isLoading } = useOrderStats();
@@ -33,6 +36,16 @@ export default function OrdersPage() {
     ui.setPage(1);
   }, [debouncedSearch, ui.activeTab, ui.range, ui.courier]);
 
+  const handlePrintLabel = (order: Order) => {
+    // TODO: integrasi cetak resi (window.print / endpoint PDF)
+    toast.info(`Menyiapkan label resi untuk #${order.orderNumber}`);
+  };
+
+  const handleMore = (order: Order) => {
+    // TODO: buka dropdown aksi (ubah status, batal, dll.)
+    toast.info(`Aksi untuk #${order.orderNumber}`);
+  };
+
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
@@ -46,7 +59,7 @@ export default function OrdersPage() {
             status kurir logistik secara real-time.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             className="rounded-full border-border/50 text-xs"
@@ -55,6 +68,9 @@ export default function OrdersPage() {
           </Button>
           <Button className="rounded-full bg-[#1C130C] text-xs text-white hover:bg-[#3d1c11]">
             Export CSV / Rekapitulasi
+          </Button>
+          <Button className="rounded-full bg-white text-xs text-black hover:bg-neutral-200">
+            <Plus className="mr-2 size-3.5" /> Buat Pesanan Manual
           </Button>
         </div>
       </div>
@@ -98,6 +114,8 @@ export default function OrdersPage() {
         isError={status.isError}
         error={error}
         onDetail={ui.handleViewDetail}
+        onPrint={handlePrintLabel}
+        onMore={handleMore}
       />
     </div>
   );
