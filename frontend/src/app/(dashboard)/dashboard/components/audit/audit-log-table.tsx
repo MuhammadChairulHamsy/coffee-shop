@@ -3,17 +3,18 @@
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataPagination } from "@/components/data-pagination";
 import { AuditTableProps } from "@/types/audit";
 import { AuditLogRow } from "./audit-log-row";
+import { AuditLogTableSkeleton } from "./audit-log-table-skeleton";
+import { AuditLogErrorState } from "./audit-log-error-state";
+import { AuditLogEmptyState } from "./audit-log-empty-state";
 
 export function AuditLogTable({
   logs,
@@ -77,30 +78,21 @@ export function AuditLogTable({
         </TableHeader>
 
         <TableBody>
-          {isLoading ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <TableRow key={i} className="border-neutral-800">
-                {Array.from({ length: 7 }).map((__, j) => (
-                  <TableCell key={j}>
-                    <Skeleton className="h-4 w-full bg-neutral-800" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : logs.length === 0 ? (
-            <TableRow className="border-neutral-800">
-              <TableCell
-                colSpan={7}
-                className="py-12 text-center text-sm text-neutral-500"
-              >
-                Belum ada catatan aktivitas.
-              </TableCell>
-            </TableRow>
-          ) : (
+          {isLoading && <AuditLogTableSkeleton />}
+
+          {!isLoading && isError && error && (
+            <AuditLogErrorState error={error} onRetry={onRetry} />
+          )}
+
+          {!isLoading && !isError && logs.length === 0 && (
+            <AuditLogEmptyState />
+          )}
+
+          {!isLoading &&
+            !isError &&
             logs.map((log) => (
               <AuditLogRow key={log.id} log={log} onDetail={onDetail} />
-            ))
-          )}
+            ))}
         </TableBody>
       </Table>
 
