@@ -26,7 +26,7 @@ export function OrderRow({ order, onDetail }: OrderRowProps) {
         <div className="text-[11px] text-neutral-500">
           {new Date(order.createdAt).toLocaleDateString("id-ID")}
         </div>
-        <Badge variant="outline" className="mt-1 text-[10px]">
+        <Badge variant="secondary" className="mt-1 text-[10px]">
           {CHANNEL_LABEL[order.channel] ?? order.channel}
         </Badge>
       </TableCell>
