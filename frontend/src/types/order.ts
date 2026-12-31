@@ -1,22 +1,20 @@
-import { z } from "zod";
+import type { OrderStats } from "@/schemas/order.schema";
+import type { ApiError } from "@/lib/api-error";
 
-export const orderItemSchema = z.object({
-  name: z.string(),
-  notes: z.string().optional(),
-  quantity: z.number().default(1),
-});
 
-export const orderSchema = z.object({
-  id: z.string(),
-  date: z.string(),
-  customer: z.string(),
-  email: z.string().email(),
-  products: z.string(),          
-  quantity: z.number(),       
-  amount: z.string(),
-  status: z.enum(["Completed", "Processing", "Pending", "Cancelled"]), 
-  paymentMethod: z.string(),    
-  items: z.array(orderItemSchema).optional(),
-});
+export type OrderStatCardProps = {
+  title: string;
+  value: string | number;
+  sub?: string;
+  icon?: React.ReactNode;
+  subColor?: string;
+  badge?: React.ReactNode;
+  isLoading?: boolean;
+};
 
-export type Order = z.infer<typeof orderSchema>;
+export type OrderStatCardsProps = {
+  stats?: OrderStats;
+  isLoading?: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+};

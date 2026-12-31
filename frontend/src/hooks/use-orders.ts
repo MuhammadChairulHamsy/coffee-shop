@@ -43,13 +43,6 @@ export function useOrderStats() {
 
   return {
     stats: query.data,
-    status: {
-      isLoading: query.isLoading,
-      isFetching: query.isFetching,
-      isError: query.isError,
-      isSuccess: query.isSuccess,
-    },
-    error: query.error ? toApiError(query.error) : null,
-    refetch: query.refetch,
+    isLoading: query.isLoading,
   };
 }

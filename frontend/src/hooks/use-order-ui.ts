@@ -2,6 +2,10 @@
 
 import * as React from "react";
 import type { Order } from "@/schemas/order.schema";
+import type {
+  OrderCourierFilter,
+  OrderRangeFilter,
+} from "@/constants/order-filter";
 
 export type OrderStatusTab =
   | "all"
@@ -15,7 +19,8 @@ export type OrderStatusTab =
 export function useOrderUI() {
   const [activeTab, setActiveTab] = React.useState<OrderStatusTab>("all");
   const [search, setSearch] = React.useState("");
-  const [range, setRange] = React.useState<"24h" | "7d" | "30d" | "all">("all");
+  const [range, setRange] = React.useState<OrderRangeFilter>("all");
+  const [courier, setCourier] = React.useState<OrderCourierFilter>("all");
   const [page, setPage] = React.useState(1);
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
 
@@ -27,6 +32,7 @@ export function useOrderUI() {
   const handleReset = React.useCallback(() => {
     setSearch("");
     setRange("all");
+    setCourier("all");
     setActiveTab("all");
     setPage(1);
   }, []);
@@ -47,6 +53,8 @@ export function useOrderUI() {
     setSearch,
     range,
     setRange,
+    courier,
+    setCourier,
     page,
     setPage,
     selectedOrder,

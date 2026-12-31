@@ -27,6 +27,7 @@ export const listOrdersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
   search: z.string().trim().optional(),
   status: orderStatusEnum.optional(),
+  courier: z.string().trim().optional(),
   range: z.enum(["24h", "7d", "30d", "all"]).optional(),
 });
 

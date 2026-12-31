@@ -26,6 +26,7 @@ export async function getOrders(params: ListOrdersQuery) {
             { customerName: { contains: params.search, mode: "insensitive" } },
             { customerPhone: { contains: params.search, mode: "insensitive" } },
             { city: { contains: params.search, mode: "insensitive" } },
+            { courier: { equals: params.courier, mode: "insensitive" }},
           ],
         }
       : {}),

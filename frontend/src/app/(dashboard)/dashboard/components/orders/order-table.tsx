@@ -36,6 +36,7 @@ export function OrderTable({
   onPageChange,
   isLoading,
   onDetail,
+  
 }: Props) {
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
