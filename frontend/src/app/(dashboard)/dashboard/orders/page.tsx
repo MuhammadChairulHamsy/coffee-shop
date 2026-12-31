@@ -94,8 +94,9 @@ export default function OrdersPage() {
         page={ui.page}
         onPageChange={ui.setPage}
         isLoading={status.isLoading}
-        // isError={status.isError}
-
+        onRetry={refetch}
+        isError={status.isError}
+        error={error}
         onDetail={ui.handleViewDetail}
       />
     </div>

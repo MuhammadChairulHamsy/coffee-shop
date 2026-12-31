@@ -9,9 +9,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Eye } from "lucide-react";
 import type { Order } from "@/schemas/order.schema";
+import type { ApiError } from "@/lib/api-error";
 import {
   CHANNEL_LABEL,
   STATUS_LABEL,
@@ -19,6 +19,9 @@ import {
   formatRupiah,
 } from "@/lib/order-meta";
 import { DataPagination } from "@/components/data-pagination";
+import { OrderTableSkeleton } from "./order-table-skeleton";
+import { OrderErrorState } from "./order-error-state";
+import { OrderEmptyState } from "./order-empty-state";
 
 type Props = {
   orders: Order[];
@@ -26,6 +29,9 @@ type Props = {
   page: number;
   onPageChange: (page: number) => void;
   isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+  onRetry?: () => void;
   onDetail: (order: Order) => void;
 };
 
@@ -35,43 +41,57 @@ export function OrderTable({
   page,
   onPageChange,
   isLoading,
+  isError,
+  error,
+  onRetry,
   onDetail,
-  
 }: Props) {
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
       <Table>
         <TableHeader className="bg-neutral-900">
           <TableRow className="border-neutral-800 hover:bg-neutral-900">
-            <TableHead className="text-[11px] uppercase text-neutral-500">No. Pesanan & Tanggal</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Pelanggan</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Detail Item</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Total Pembayaran</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Metode & Pengiriman</TableHead>
-            <TableHead className="text-[11px] uppercase text-neutral-500">Status</TableHead>
-            <TableHead className="text-right text-[11px] uppercase text-neutral-500">Aksi</TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              No. Pesanan & Tanggal
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Pelanggan
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Detail Item
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Total Pembayaran
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Metode & Pengiriman
+            </TableHead>
+            <TableHead className="text-[11px] uppercase text-neutral-500">
+              Status
+            </TableHead>
+            <TableHead className="text-right text-[11px] uppercase text-neutral-500">
+              Aksi
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <TableRow key={i} className="border-neutral-800">
-                {Array.from({ length: 7 }).map((__, j) => (
-                  <TableCell key={j}>
-                    <Skeleton className="h-4 w-full bg-neutral-800" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : orders.length === 0 ? (
-            <TableRow className="border-neutral-800">
-              <TableCell colSpan={7} className="py-12 text-center text-sm text-neutral-500">
-                Belum ada pesanan.
-              </TableCell>
-            </TableRow>
-          ) : (
+          {isLoading && <OrderTableSkeleton />}
+
+          {!isLoading && isError && error && (
+            <OrderErrorState error={error} onRetry={onRetry} />
+          )}
+
+          {!isLoading && !isError && orders.length === 0 && (
+            <OrderEmptyState />
+          )}
+
+          {!isLoading &&
+            !isError &&
             orders.map((order) => (
-              <TableRow key={order.id} className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50">
+              <TableRow
+                key={order.id}
+                className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50"
+              >
                 <TableCell>
                   <div className="text-sm font-semibold text-neutral-200">
                     #{order.orderNumber}
@@ -124,7 +144,8 @@ export function OrderTable({
                   <Badge
                     variant="outline"
                     className={`rounded-full text-[11px] ${
-                      STATUS_STYLE[order.status] ?? "border-neutral-700 text-neutral-300"
+                      STATUS_STYLE[order.status] ??
+                      "border-neutral-700 text-neutral-300"
                     }`}
                   >
                     {STATUS_LABEL[order.status] ?? order.status}
@@ -140,8 +161,7 @@ export function OrderTable({
                   </button>
                 </TableCell>
               </TableRow>
-            ))
-          )}
+            ))}
         </TableBody>
       </Table>
 
