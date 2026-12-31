@@ -24,9 +24,30 @@ export const orderService = {
   },
   updateStatus: async (
     id: string,
-    payload: { status: string; paymentStatus?: string; trackingNumber?: string },
+    payload: {
+      status: string;
+      paymentStatus?: string;
+      trackingNumber?: string;
+    },
   ) => {
     const { data } = await apiClient.patch(`/orders/${id}/status`, payload);
     return data.data;
+  },
+
+  printLabels: async (params?: {
+    status?: string;
+    search?: string;
+    range?: string;
+    courier?: string;
+  }) => {
+    const { data } = await apiClient.get("/orders/labels", {
+      params,
+      responseType: "blob",
+    });
+    const blobUrl = URL.createObjectURL(
+      new Blob([data], { type: "text/html" }),
+    );
+    window.open(blobUrl, "_blank");
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
   },
 };

@@ -17,6 +17,12 @@ router.get(
 );
 router.get("/stats", requireAuth, orderController.getOrderStats);
 router.get(
+  "/labels",
+  requireAuth,
+  validate({ query: listOrdersQuerySchema }),
+  orderController.getOrderLabels,
+);
+router.get(
   "/:id",
   requireAuth,
   validate({ params: orderIdParamsSchema }),
