@@ -1,4 +1,4 @@
-"use-client"
+"use client";
 
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,8 +8,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
     <>
       {Array.from({ length: rows }).map((_, i) => (
         <TableRow key={i} className="border-neutral-800">
-          
-          {/* No. Pesanan & Tanggal */}
+          {/* 1. No. Pesanan & Tanggal */}
           <TableCell className="px-5 py-4 align-top">
             <div className="flex flex-col gap-2">
               <Skeleton className="h-4 w-24 bg-neutral-800" />
@@ -18,7 +17,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
             </div>
           </TableCell>
 
-          {/* Pelanggan */}
+          {/* 2. Pelanggan */}
           <TableCell className="px-5 py-4 align-top">
             <div className="flex flex-col gap-2">
               <Skeleton className="h-4 w-32 bg-neutral-800" />
@@ -26,7 +25,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
             </div>
           </TableCell>
 
-          {/* Detail Item & Kopi */}
+          {/* 3. Detail Item & Kopi */}
           <TableCell className="w-1/4 px-5 py-4 align-top">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
@@ -40,7 +39,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
             </div>
           </TableCell>
 
-          {/* Total Pembayaran */}
+          {/* 4. Total Pembayaran */}
           <TableCell className="px-5 py-4 align-top">
             <div className="flex flex-col gap-2">
               <Skeleton className="h-5 w-24 bg-neutral-800" />
@@ -48,7 +47,7 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
             </div>
           </TableCell>
 
-          {/* Metode Pengiriman */}
+          {/* 5. Metode & Pengiriman */}
           <TableCell className="px-5 py-4 align-top">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
@@ -62,11 +61,19 @@ export function OrderTableSkeleton({ rows = 5 }: { rows?: number }) {
             </div>
           </TableCell>
 
-          {/* Aksi */}
-          <TableCell className="px-5 py-4 text-right align-top">
-            <Skeleton className="ml-auto size-8 rounded bg-neutral-800" />
+          {/* 6. Status */}
+          <TableCell className="px-5 py-4 align-top">
+            <Skeleton className="h-6 w-28 rounded-full bg-neutral-800" />
           </TableCell>
-          
+
+          {/* 7. Aksi */}
+          <TableCell className="px-5 py-4 text-right align-top">
+            <div className="flex items-center justify-end gap-1">
+              <Skeleton className="size-8 rounded-md bg-neutral-800" />
+              <Skeleton className="size-8 rounded-md bg-neutral-800" />
+              <Skeleton className="size-8 rounded-md bg-neutral-800" />
+            </div>
+          </TableCell>
         </TableRow>
       ))}
     </>

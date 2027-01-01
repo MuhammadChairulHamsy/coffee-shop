@@ -28,17 +28,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-type OrderRowProps = {
-  order: Order;
-  onDetail: (order: Order) => void;
-  onPrint?: (order: Order) => void;
-  onMore?: (order: Order) => void;
-  isPrinting?: boolean;
-  onUpdateStatus?: (order: Order, status: string) => void;
-  onMarkPaid?: (order: Order) => void;
-  onCancelOrder?: (order: Order) => void;
-};
+import { OrderRowProps } from "@/types";
 
 export function OrderRow({
   order,

@@ -14,23 +14,7 @@ import { OrderTableSkeleton } from "./order-table-skeleton";
 import { OrderErrorState } from "./order-error-state";
 import { OrderEmptyState } from "./order-empty-state";
 import { OrderRow } from "./order-row";
-
-type OrderTableProps = {
-  orders: Order[];
-  meta?: { total: number; totalPages: number };
-  page: number;
-  onPageChange: (page: number) => void;
-  isLoading: boolean;
-  isError?: boolean;
-  error?: ApiError | null;
-  onRetry?: () => void;
-  onDetail: (order: Order) => void;
-  onPrint?: (order: Order) => void;
-  onMore?: (order: Order) => void;
-  onUpdateStatus?: (order: Order, status: string) => void;
-  onMarkPaid?: (order: Order) => void;
-  onCancelOrder?: (order: Order) => void;
-};
+import { OrderTableProps } from "@/types";
 
 export function OrderTable({
   orders,

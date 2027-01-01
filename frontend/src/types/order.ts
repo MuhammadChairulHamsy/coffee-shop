@@ -25,3 +25,33 @@ export type UpdateOrderStatusInput = {
   paymentStatus?: string;
   trackingNumber?: string;
 };
+
+export type OrderTableProps = {
+  orders: Order[];
+  meta?: { total: number; totalPages: number };
+  page: number;
+  onPageChange: (page: number) => void;
+  isLoading: boolean;
+  isError?: boolean;
+  error?: ApiError | null;
+  onRetry?: () => void;
+  onDetail: (order: Order) => void;
+  onPrint?: (order: Order) => void;
+  onMore?: (order: Order) => void;
+  onUpdateStatus?: (order: Order, status: string) => void;
+  onMarkPaid?: (order: Order) => void;
+  onCancelOrder?: (order: Order) => void;
+};
+
+export type OrderRowProps = {
+  order: Order;
+  onDetail: (order: Order) => void;
+  onPrint?: (order: Order) => void;
+  onMore?: (order: Order) => void;
+  isPrinting?: boolean;
+  onUpdateStatus?: (order: Order, status: string) => void;
+  onMarkPaid?: (order: Order) => void;
+  onCancelOrder?: (order: Order) => void;
+};
+
+
