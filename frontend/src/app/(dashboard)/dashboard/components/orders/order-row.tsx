@@ -2,7 +2,7 @@
 
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Printer, MoreHorizontal } from "lucide-react";
+import { Eye, Printer, MoreHorizontal, Loader2 } from "lucide-react";
 import type { Order } from "@/schemas/order.schema";
 import {
   CHANNEL_LABEL,
@@ -10,12 +10,14 @@ import {
   STATUS_STYLE,
   formatRupiah,
 } from "@/lib/order-meta";
+import { Button } from "@/components/ui/button";
 
 type OrderRowProps = {
   order: Order;
   onDetail: (order: Order) => void;
   onPrint?: (order: Order) => void;
   onMore?: (order: Order) => void;
+  isPrinting?: boolean;
 };
 
 export function OrderRow({
@@ -23,6 +25,7 @@ export function OrderRow({
   onDetail,
   onPrint,
   onMore,
+  isPrinting,
 }: OrderRowProps) {
   return (
     <TableRow className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50">
@@ -83,8 +86,7 @@ export function OrderRow({
         <Badge
           variant="outline"
           className={`rounded-full text-[11px] ${
-            STATUS_STYLE[order.status] ??
-            "border-neutral-700 text-neutral-300"
+            STATUS_STYLE[order.status] ?? "border-neutral-700 text-neutral-300"
           }`}
         >
           {STATUS_LABEL[order.status] ?? order.status}
@@ -101,13 +103,18 @@ export function OrderRow({
             <Eye className="size-4" />
           </button>
 
-          <button
+          <Button
             onClick={() => onPrint?.(order)}
-            className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200"
+            disabled={isPrinting}
+            className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-50"
             aria-label="Cetak resi"
           >
-            <Printer className="size-4" />
-          </button>
+            {isPrinting ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Printer className="size-4" />
+            )}
+          </Button>
 
           <button
             onClick={() => onMore?.(order)}

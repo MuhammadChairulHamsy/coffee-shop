@@ -35,11 +35,6 @@ export default function OrdersPage() {
     ui.setPage(1);
   }, [ui.debouncedSearch, ui.activeTab, ui.range, ui.courier]);
 
-  const handlePrintLabel = (order: Order) => {
-    // TODO: integrasi cetak resi (window.print / endpoint PDF)
-    toast.info(`Menyiapkan label resi untuk #${order.orderNumber}`);
-  };
-
   const handleMore = (order: Order) => {
     // TODO: buka dropdown aksi (ubah status, batal, dll.)
     toast.info(`Aksi untuk #${order.orderNumber}`);
@@ -129,7 +124,7 @@ export default function OrdersPage() {
         isError={status.isError}
         error={error}
         onDetail={ui.handleViewDetail}
-        onPrint={handlePrintLabel}
+        onPrint={ui.handlePrintLabel}
         onMore={handleMore}
       />
 

@@ -34,6 +34,9 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
   const [isPrinting, setIsPrinting] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
+  const [printingOrderId, setPrintingOrderId] = React.useState<string | null>(
+    null,
+  );
 
   const debouncedSearch = useDebounce(search, 300);
 
@@ -106,6 +109,24 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     setIsCreateOpen(false);
   }, []);
 
+  const handlePrintLabel = React.useCallback(async (order: Order) => {
+    try {
+      setPrintingOrderId(order.id);
+      await orderService.printLabels({
+        search: order.orderNumber,
+      });
+    } catch (error) {
+      console.error("Gagal cetak resi:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : `Gagal menyiapkan label resi untuk #${order.orderNumber}`,
+      );
+    } finally {
+      setPrintingOrderId(null);
+    }
+  }, []);
+
   return {
     activeTab,
     setActiveTab,
@@ -129,5 +150,7 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     isCreateOpen,
     handleCreateOrder,
     handleCloseCreateOrder,
+    printingOrderId,
+    handlePrintLabel,
   };
 }
