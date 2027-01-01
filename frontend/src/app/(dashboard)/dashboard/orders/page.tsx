@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Order } from "@/schemas/order.schema";
 import { Loader2, Plus, Upload } from "lucide-react";
 import { OrderFormDialog } from "../components/orders/order-form-dialog";
+import { OrderDetailModal } from "../components/orders/order-detail-modal";
 
 export default function OrdersPage() {
   const ui = useOrderUI();
@@ -126,6 +127,12 @@ export default function OrdersPage() {
         onDetail={ui.handleViewDetail}
         onPrint={ui.handlePrintLabel}
         onMore={handleMore}
+      />
+
+      <OrderDetailModal
+        order={ui.selectedOrder}
+        open={!!ui.selectedOrder}
+        onClose={ui.handleCloseDetail}
       />
 
       <OrderFormDialog

@@ -95,13 +95,13 @@ export function OrderRow({
 
       <TableCell className="text-right">
         <div className="flex items-center justify-end gap-1">
-          <button
+          <Button
             onClick={() => onDetail(order)}
             className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200"
             aria-label="Lihat detail"
           >
             <Eye className="size-4" />
-          </button>
+          </Button>
 
           <Button
             onClick={() => onPrint?.(order)}
@@ -116,13 +116,13 @@ export function OrderRow({
             )}
           </Button>
 
-          <button
+          <Button
             onClick={() => onMore?.(order)}
             className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200"
             aria-label="Aksi lainnya"
           >
             <MoreHorizontal className="size-4" />
-          </button>
+          </Button>
         </div>
       </TableCell>
     </TableRow>
