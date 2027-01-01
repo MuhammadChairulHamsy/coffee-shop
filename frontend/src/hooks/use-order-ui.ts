@@ -33,6 +33,7 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [isPrinting, setIsPrinting] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
+  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
 
   const debouncedSearch = useDebounce(search, 300);
 
@@ -97,6 +98,14 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     }
   }, [activeTab, courier, debouncedSearch, range]);
 
+  const handleCreateOrder = React.useCallback(() => {
+    setIsCreateOpen(true);
+  }, []);
+
+  const handleCloseCreateOrder = React.useCallback(() => {
+    setIsCreateOpen(false);
+  }, []);
+
   return {
     activeTab,
     setActiveTab,
@@ -117,5 +126,8 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     handlePrintMassLabels,
     isExporting,
     handleExportOrders,
+    isCreateOpen,
+    handleCreateOrder,
+    handleCloseCreateOrder,
   };
 }

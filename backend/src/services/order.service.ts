@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import type { Prisma } from "../generated/prisma/index.js";
-import type { ListOrdersQuery } from "../schemas/order.schema.js";
+import type { CreateOrderBody, ListOrdersQuery } from "../schemas/order.schema.js";
 
 export async function getOrders(params: ListOrdersQuery) {
   const page = params.page ?? 1;
@@ -131,6 +131,49 @@ export async function updateOrderStatus(
       status,
       ...(paymentStatus && { paymentStatus }),
       ...(trackingNumber !== undefined && { trackingNumber }),
+    },
+    include: { items: true },
+  });
+}
+
+export async function createOrderManual(body: CreateOrderBody) {
+  const subtotal = body.items.reduce(
+    (sum, item) => sum + item.quantity * item.price,
+    0,
+  );
+  const total = subtotal + body.shippingCost - body.discount;
+
+  return prisma.order.create({
+    data: {
+      orderNumber: body.orderNumber,
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      customerEmail: body.customerEmail ?? null,
+      address: body.address,
+      city: body.city,
+      postalCode: body.postalCode ?? null,
+      note: body.note ?? null,
+      channel: body.channel,
+      status: body.status,
+      paymentStatus: body.paymentStatus,
+      paymentMethod: body.paymentMethod,
+      courier: body.courier,
+      courierService: body.courierService ?? null,
+      trackingNumber: body.trackingNumber ?? null,
+      subtotal,
+      shippingCost: body.shippingCost,
+      discount: body.discount,
+      total,
+      items: {
+        create: body.items.map((item) => ({
+          productName: item.productName,
+          variant: item.variant ?? null,
+          weight: item.weight ?? null,
+          grind: item.grind ?? null,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+      },
     },
     include: { items: true },
   });

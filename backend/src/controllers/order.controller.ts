@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import * as orderService from "../services/order.service.js";
 import type {
+    CreateOrderBody,
   ListOrdersQuery,
   OrderIdParams,
 } from "../schemas/order.schema.js";
@@ -170,6 +171,20 @@ export const updateOrderStatus = async (
     );
 
     res.status(200).json({ success: true, data: updated });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const body = req.validated!.body as CreateOrderBody;
+    const order = await orderService.createOrderManual(body);
+    res.status(201).json({ success: true, data: order });
   } catch (error) {
     next(error);
   }

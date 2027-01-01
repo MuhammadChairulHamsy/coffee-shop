@@ -7,6 +7,7 @@ import {
   type OrderStats,
   type ListOrdersQuery,
   type Order,
+  CreateOrderFormValues,
 } from "@/schemas/order.schema";
 
 export const orderService = {
@@ -20,6 +21,10 @@ export const orderService = {
   },
   getById: async (id: string): Promise<Order> => {
     const { data } = await apiClient.get(`/orders/${id}`);
+    return orderSchema.parse(data.data);
+  },
+  create: async (payload: CreateOrderFormValues) => {
+    const { data } = await apiClient.post("/orders", payload);
     return orderSchema.parse(data.data);
   },
   updateStatus: async (

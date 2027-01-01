@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { requireAuth } from "../middlewares/require-auth.js";
 import { validate } from "../middlewares/validate.js";
 import {
+    createOrderBodySchema,
   listOrdersQuerySchema,
   orderIdParamsSchema,
 } from "../schemas/order.schema.js";
@@ -22,19 +23,23 @@ router.get(
   validate({ query: listOrdersQuerySchema }),
   orderController.getOrderLabels,
 );
-router.get("/export", requireAuth, orderController.exportOrders);
 router.get(
   "/:id",
   requireAuth,
   validate({ params: orderIdParamsSchema }),
   orderController.getOrderDetail,
 );
-
 router.patch(
   "/:id/status",
   requireAuth,
   validate({ params: orderIdParamsSchema }),
   orderController.updateOrderStatus,
+);
+router.post(
+  "/",
+  requireAuth,
+  validate({ body: createOrderBodySchema }),
+  orderController.createOrder,
 );
 
 export { router as orderRoutes };

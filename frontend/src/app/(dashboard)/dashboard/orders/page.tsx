@@ -16,6 +16,7 @@ import { SearchBar } from "../components/search-bar";
 import { toast } from "sonner";
 import { Order } from "@/schemas/order.schema";
 import { Loader2, Plus, Upload } from "lucide-react";
+import { OrderFormDialog } from "../components/orders/order-form-dialog";
 
 export default function OrdersPage() {
   const ui = useOrderUI();
@@ -80,7 +81,10 @@ export default function OrdersPage() {
               </>
             )}
           </Button>
-          <Button className="rounded-full bg-white text-xs text-black hover:bg-neutral-200">
+          <Button
+            onClick={ui.handleCreateOrder}
+            className="rounded-full bg-white text-xs text-black hover:bg-neutral-200"
+          >
             <Plus className="mr-2 size-3.5" /> Buat Pesanan Manual
           </Button>
         </div>
@@ -127,6 +131,13 @@ export default function OrdersPage() {
         onDetail={ui.handleViewDetail}
         onPrint={handlePrintLabel}
         onMore={handleMore}
+      />
+
+      <OrderFormDialog
+        open={ui.isCreateOpen}
+        onOpenChange={(open) =>
+          open ? ui.handleCreateOrder() : ui.handleCloseCreateOrder()
+        }
       />
     </div>
   );
