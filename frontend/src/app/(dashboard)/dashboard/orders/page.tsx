@@ -15,7 +15,7 @@ import {
 import { SearchBar } from "../components/search-bar";
 import { toast } from "sonner";
 import { Order } from "@/schemas/order.schema";
-import { Plus } from "lucide-react";
+import { Loader2, Plus, Upload } from "lucide-react";
 
 export default function OrdersPage() {
   const ui = useOrderUI();
@@ -65,8 +65,20 @@ export default function OrdersPage() {
           >
             Cetak Label Resi Massal
           </Button>
-          <Button className="rounded-full bg-[#1C130C] text-xs text-white hover:bg-[#3d1c11]">
-            Export CSV / Rekapitulasi
+          <Button
+            onClick={ui.handleExportOrders}
+            disabled={ui.isExporting}
+            className="rounded-full bg-[#1C130C] text-xs text-white hover:bg-[#3d1c11]"
+          >
+            {ui.isExporting ? (
+              <>
+                <Loader2 className="mr-2 size-3.5 animate-spin" /> Mengekspor...
+              </>
+            ) : (
+              <>
+                <Upload className="mr-2 size-3.5" /> Export CSV / Rekapitulasi
+              </>
+            )}
           </Button>
           <Button className="rounded-full bg-white text-xs text-black hover:bg-neutral-200">
             <Plus className="mr-2 size-3.5" /> Buat Pesanan Manual

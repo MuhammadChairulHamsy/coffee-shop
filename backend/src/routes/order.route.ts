@@ -22,12 +22,14 @@ router.get(
   validate({ query: listOrdersQuerySchema }),
   orderController.getOrderLabels,
 );
+router.get("/export", requireAuth, orderController.exportOrders);
 router.get(
   "/:id",
   requireAuth,
   validate({ params: orderIdParamsSchema }),
   orderController.getOrderDetail,
 );
+
 router.patch(
   "/:id/status",
   requireAuth,

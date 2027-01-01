@@ -4,6 +4,7 @@ import type {
   ListOrdersQuery,
   OrderIdParams,
 } from "../schemas/order.schema.js";
+import { generateCSV } from "@/utils/csv.js";
 
 export const listOrders = async (
   req: Request,
@@ -174,4 +175,77 @@ export const updateOrderStatus = async (
   }
 };
 
+export const exportOrders = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const status = req.query.status as string | undefined;
+    const search = req.query.search as string | undefined;
+    const range = req.query.range as string | undefined;
+    const courier = req.query.courier as string | undefined;
 
+    const orders = await orderService.getAllOrderForExport({
+      status,
+      search,
+      range,
+      courier,
+    });
+
+    const formatted = orders.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      channel: o.channel,
+      customerName: o.customerName,
+      customerPhone: o.customerPhone,
+      city: o.city,
+      address: o.address,
+      items: o.items
+        .map(
+          (i) =>
+            `${i.quantity}x ${i.productName}${
+              i.variant ? ` (${i.variant})` : ""
+            }${i.weight ? ` ${i.weight}` : ""}${i.grind ? `, ${i.grind}` : ""}`,
+        )
+        .join("; "),
+      totalItems: o.items.reduce((sum, i) => sum + i.quantity, 0),
+      total: o.total,
+      paymentMethod: o.paymentMethod,
+      paymentStatus: o.paymentStatus,
+      courier: o.courier,
+      courierService: o.courierService ?? "-",
+      trackingNumber: o.trackingNumber ?? "-",
+      status: o.status,
+      createdAt: new Date(o.createdAt).toLocaleString("id-ID"),
+    }));
+
+    const csv = generateCSV(formatted, [
+      { key: "orderNumber", title: "No. Pesanan" },
+      { key: "channel", title: "Channel" },
+      { key: "customerName", title: "Nama Pelanggan" },
+      { key: "customerPhone", title: "Telepon" },
+      { key: "city", title: "Kota" },
+      { key: "address", title: "Alamat" },
+      { key: "items", title: "Detail Item" },
+      { key: "totalItems", title: "Total Qty" },
+      { key: "total", title: "Total Pembayaran" },
+      { key: "paymentMethod", title: "Metode Bayar" },
+      { key: "paymentStatus", title: "Status Bayar" },
+      { key: "courier", title: "Kurir" },
+      { key: "courierService", title: "Layanan" },
+      { key: "trackingNumber", title: "No. Resi" },
+      { key: "status", title: "Status Pesanan" },
+      { key: "createdAt", title: "Tanggal Pesanan" },
+    ]);
+
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Rekap_Pesanan_Coffesy_${new Date().toISOString().split("T")[0]}.csv"`,
+    );
+    res.status(200).send("\uFEFF" + csv);
+  } catch (error) {
+    next(error);
+  }
+};

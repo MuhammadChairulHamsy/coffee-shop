@@ -50,4 +50,16 @@ export const orderService = {
     window.open(blobUrl, "_blank");
     setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
   },
+  exportOrders: async (params?: {
+    status?: string;
+    search?: string;
+    range?: string;
+    courier?: string;
+  }): Promise<Blob> => {
+    const response = await apiClient.get("/orders/export", {
+      params,
+      responseType: "blob",
+    });
+    return response.data;
+  },
 };

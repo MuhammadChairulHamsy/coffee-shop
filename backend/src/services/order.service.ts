@@ -135,3 +135,69 @@ export async function updateOrderStatus(
     include: { items: true },
   });
 }
+
+export async function getAllOrderForExport(params?: {
+  status?: string;
+  search?: string;
+  range?: string;
+  courier?: string;
+}) {
+  let createdAtFilter: { gte?: Date } | undefined;
+  if (params?.range === "24h") {
+    createdAtFilter = { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) };
+  } else if (params?.range === "7d") {
+    createdAtFilter = { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+  } else if (params?.range === "30d") {
+    createdAtFilter = { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
+  }
+
+  const where: Prisma.OrderWhereInput = {
+    ...(params?.status ? { status: params.status } : {}),
+    ...(params?.courier
+      ? { courier: { equals: params.courier, mode: "insensitive" } }
+      : {}),
+    ...(createdAtFilter ? { createdAt: createdAtFilter } : {}),
+    ...(params?.search
+      ? {
+          OR: [
+            { orderNumber: { contains: params.search, mode: "insensitive" } },
+            { customerName: { contains: params.search, mode: "insensitive" } },
+            { customerPhone: { contains: params.search, mode: "insensitive" } },
+            { city: { contains: params.search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  return prisma.order.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      orderNumber: true,
+      channel: true,
+      customerName: true,
+      customerPhone: true,
+      city: true,
+      address: true,
+      total: true,
+      paymentMethod: true,
+      paymentStatus: true,
+      courier: true,
+      courierService: true,
+      trackingNumber: true,
+      status: true,
+      createdAt: true,
+      items: {
+        select: {
+          productName: true,
+          variant: true,
+          weight: true,
+          grind: true,
+          quantity: true,
+          price: true,
+        },
+      },
+    },
+  });
+}

@@ -9,6 +9,7 @@ import type {
 import { orderService } from "@/services/order.service";
 import { toast } from "sonner";
 import { useDebounce } from "./use-debounce";
+import { downloadBlob, getTodayDateString } from "@/utils/download";
 
 export type OrderStatusTab =
   | "all"
@@ -31,6 +32,7 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
   const [page, setPage] = React.useState(1);
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
   const [isPrinting, setIsPrinting] = React.useState(false);
+  const [isExporting, setIsExporting] = React.useState(false);
 
   const debouncedSearch = useDebounce(search, 300);
 
@@ -70,6 +72,31 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     }
   }, [activeTab, courier, options.debouncedSearch, range, search]);
 
+  const handleExportOrders = React.useCallback(async () => {
+    try {
+      setIsExporting(true);
+      const blob = await orderService.exportOrders({
+        status: activeTab === "all" ? undefined : activeTab,
+        search: debouncedSearch || undefined,
+        range: range === "all" ? undefined : range,
+        courier: courier === "all" ? undefined : courier,
+      });
+
+      const filename = `Rekap_Pesanan_Coffesy_${getTodayDateString()}.csv`;
+      downloadBlob(blob, filename);
+      toast.success("Rekap pesanan berhasil diekspor");
+    } catch (error) {
+      console.error("Gagal export pesanan:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Gagal mengunduh rekap pesanan.",
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [activeTab, courier, debouncedSearch, range]);
+
   return {
     activeTab,
     setActiveTab,
@@ -88,5 +115,7 @@ export function useOrderUI(options: UseOrderUIOptions = {}) {
     handleCloseDetail,
     isPrinting,
     handlePrintMassLabels,
+    isExporting,
+    handleExportOrders,
   };
 }
