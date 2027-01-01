@@ -15,7 +15,7 @@ import { OrderErrorState } from "./order-error-state";
 import { OrderEmptyState } from "./order-empty-state";
 import { OrderRow } from "./order-row";
 
-type Props = {
+type OrderTableProps = {
   orders: Order[];
   meta?: { total: number; totalPages: number };
   page: number;
@@ -27,6 +27,9 @@ type Props = {
   onDetail: (order: Order) => void;
   onPrint?: (order: Order) => void;
   onMore?: (order: Order) => void;
+  onUpdateStatus?: (order: Order, status: string) => void;
+  onMarkPaid?: (order: Order) => void;
+  onCancelOrder?: (order: Order) => void;
 };
 
 export function OrderTable({
@@ -41,7 +44,10 @@ export function OrderTable({
   onDetail,
   onPrint,
   onMore,
-}: Props) {
+  onUpdateStatus,
+  onMarkPaid,
+  onCancelOrder,
+}: OrderTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
       <Table>
@@ -88,6 +94,9 @@ export function OrderTable({
                 onDetail={onDetail}
                 onPrint={onPrint}
                 onMore={onMore}
+                onUpdateStatus={onUpdateStatus}
+                onMarkPaid={onMarkPaid}
+                onCancelOrder={onCancelOrder}
               />
             ))}
         </TableBody>

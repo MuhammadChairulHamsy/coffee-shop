@@ -1,9 +1,11 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { orderService } from "@/services/order.service";
 import { toApiError } from "@/lib/api-error";
 import type { ListOrdersQuery } from "@/schemas/order.schema";
+import { toast } from "sonner";
+import { UpdateOrderStatusInput } from "@/types";
 
 export const orderKeys = {
   all: ["orders"] as const,
@@ -45,4 +47,28 @@ export function useOrderStats() {
     stats: query.data,
     isLoading: query.isLoading,
   };
+}
+
+
+
+export function useUpdateOrderStatus() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ order, status, paymentStatus, trackingNumber }: UpdateOrderStatusInput) =>
+      orderService.updateStatus(order.id, {
+        status: status ?? order.status,
+        paymentStatus,
+        trackingNumber,
+      }),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: orderKeys.all });
+      toast.success(
+        `Status pesanan #${variables.order.orderNumber} diperbarui`,
+      );
+    },
+    onError: (error) => {
+      toast.error(toApiError(error).message);
+    },
+  });
 }

@@ -2,7 +2,11 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { useOrders, useOrderStats } from "@/hooks/use-orders";
+import {
+  useOrders,
+  useOrderStats,
+  useUpdateOrderStatus,
+} from "@/hooks/use-orders";
 import { useOrderUI } from "@/hooks/use-order-ui";
 import { OrderStats } from "../components/orders/order-stats";
 import { OrderTabs } from "../components/orders/order-tabs";
@@ -13,7 +17,6 @@ import {
   ORDER_RANGE_OPTIONS,
 } from "@/constants/order-filter";
 import { SearchBar } from "../components/search-bar";
-import { toast } from "sonner";
 import { Order } from "@/schemas/order.schema";
 import { Loader2, Plus, Upload } from "lucide-react";
 import { OrderFormDialog } from "../components/orders/order-form-dialog";
@@ -22,6 +25,8 @@ import { OrderDetailModal } from "../components/orders/order-detail-modal";
 export default function OrdersPage() {
   const ui = useOrderUI();
   const { stats, isLoading } = useOrderStats();
+
+  const updateStatus = useUpdateOrderStatus();
 
   const { orders, meta, status, error, refetch } = useOrders({
     page: ui.page,
@@ -36,9 +41,16 @@ export default function OrdersPage() {
     ui.setPage(1);
   }, [ui.debouncedSearch, ui.activeTab, ui.range, ui.courier]);
 
-  const handleMore = (order: Order) => {
-    // TODO: buka dropdown aksi (ubah status, batal, dll.)
-    toast.info(`Aksi untuk #${order.orderNumber}`);
+  const handleUpdateStatus = (order: Order, status: string) => {
+    updateStatus.mutate({ order, status });
+  };
+
+  const handleMarkPaid = (order: Order) => {
+    updateStatus.mutate({ order, paymentStatus: "paid" });
+  };
+
+  const handleCancelOrder = (order: Order) => {
+    updateStatus.mutate({ order, status: "cancelled" });
   };
 
   return (
@@ -126,7 +138,9 @@ export default function OrdersPage() {
         error={error}
         onDetail={ui.handleViewDetail}
         onPrint={ui.handlePrintLabel}
-        onMore={handleMore}
+        onUpdateStatus={handleUpdateStatus}
+        onMarkPaid={handleMarkPaid}
+        onCancelOrder={handleCancelOrder}
       />
 
       <OrderDetailModal

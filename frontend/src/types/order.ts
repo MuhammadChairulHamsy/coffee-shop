@@ -1,4 +1,4 @@
-import type { OrderStats } from "@/schemas/order.schema";
+import type { Order, OrderStats } from "@/schemas/order.schema";
 import type { ApiError } from "@/lib/api-error";
 
 
@@ -17,4 +17,11 @@ export type OrderStatCardsProps = {
   isLoading?: boolean;
   isError?: boolean;
   error?: ApiError | null;
+};
+
+export type UpdateOrderStatusInput = {
+  order: Order;
+  status?: string;
+  paymentStatus?: string;
+  trackingNumber?: string;
 };

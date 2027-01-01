@@ -2,7 +2,17 @@
 
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Printer, MoreHorizontal, Loader2 } from "lucide-react";
+import {
+  Eye,
+  Printer,
+  MoreHorizontal,
+  Loader2,
+  Copy,
+  CheckCircle2,
+  Truck,
+  XCircle,
+} from "lucide-react";
+import { toast } from "sonner";
 import type { Order } from "@/schemas/order.schema";
 import {
   CHANNEL_LABEL,
@@ -11,6 +21,13 @@ import {
   formatRupiah,
 } from "@/lib/order-meta";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type OrderRowProps = {
   order: Order;
@@ -18,6 +35,9 @@ type OrderRowProps = {
   onPrint?: (order: Order) => void;
   onMore?: (order: Order) => void;
   isPrinting?: boolean;
+  onUpdateStatus?: (order: Order, status: string) => void;
+  onMarkPaid?: (order: Order) => void;
+  onCancelOrder?: (order: Order) => void;
 };
 
 export function OrderRow({
@@ -26,7 +46,19 @@ export function OrderRow({
   onPrint,
   onMore,
   isPrinting,
+  onUpdateStatus,
+  onMarkPaid,
+  onCancelOrder,
 }: OrderRowProps) {
+  const copyToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} disalin`);
+    } catch {
+      toast.error(`Gagal menyalin ${label}`);
+    }
+  };
+
   return (
     <TableRow className="border-neutral-800 bg-neutral-950 hover:bg-neutral-900/50">
       <TableCell>
@@ -116,13 +148,81 @@ export function OrderRow({
             )}
           </Button>
 
-          <Button
-            onClick={() => onMore?.(order)}
-            className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200"
-            aria-label="Aksi lainnya"
-          >
-            <MoreHorizontal className="size-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button
+                className="rounded-md border border-transparent p-1.5 text-neutral-400 hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-200"
+                aria-label="Aksi lainnya"
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="border-neutral-800 bg-neutral-900 text-neutral-200"
+            >
+              {order.status !== "shipping" && order.status !== "completed" && (
+                <DropdownMenuItem
+                  onClick={() => onUpdateStatus?.(order, "shipping")}
+                >
+                  <Truck className="mr-2 size-3.5" /> Tandai Dikirim
+                </DropdownMenuItem>
+              )}
+
+              {order.status !== "completed" && (
+                <DropdownMenuItem
+                  onClick={() => onUpdateStatus?.(order, "completed")}
+                >
+                  <CheckCircle2 className="mr-2 size-3.5" /> Tandai Selesai
+                </DropdownMenuItem>
+              )}
+
+              {order.paymentStatus !== "paid" && (
+                <DropdownMenuItem onClick={() => onMarkPaid?.(order)}>
+                  <CheckCircle2 className="mr-2 size-3.5" /> Tandai Lunas
+                </DropdownMenuItem>
+              )}
+
+              <DropdownMenuSeparator className="bg-neutral-800" />
+
+              <DropdownMenuItem
+                onClick={() => copyToClipboard(order.orderNumber, "Nomor pesanan")}
+              >
+                <Copy className="mr-2 size-3.5" /> Salin No. Pesanan
+              </DropdownMenuItem>
+
+              {order.trackingNumber && (
+                <DropdownMenuItem
+                  onClick={() =>
+                    copyToClipboard(order.trackingNumber!, "Nomor resi")
+                  }
+                >
+                  <Copy className="mr-2 size-3.5" /> Salin No. Resi
+                </DropdownMenuItem>
+              )}
+
+              {onMore && (
+                <>
+                  <DropdownMenuSeparator className="bg-neutral-800" />
+                  <DropdownMenuItem onClick={() => onMore(order)}>
+                    Aksi lainnya...
+                  </DropdownMenuItem>
+                </>
+              )}
+
+              {order.status !== "cancelled" && (
+                <>
+                  <DropdownMenuSeparator className="bg-neutral-800" />
+                  <DropdownMenuItem
+                    onClick={() => onCancelOrder?.(order)}
+                    className="text-rose-400 focus:text-rose-300"
+                  >
+                    <XCircle className="mr-2 size-3.5" /> Batalkan Pesanan
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </TableCell>
     </TableRow>
