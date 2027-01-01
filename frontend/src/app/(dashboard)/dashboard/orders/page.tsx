@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { useDebounce } from "@/hooks/use-debounce";
 import { useOrders, useOrderStats } from "@/hooks/use-orders";
 import { useOrderUI } from "@/hooks/use-order-ui";
 import { OrderStats } from "../components/orders/order-stats";
@@ -17,17 +16,15 @@ import { SearchBar } from "../components/search-bar";
 import { toast } from "sonner";
 import { Order } from "@/schemas/order.schema";
 import { Plus } from "lucide-react";
-import { orderService } from "@/services/order.service";
 
 export default function OrdersPage() {
-  const { stats, isLoading } = useOrderStats();
   const ui = useOrderUI();
-  const debouncedSearch = useDebounce(ui.search, 300);
+  const { stats, isLoading } = useOrderStats();
 
   const { orders, meta, status, error, refetch } = useOrders({
     page: ui.page,
     limit: 10,
-    search: debouncedSearch || undefined,
+    search: ui.debouncedSearch || undefined,
     status: ui.activeTab === "all" ? undefined : ui.activeTab,
     range: ui.range === "all" ? undefined : ui.range,
     courier: ui.courier === "all" ? undefined : ui.courier,
@@ -35,20 +32,7 @@ export default function OrdersPage() {
 
   React.useEffect(() => {
     ui.setPage(1);
-  }, [debouncedSearch, ui.activeTab, ui.range, ui.courier]);
-
-  const handlePrintMassLabels = async () => {
-    try {
-      await orderService.printLabels({
-        status: ui.activeTab === "all" ? undefined : ui.activeTab,
-        search: debouncedSearch || undefined,
-        range: ui.range === "all" ? undefined : ui.range,
-        courier: ui.courier === "all" ? undefined : ui.courier,
-      });
-    } catch (error) {
-      toast.error("Gagal menyiapkan label resi massal");
-    }
-  };
+  }, [ui.debouncedSearch, ui.activeTab, ui.range, ui.courier]);
 
   const handlePrintLabel = (order: Order) => {
     // TODO: integrasi cetak resi (window.print / endpoint PDF)
@@ -76,7 +60,7 @@ export default function OrdersPage() {
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            onClick={handlePrintMassLabels}
+            onClick={ui.handlePrintMassLabels}
             className="rounded-full border-border/50 text-xs"
           >
             Cetak Label Resi Massal
