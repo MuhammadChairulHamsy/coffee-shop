@@ -9,9 +9,8 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Wallet, ShoppingBag, Package, CheckCircle2 } from "lucide-react";
 import type { DashboardOverview } from "@/schemas/dashboard.schema";
-import { formatRupiah } from "@/lib/order-meta";
+import { buildDashboardCards } from "@/lib/dashboard-cards";
 
 type Props = {
   overview?: DashboardOverview;
@@ -19,42 +18,7 @@ type Props = {
 };
 
 export function SectionCards({ overview, isLoading }: Props) {
-  const stats = overview?.stats;
-
-  const cards = [
-    {
-      id: "revenue",
-      title: "Pendapatan Hari Ini",
-      value: formatRupiah(stats?.todayRevenue ?? 0),
-      badge: `${stats?.todayOrders ?? 0} order hari ini`,
-      icon: Wallet,
-      trend: "positive" as const,
-    },
-    {
-      id: "orders",
-      title: "Order Periode Ini",
-      value: `${stats?.rangeOrders ?? 0} order`,
-      badge: formatRupiah(stats?.rangeRevenue ?? 0),
-      icon: ShoppingBag,
-      trend: "neutral" as const,
-    },
-    {
-      id: "pending",
-      title: "Perlu Diproses",
-      value: `${(overview?.statusBreakdown?.pending ?? 0) + (overview?.statusBreakdown?.confirmed ?? 0)}`,
-      badge: "Pending & Confirmed",
-      icon: Package,
-      trend: "warning" as const,
-    },
-    {
-      id: "completed",
-      title: "Selesai",
-      value: `${overview?.statusBreakdown?.completed ?? 0}`,
-      badge: "Order selesai",
-      icon: CheckCircle2,
-      trend: "positive" as const,
-    },
-  ];
+  const cards = buildDashboardCards(overview);
 
   return (
     <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
@@ -80,7 +44,8 @@ export function SectionCards({ overview, isLoading }: Props) {
             </CardHeader>
             <CardFooter className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
               <Badge
-                className="rounded-full border-border text-card-foreground text-xs"
+                variant="outline"
+                className="rounded-full border-border text-xs"
               >
                 {c.badge}
               </Badge>
