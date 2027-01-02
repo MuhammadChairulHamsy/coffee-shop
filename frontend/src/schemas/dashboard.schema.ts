@@ -34,6 +34,8 @@ export const dashboardProductSchema = z.object({
   isLiked: z.boolean(),
 });
 
+export type DashboardProduct = z.infer<typeof dashboardProductSchema>;
+
 export const dashboardOverviewSchema = z.object({
   range: dashboardRangeEnum,
   stats: z.object({

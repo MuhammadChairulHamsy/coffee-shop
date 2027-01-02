@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import {
   Table,
   TableBody,
@@ -10,16 +9,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/order-meta";
-import type { DashboardOverview } from "@/schemas/dashboard.schema";
+import { TopProductsTableSkeleton } from "@/app/(dashboard)/dashboard/components/top-products-table-skeleton";
+import { DashboardProduct } from "@/schemas/dashboard.schema";
 
-type Product = NonNullable<DashboardOverview["topProducts"]>[number];
+
 
 type Props = {
-  products?: Product[];
+  products?: DashboardProduct[];
   isLoading?: boolean;
-  onDetail?: (product: Product) => void;
+  onDetail?: (product: DashboardProduct) => void;
 };
 
 export function TopProductsTable({
@@ -58,17 +57,9 @@ export function TopProductsTable({
           </TableHeader>
 
           <TableBody>
-            {isLoading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <TableRow key={i} className="border-neutral-800">
-                  {Array.from({ length: 7 }).map((__, j) => (
-                    <TableCell key={j}>
-                      <div className="h-4 w-full animate-pulse rounded bg-neutral-800" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : products.length === 0 ? (
+            {isLoading && <TopProductsTableSkeleton />}
+
+            {!isLoading && products.length === 0 && (
               <TableRow className="border-neutral-800">
                 <TableCell
                   colSpan={7}
@@ -77,7 +68,10 @@ export function TopProductsTable({
                   Belum ada produk.
                 </TableCell>
               </TableRow>
-            ) : (
+            )}
+
+            {!isLoading &&
+              products.length > 0 &&
               products.map((p) => (
                 <TableRow
                   key={p.id}
@@ -87,7 +81,6 @@ export function TopProductsTable({
                     <div className="flex items-center gap-3">
                       <div className="size-10 overflow-hidden rounded-md border border-neutral-800 bg-neutral-900">
                         {p.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={p.imageUrl}
                             alt={p.name}
@@ -107,10 +100,7 @@ export function TopProductsTable({
                   </TableCell>
 
                   <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className="text-[11px] font-normal"
-                    >
+                    <Badge variant="secondary" className="text-[11px] font-normal">
                       {p.category}
                     </Badge>
                   </TableCell>
@@ -119,9 +109,7 @@ export function TopProductsTable({
                     <div className="text-sm font-semibold text-orange-400">
                       {p.isSpecial ? "90.0+" : "88.0+"}
                     </div>
-                    <div className="text-[11px] text-neutral-500">
-                      {p.type}
-                    </div>
+                    <div className="text-[11px] text-neutral-500">{p.type}</div>
                   </TableCell>
 
                   <TableCell>
@@ -166,8 +154,7 @@ export function TopProductsTable({
                     </Badge>
                   </TableCell>
                 </TableRow>
-              ))
-            )}
+              ))}
           </TableBody>
         </Table>
       </div>
