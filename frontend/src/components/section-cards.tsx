@@ -44,8 +44,7 @@ export function SectionCards({ overview, isLoading }: Props) {
             </CardHeader>
             <CardFooter className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
               <Badge
-                variant="outline"
-                className="rounded-full border-border text-xs"
+                className="text-card-foreground rounded-full border-border text-xs"
               >
                 {c.badge}
               </Badge>

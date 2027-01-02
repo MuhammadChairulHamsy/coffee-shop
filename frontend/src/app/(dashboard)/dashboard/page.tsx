@@ -6,8 +6,8 @@ import type { DashboardRange } from "@/schemas/dashboard.schema";
 import { formatDate } from "@/utils/format";
 import { SectionCards } from "@/components/section-cards";
 import { ChartSalesArea } from "@/components/chart-sales-area";
-import { RecentOrdersTable } from "@/components/recent-orders-table";
 import { LatestOrdersCard } from "./components/latest-order-card";
+import { TopProductsTable } from "@/components/top-products-table";
 
 export default function DashboardPage() {
   const [range, setRange] = React.useState<DashboardRange>("7d");
@@ -64,8 +64,8 @@ export default function DashboardPage() {
               Daftar transaksi dan status pesanan terbaru di toko Coffesy.
             </p>
           </div>
-          <RecentOrdersTable
-            orders={overview?.latestOrders}
+          <TopProductsTable
+            products={overview?.topProducts}
             isLoading={status.isLoading}
           />
         </div>

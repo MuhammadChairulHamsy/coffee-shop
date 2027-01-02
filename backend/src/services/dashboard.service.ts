@@ -1,7 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 
-export async function getDashboardOverview(range: "7d" | "30d" | "90d" = "7d") {
+export type DashboardRange = "7d" | "30d" | "90d";
+
+export async function getDashboardOverview(range: DashboardRange = "7d") {
   const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
+
   const since = new Date();
   since.setDate(since.getDate() - days);
   since.setHours(0, 0, 0, 0);
@@ -17,34 +20,71 @@ export async function getDashboardOverview(range: "7d" | "30d" | "90d" = "7d") {
     statusGroups,
     recentOrders,
     ordersForChart,
+    topProducts,
   ] = await Promise.all([
+    // Pendapatan hari ini (hanya paid)
     prisma.order.aggregate({
-      where: { createdAt: { gte: startOfToday }, paymentStatus: "paid" },
+      where: {
+        createdAt: { gte: startOfToday },
+        paymentStatus: "paid",
+      },
       _sum: { total: true },
     }),
-    prisma.order.count({ where: { createdAt: { gte: startOfToday } } }),
-    prisma.order.count({ where: { createdAt: { gte: since } } }),
+
+    // Jumlah order hari ini
+    prisma.order.count({
+      where: { createdAt: { gte: startOfToday } },
+    }),
+
+    // Jumlah order dalam periode
+    prisma.order.count({
+      where: { createdAt: { gte: since } },
+    }),
+
+    // Pendapatan dalam periode (paid)
     prisma.order.aggregate({
-      where: { createdAt: { gte: since }, paymentStatus: "paid" },
+      where: {
+        createdAt: { gte: since },
+        paymentStatus: "paid",
+      },
       _sum: { total: true },
     }),
+
+    // Breakdown status order
     prisma.order.groupBy({
       by: ["status"],
       _count: { _all: true },
     }),
+
+    // Order terbaru (untuk RecentOrdersTable / LatestOrdersCard)
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },
       take: 7,
-      include: { items: { select: { productName: true, quantity: true } } },
+      include: {
+        items: {
+          select: { productName: true, quantity: true },
+        },
+      },
     }),
+
+    // Data untuk chart revenue/orders per hari
     prisma.order.findMany({
       where: { createdAt: { gte: since } },
       select: { createdAt: true, total: true, paymentStatus: true },
       orderBy: { createdAt: "asc" },
     }),
+
+    // Top products untuk tabel produk
+    prisma.products.findMany({
+      take: 8,
+      orderBy: { createdAt: "desc" },
+      include: {
+        category: { select: { name: true } },
+      },
+    }),
   ]);
 
-  // Group revenue & orders per day
+  // Group revenue & orders per hari
   const dayMap = new Map<string, { revenue: number; orders: number }>();
   for (let i = 0; i < days; i++) {
     const d = new Date(since);
@@ -56,9 +96,10 @@ export async function getDashboardOverview(range: "7d" | "30d" | "90d" = "7d") {
   for (const o of ordersForChart) {
     const key = o.createdAt.toISOString().slice(0, 10);
     const entry = dayMap.get(key);
-    if (entry) {
-      entry.orders += 1;
-      if (o.paymentStatus === "paid") entry.revenue += o.total;
+    if (!entry) continue;
+    entry.orders += 1;
+    if (o.paymentStatus === "paid") {
+      entry.revenue += o.total;
     }
   }
 
@@ -95,6 +136,17 @@ export async function getDashboardOverview(range: "7d" | "30d" | "90d" = "7d") {
         .slice(0, 2)
         .map((i) => `${i.quantity}x ${i.productName}`)
         .join(", "),
+    })),
+    topProducts: topProducts.map((p) => ({
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      imageUrl: p.imageUrl,
+      price: p.price,
+      type: p.type,
+      category: p.category?.name ?? "Uncategorized",
+      isSpecial: p.is_special,
+      isLiked: p.is_liked,
     })),
   };
 }

@@ -22,6 +22,18 @@ export const dashboardOrderSchema = z.object({
   itemsSummary: z.string(),
 });
 
+export const dashboardProductSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  description: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+  price: z.number(),
+  type: z.string(),
+  category: z.string(),
+  isSpecial: z.boolean(),
+  isLiked: z.boolean(),
+});
+
 export const dashboardOverviewSchema = z.object({
   range: dashboardRangeEnum,
   stats: z.object({
@@ -33,6 +45,7 @@ export const dashboardOverviewSchema = z.object({
   statusBreakdown: z.record(z.string(), z.number()),
   revenueSeries: z.array(revenuePointSchema),
   latestOrders: z.array(dashboardOrderSchema),
+  topProducts: z.array(dashboardProductSchema),
 });
 
 export type DashboardOverview = z.infer<typeof dashboardOverviewSchema>;
