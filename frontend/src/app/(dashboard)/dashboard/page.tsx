@@ -1,31 +1,33 @@
 "use client";
 
 import * as React from "react";
-import { ChartAreaInteractive } from "@/components/chart-area-interactive";
-import { SectionCards } from "@/components/section-cards";
-import { DataTable } from "@/components/data-table";
-import { recentOrdersData } from "@/constants/recent-order-data";
-import { LatestOrdersCard } from "./components/latest-order-card";
+import { useDashboardOverview } from "@/hooks/use-dashboard";
+import type { DashboardRange } from "@/schemas/dashboard.schema";
 import { formatDate } from "@/utils/format";
+import { SectionCards } from "@/components/section-cards";
+import { ChartSalesArea } from "@/components/chart-sales-area";
+import { RecentOrdersTable } from "@/components/recent-orders-table";
+import { LatestOrdersCard } from "./components/latest-order-card";
 
 export default function DashboardPage() {
-  const [formattedDate, setFormattedDate] = React.useState<string>("");
+  const [range, setRange] = React.useState<DashboardRange>("7d");
+  const { overview, status, refetch } = useDashboardOverview(range);
 
+  const [formattedDate, setFormattedDate] = React.useState("");
   React.useEffect(() => {
     setFormattedDate(new Date().toISOString());
   }, []);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      {/* --- PAGE HEADER --- */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
           <h1 className="font-playfair text-sidebar-foreground text-3xl font-bold tracking-wider">
             Dashboard
           </h1>
           <p className="text-sm text-sidebar-foreground">
-            Operational summary of roasting activities, coffee bean sales
-            performance, and direct order flow for Coffesy Hub.
+            Ringkasan operasional roasting, penjualan kopi, dan alur order
+            langsung Coffesy Hub.
           </p>
         </div>
         <div className="w-fit rounded-full border bg-muted/40 px-4 py-1.5 text-xs font-medium text-sidebar-foreground shadow-2xs">
@@ -33,32 +35,39 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* --- MAIN CONTENT CONTAINER --- */}
       <div className="@container/main flex flex-1 flex-col gap-6">
-        {/* 1. SECTION CARDS */}
-        <SectionCards />
+        <SectionCards overview={overview} isLoading={status.isLoading} />
 
-        {/* 2. INTERACTIVE CHART */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-10 gap-5">
-          <div className="lg:col-span-7 flex flex-col gap-4 rounded-xl text-card-foreground shadow-2xs">
-            <ChartAreaInteractive />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-10">
+          <div className="flex flex-col gap-4 rounded-xl text-card-foreground shadow-2xs lg:col-span-7">
+            <ChartSalesArea
+              overview={overview}
+              range={range}
+              onRangeChange={setRange}
+              isLoading={status.isLoading}
+            />
           </div>
-          <div className="lg:col-span-3 flex flex-col gap-4">
-            <LatestOrdersCard />
+          <div className="flex flex-col gap-4 lg:col-span-3">
+            <LatestOrdersCard
+              orders={overview?.latestOrders}
+              isLoading={status.isLoading}
+            />
           </div>
         </div>
 
-        {/* 3. RECENT ORDERS DATA TABLE */}
         <div className="rounded-xl border bg-card p-4 text-card-foreground shadow-2xs md:p-6">
           <div className="mb-4">
-            <h2 className="text-lg text-card-foreground font-bold tracking-tight">
+            <h2 className="text-lg font-bold tracking-tight text-card-foreground">
               Latest Orders
             </h2>
             <p className="text-xs text-card-foreground">
-              List of transactions and latest order status at the Coffesy store.
+              Daftar transaksi dan status pesanan terbaru di toko Coffesy.
             </p>
           </div>
-          <DataTable data={recentOrdersData}/>
+          <RecentOrdersTable
+            orders={overview?.latestOrders}
+            isLoading={status.isLoading}
+          />
         </div>
       </div>
     </div>

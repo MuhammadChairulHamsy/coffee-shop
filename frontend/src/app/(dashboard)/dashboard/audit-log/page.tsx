@@ -5,7 +5,7 @@ import { useAuditLogs, useAuditStats } from "@/hooks/use-audit-logs";
 import { useAuditUI } from "@/hooks/use-audit-ui";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { Download, Loader2, RefreshCw } from "lucide-react";
 import { AuditStatCards } from "../components/audit/audit-stat-cards";
 import { AuditLogTable } from "../components/audit/audit-log-table";
 import { AuditLogDetailModal } from "../components/audit/audit-log-detail-modal";

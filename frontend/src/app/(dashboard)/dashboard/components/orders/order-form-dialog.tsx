@@ -32,6 +32,7 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
 
   React.useEffect(() => {
     if (open) d.resetForNew();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,20 +44,20 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto border-neutral-800 bg-neutral-950">
-        <DialogHeader>
-          <DialogTitle className="text-neutral-50">
+      <DialogContent className="max-h-[92vh] w-[95vw] max-w-4xl overflow-y-auto border-neutral-800 bg-neutral-950 p-6 sm:p-8">
+        <DialogHeader className="space-y-1.5">
+          <DialogTitle className="text-lg text-neutral-50">
             Buat Pesanan Manual
           </DialogTitle>
-          <DialogDescription className="text-neutral-400">
+          <DialogDescription className="text-sm text-neutral-400">
             Masukkan data pelanggan, item kopi, pengiriman, dan pembayaran.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="mt-2 space-y-6">
           {/* Info order */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="space-y-1">
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">No. Pesanan</Label>
               <Input
                 {...d.register("orderNumber")}
@@ -68,7 +69,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </p>
               )}
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Channel</Label>
               <Select
                 value={d.watch("channel")}
@@ -85,7 +87,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Status</Label>
               <Select
                 value={d.watch("status")}
@@ -104,11 +107,11 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </section>
 
           {/* Pelanggan */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Nama Pelanggan</Label>
               <Input
                 {...d.register("customerName")}
@@ -120,7 +123,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </p>
               )}
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Telepon</Label>
               <Input
                 {...d.register("customerPhone")}
@@ -132,7 +136,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </p>
               )}
             </div>
-            <div className="space-y-1 sm:col-span-2">
+
+            <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-xs text-neutral-400">
                 Email (opsional)
               </Label>
@@ -147,7 +152,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </p>
               )}
             </div>
-            <div className="space-y-1 sm:col-span-2">
+
+            <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-xs text-neutral-400">Alamat</Label>
               <Input
                 {...d.register("address")}
@@ -159,7 +165,8 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </p>
               )}
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Kota</Label>
               <Input
                 {...d.register("city")}
@@ -169,137 +176,165 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 <p className="text-xs text-rose-400">{errors.city.message}</p>
               )}
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Kode Pos</Label>
               <Input
                 {...d.register("postalCode")}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-          </div>
+          </section>
 
           {/* Items */}
-          <div className="space-y-2">
+          <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs text-neutral-400">Item Pesanan</Label>
+              <div>
+                <Label className="text-xs text-neutral-400">Item Pesanan</Label>
+                <p className="text-[11px] text-neutral-600">
+                  Tambahkan satu atau lebih varian kopi.
+                </p>
+              </div>
+
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
                 onClick={d.addItem}
+                className="cursor-pointer bg-white text-black hover:bg-neutral-200"
               >
                 <Plus className="mr-1 size-3.5" /> Tambah Item
               </Button>
             </div>
 
-            {d.fields.map((field, index) => (
-              <div
-                key={field.id}
-                className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-3"
-              >
-                <div className="grid grid-cols-12 gap-2">
-                  <div className="col-span-5 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">
-                      Nama Produk
-                    </Label>
-                    <Input
-                      {...d.register(`items.${index}.productName`)}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
-                  </div>
-                  <div className="col-span-3 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">
-                      Variant
-                    </Label>
-                    <Input
-                      {...d.register(`items.${index}.variant`)}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
-                  </div>
-                  <div className="col-span-2 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">
-                      Berat
-                    </Label>
-                    <Input
-                      {...d.register(`items.${index}.weight`)}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
-                  </div>
-                  <div className="col-span-2 flex items-end justify-end">
+            <div className="space-y-3">
+              {d.fields.map((field, index) => (
+                <div
+                  key={field.id}
+                  className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                      Item #{index + 1}
+                    </span>
+
                     <Button
                       type="button"
                       size="icon"
                       variant="ghost"
                       onClick={() => d.removeItem(index)}
                       disabled={d.fields.length <= 1}
-                      className="text-rose-400 hover:text-rose-300"
+                      className="size-7 text-rose-400 hover:bg-rose-950/30 hover:text-rose-300"
+                      aria-label="Hapus item"
                     >
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
-                  <div className="col-span-3 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">
-                      Grind
-                    </Label>
-                    <Input
-                      {...d.register(`items.${index}.grind`)}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
-                  </div>
-                  <div className="col-span-3 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">Qty</Label>
-                    <Input
-                      type="number"
-                      {...d.register(`items.${index}.quantity`, {
-                        valueAsNumber: true,
-                      })}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
-                  </div>
-                  <div className="col-span-6 space-y-1">
-                    <Label className="text-[10px] text-neutral-500">
-                      Harga Satuan (Rp)
-                    </Label>
-                    <Input
-                      type="number"
-                      {...d.register(`items.${index}.price`, {
-                        valueAsNumber: true,
-                      })}
-                      className="border-neutral-800 bg-[#0A0A0A]"
-                    />
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                    <div className="space-y-1.5 sm:col-span-6">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Nama Produk
+                      </Label>
+                      <Input
+                        {...d.register(`items.${index}.productName`)}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-3">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Variant
+                      </Label>
+                      <Input
+                        {...d.register(`items.${index}.variant`)}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-3">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Berat
+                      </Label>
+                      <Input
+                        {...d.register(`items.${index}.weight`)}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-4">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Grind
+                      </Label>
+                      <Input
+                        {...d.register(`items.${index}.grind`)}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Qty
+                      </Label>
+                      <Input
+                        type="number"
+                        min={1}
+                        {...d.register(`items.${index}.quantity`, {
+                          valueAsNumber: true,
+                        })}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-6">
+                      <Label className="text-[10px] uppercase tracking-wider text-neutral-500">
+                        Harga Satuan (Rp)
+                      </Label>
+                      <Input
+                        type="number"
+                        min={0}
+                        {...d.register(`items.${index}.price`, {
+                          valueAsNumber: true,
+                        })}
+                        className="border-neutral-800 bg-[#0A0A0A]"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
             {errors.items && (
               <p className="text-xs text-rose-400">{errors.items.message}</p>
             )}
-          </div>
+          </section>
 
           {/* Pengiriman & Pembayaran */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="space-y-1">
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Kurir</Label>
               <Input
                 {...d.register("courier")}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Layanan Kurir</Label>
               <Input
                 {...d.register("courierService")}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Metode Bayar</Label>
               <Input
                 {...d.register("paymentMethod")}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Status Bayar</Label>
               <Select
                 value={d.watch("paymentStatus")}
@@ -315,59 +350,71 @@ export function OrderFormDialog({ open, onOpenChange }: Props) {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">
                 Biaya Kirim (Rp)
               </Label>
               <Input
                 type="number"
+                min={0}
                 {...d.register("shippingCost", { valueAsNumber: true })}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-            <div className="space-y-1">
+
+            <div className="space-y-1.5">
               <Label className="text-xs text-neutral-400">Diskon (Rp)</Label>
               <Input
                 type="number"
+                min={0}
                 {...d.register("discount", { valueAsNumber: true })}
                 className="border-neutral-800 bg-[#0A0A0A]"
               />
             </div>
-          </div>
+          </section>
 
           {/* Ringkasan */}
-          <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-3 text-xs">
-            <div className="flex justify-between text-neutral-400">
-              <span>Subtotal</span>
-              <span>Rp {d.subtotal.toLocaleString("id-ID")}</span>
+          <section className="grid grid-cols-1 gap-4 rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 text-xs sm:grid-cols-2">
+            <div className="space-y-1.5 text-neutral-400">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>Rp {d.subtotal.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Biaya Kirim</span>
+                <span>Rp {d.shippingCost.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Diskon</span>
+                <span>- Rp {d.discount.toLocaleString("id-ID")}</span>
+              </div>
             </div>
-            <div className="flex justify-between text-neutral-400">
-              <span>Biaya Kirim</span>
-              <span>Rp {d.shippingCost.toLocaleString("id-ID")}</span>
-            </div>
-            <div className="flex justify-between text-neutral-400">
-              <span>Diskon</span>
-              <span>- Rp {d.discount.toLocaleString("id-ID")}</span>
-            </div>
-            <div className="mt-1 flex justify-between border-t border-neutral-800 pt-1 text-sm font-semibold text-white">
-              <span>Total</span>
-              <span>Rp {d.total.toLocaleString("id-ID")}</span>
-            </div>
-          </div>
 
-          <DialogFooter>
+            <div className="flex flex-col justify-center rounded-lg border border-neutral-800 bg-neutral-950 p-3 sm:border-l">
+              <span className="text-[11px] uppercase tracking-wider text-neutral-500">
+                Total Pembayaran
+              </span>
+              <span className="mt-1 text-lg font-bold text-white">
+                Rp {d.total.toLocaleString("id-ID")}
+              </span>
+            </div>
+          </section>
+
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               onClick={() => onOpenChange(false)}
-              className="border-neutral-700 text-neutral-300"
+              className="cursor-pointer border-neutral-800 bg-transparent text-neutral-300 hover:bg-neutral-800"
             >
               Batal
             </Button>
             <Button
               type="submit"
+              variant="secondary"
               disabled={d.submitting}
-              className="bg-white text-black hover:bg-neutral-200"
+              className="cursor-pointer bg-white text-black hover:bg-neutral-200"
             >
               {d.submitting && <Loader2 className="mr-2 size-4 animate-spin" />}
               Simpan Pesanan

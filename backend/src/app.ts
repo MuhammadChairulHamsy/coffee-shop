@@ -12,6 +12,7 @@ import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
 import { env } from "./lib/env.js";
 import { userRouter } from "./routes/user.route.js";
+import { dashboardRoute } from "./routes/dashboard.route.js";
 import { router as productRouter } from "./routes/product.route.js";
 import { categoryRouter } from "./routes/category.route.js";
 import { orderRoutes } from "./routes/order.route.js";
@@ -21,7 +22,7 @@ import { settingsRouter } from "./routes/setting.route.js";
 import { uploadRouter } from "./routes/upload.route.js";
 import twoFactorRoutes from "./routes/two-factor.route.js";
 import sessionRoutes from "./routes/session.routes.js";
-import auditRoutes from "./routes/audit.routes.js";
+import auditRoutes from "./routes/audit.route.js";
 import publicRoutes from "./routes/public.routes.js";
 
 const app: Express = express();
@@ -70,6 +71,7 @@ app.use("/api", apiLimiter);
 
 // 9. Routes
 app.use("/api/users", userRouter);
+app.use("/api/dashboard", dashboardRoute);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/orders", orderRoutes);

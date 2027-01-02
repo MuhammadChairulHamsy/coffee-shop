@@ -1,152 +1,93 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
+  CardDescription,
+  CardAction,
+  CardFooter,
 } from "@/components/ui/card";
-import {
-  TrendingUpIcon,
-  TrendingDownIcon,
-  AlertTriangleIcon,
-  Wallet,
-  ShoppingBag,
-  Grid2X2,
-  CheckCircle2,
-} from "lucide-react";
-import type { DashboardStatCard } from "@/types/dashboard";
-import { INITIAL_DASHBOARD_STATS } from "@/constants/dashboard";
+import { Badge } from "@/components/ui/badge";
+import { Wallet, ShoppingBag, Package, CheckCircle2 } from "lucide-react";
+import type { DashboardOverview } from "@/schemas/dashboard.schema";
+import { formatRupiah } from "@/lib/order-meta";
 
-function CardHeaderIcon({ id }: { id: string }) {
-  const styles: Record<
-    string,
-    { bg: string; fg: string; Icon: typeof Wallet }
-  > = {
-    revenue: { bg: "bg-orange-500/15", fg: "text-orange-400", Icon: Wallet },
-    orders: {
-      bg: "bg-indigo-500/15",
-      fg: "text-indigo-400",
-      Icon: ShoppingBag,
+type Props = {
+  overview?: DashboardOverview;
+  isLoading?: boolean;
+};
+
+export function SectionCards({ overview, isLoading }: Props) {
+  const stats = overview?.stats;
+
+  const cards = [
+    {
+      id: "revenue",
+      title: "Pendapatan Hari Ini",
+      value: formatRupiah(stats?.todayRevenue ?? 0),
+      badge: `${stats?.todayOrders ?? 0} order hari ini`,
+      icon: Wallet,
+      trend: "positive" as const,
     },
-    stock: { bg: "bg-orange-500/15", fg: "text-orange-400", Icon: Grid2X2 },
-    sca_score: {
-      bg: "bg-emerald-500/15",
-      fg: "text-emerald-400",
-      Icon: CheckCircle2,
+    {
+      id: "orders",
+      title: "Order Periode Ini",
+      value: `${stats?.rangeOrders ?? 0} order`,
+      badge: formatRupiah(stats?.rangeRevenue ?? 0),
+      icon: ShoppingBag,
+      trend: "neutral" as const,
     },
-  };
-  const config = styles[id];
-  if (!config) return null;
-  const { bg, fg, Icon } = config;
-  return (
-    <div
-      className={`flex size-9 items-center justify-center rounded-xl ${bg} ${fg}`}
-    >
-      <Icon className="size-4" />
-    </div>
-  );
-}
+    {
+      id: "pending",
+      title: "Perlu Diproses",
+      value: `${(overview?.statusBreakdown?.pending ?? 0) + (overview?.statusBreakdown?.confirmed ?? 0)}`,
+      badge: "Pending & Confirmed",
+      icon: Package,
+      trend: "warning" as const,
+    },
+    {
+      id: "completed",
+      title: "Selesai",
+      value: `${overview?.statusBreakdown?.completed ?? 0}`,
+      badge: "Order selesai",
+      icon: CheckCircle2,
+      trend: "positive" as const,
+    },
+  ];
 
-type Trend = "positive" | "negative" | "warning" | "neutral";
-
-function TrendBadge({ trend, text }: { trend: Trend; text: string }) {
-  const styles: Record<Trend, string> = {
-    positive: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
-    negative: "text-rose-400 border-rose-400/30 bg-rose-400/5",
-    warning: "text-orange-400 border-orange-400/30 bg-orange-400/5",
-    neutral: "text-card-foreground border-border bg-muted/30",
-  };
-  return (
-    <Badge
-      variant="outline"
-      className={`gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${styles[trend]}`}
-    >
-      {trend === "positive" && <TrendingUpIcon className="size-3" />}
-      {trend === "negative" && <TrendingDownIcon className="size-3" />}
-      {trend === "warning" && <AlertTriangleIcon className="size-3" />}
-      {text}
-    </Badge>
-  );
-}
-
-interface SectionCardsProps {
-  stats?: DashboardStatCard[];
-}
-
-export function SectionCards({
-  stats = INITIAL_DASHBOARD_STATS,
-}: SectionCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-      {stats.map((item) => (
-        <Card
-          key={item.id}
-          className="@container/card relative overflow-hidden
-             rounded-2xl border-2
-             bg-card text-card-foreground
-             shadow-lg shadow-black/10"
-        >
-          <CardHeader className="gap-1">
-            <CardDescription className="text-[11px] font-medium uppercase tracking-wider text-card-foreground">
-              {item.title}
-            </CardDescription>
-
-            <CardTitle className="text-3xl font-bold tabular-nums text-card-foreground @[250px]/card:text-4xl">
-              {item.id === "sca_score" ? (
-                <>
-                  {item.value}
-                  <span className="text-sm font-normal text-card-foreground">
-                    {" "}
-                    / 100
-                  </span>
-                </>
-              ) : (
-                item.value
-              )}
-            </CardTitle>
-
-            <CardAction>
-              <CardHeaderIcon id={item.id} />
-            </CardAction>
-          </CardHeader>
-
-          <div className="px-6 pb-2">
-            <TrendBadge
-              trend={(item.trend ?? "neutral") as Trend}
-              text={item.badgeText ?? ""}
-            />
-          </div>
-
-          <CardFooter className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
-            {item.progressValue !== undefined ? (
-              <div className="flex w-full items-center gap-3">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${item.progressValue}%` }}
-                  />
+      {cards.map((c) => {
+        const Icon = c.icon;
+        return (
+          <Card
+            key={c.id}
+            className="rounded-2xl border-2 bg-card p-5 shadow-lg shadow-black/10"
+          >
+            <CardHeader className="gap-1 p-0">
+              <CardDescription className="text-[11px] font-medium uppercase tracking-wider text-card-foreground">
+                {c.title}
+              </CardDescription>
+              <CardTitle className="text-3xl font-bold tabular-nums text-card-foreground">
+                {isLoading ? "..." : c.value}
+              </CardTitle>
+              <CardAction>
+                <div className="flex size-9 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+                  <Icon className="size-4" />
                 </div>
-                <span className="shrink-0 font-medium text-card-foreground">
-                  {item.progressLabel}
-                </span>
-              </div>
-            ) : (
-              <div className="flex w-full items-center justify-between">
-                <span className="max-w-[60%] text-[11px] font-medium leading-tight text-card-foreground">
-                  {item.footerLabel}
-                </span>
-                <span className="max-w-[40%] text-right text-[11px] font-bold leading-tight text-card-foreground">
-                  {item.footerValue}
-                </span>
-              </div>
-            )}
-          </CardFooter>
-        </Card>
-      ))}
+              </CardAction>
+            </CardHeader>
+            <CardFooter className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
+              <Badge
+                className="rounded-full border-border text-card-foreground text-xs"
+              >
+                {c.badge}
+              </Badge>
+            </CardFooter>
+          </Card>
+        );
+      })}
     </div>
   );
 }

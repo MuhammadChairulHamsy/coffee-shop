@@ -6,6 +6,7 @@ export const AUDIT_MODULE_OPTIONS = [
   { value: "Session", label: "Session" },
   { value: "Products", label: "Products" },
   { value: "Category", label: "Category" },
+  { value: "Order", label: "Order" },
   { value: "Promo", label: "Promo" },
   { value: "Review", label: "Review" },
 ] as const;

@@ -66,7 +66,7 @@ export default function OrdersPage() {
             status kurir logistik secara real-time.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 md:flex-row lg:items-center">
           <Button
             variant="outline"
             onClick={ui.handlePrintMassLabels}
@@ -112,7 +112,7 @@ export default function OrdersPage() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <FilterSelect
             value={ui.range}
             onValueChange={ui.setRange}
